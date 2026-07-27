@@ -204,37 +204,65 @@ TREE ENGINE
 
 Goal
 
-Convert raw scan into a navigable tree.
+Provide navigation, indexing, traversal, and querying over the immutable ScanNode tree produced by the Scanner.
+
+The Tree Engine must NOT rebuild the filesystem tree.
+
+The Tree Engine must NOT perform filesystem discovery.
+
+The Tree Engine is a read-only navigation layer.
 
 Tasks
 
-□ Tree builder
+□ Tree wrapper
 
-□ Parent relationships
+□ Parent lookup
 
-□ Child relationships
+□ Child lookup
 
-□ Sorting
+□ Ancestor lookup
 
-□ Size aggregation
+□ Descendant lookup
 
-□ Tree traversal
+□ Path indexing
+
+□ Name indexing
+
+□ Breadth-first traversal
+
+□ Depth-first traversal
+
+□ Deterministic sorting
+
+□ Tree searching
 
 Testing
 
-Nested folders
+Parent lookup
 
-Empty folders
+Child lookup
+
+Nested trees
 
 Large trees
 
+Single-node tree
+
+Empty tree
+
+DFS
+
+BFS
+
+Path lookup
+
+Search
+
+Sorting
+
 Exit Criteria
 
-Tree can be traversed.
-
----
-
-##########################################################
+Tree can be navigated efficiently without rescanning the filesystem.
 
 PHASE 5
 
