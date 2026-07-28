@@ -1,3 +1,4 @@
+import Foundation
 import StorageCore
 
 /// Immutable dependencies and presentation preferences shared by parsed commands.
@@ -11,31 +12,72 @@ public struct CLIContext: Sendable {
     /// The renderer selected for the configured output format.
     public let outputWriter: any OutputWriter
 
+    /// The current working directory used when a command omits its path.
+    public let currentDirectory: URL
+
+    /// A clock used for command-level timing.
+    public let currentDate: @Sendable () -> Date
+
+    private let terminalProgressWriter: any ScanProgressWriter
+
+    /// The progress writer selected for the current output format and verbosity.
+    public var progressWriter: any ScanProgressWriter {
+        guard
+            configuration.outputFormat == .terminal,
+            configuration.verbosity != .quiet
+        else {
+            return SilentScanProgressWriter()
+        }
+        return terminalProgressWriter
+    }
+
     /// Creates a command context and selects its renderer.
     public init(
         configuration: CLIConfiguration = CLIConfiguration(),
-        engine: StorageEngine = StorageEngine()
+        engine: StorageEngine = StorageEngine(),
+        currentDirectory: URL = URL(
+            fileURLWithPath: FileManager.default.currentDirectoryPath,
+            isDirectory: true
+        ),
+        currentDate: @escaping @Sendable () -> Date = { Date() },
+        progressWriter: any ScanProgressWriter = TerminalScanProgressWriter()
     ) {
         self.configuration = configuration
         self.engine = engine
         outputWriter = Self.writer(for: configuration)
+        self.currentDirectory = currentDirectory.standardizedFileURL
+        self.currentDate = currentDate
+        terminalProgressWriter = progressWriter
     }
 
     /// Creates a command context with an explicitly supplied renderer.
     public init(
         configuration: CLIConfiguration,
         engine: StorageEngine,
-        outputWriter: any OutputWriter
+        outputWriter: any OutputWriter,
+        currentDirectory: URL = URL(
+            fileURLWithPath: FileManager.default.currentDirectoryPath,
+            isDirectory: true
+        ),
+        currentDate: @escaping @Sendable () -> Date = { Date() },
+        progressWriter: any ScanProgressWriter = TerminalScanProgressWriter()
     ) {
         self.configuration = configuration
         self.engine = engine
         self.outputWriter = outputWriter
+        self.currentDirectory = currentDirectory.standardizedFileURL
+        self.currentDate = currentDate
+        terminalProgressWriter = progressWriter
     }
 
     func replacingConfiguration(_ configuration: CLIConfiguration) -> CLIContext {
         CLIContext(
             configuration: configuration,
-            engine: engine
+            engine: engine,
+            outputWriter: Self.writer(for: configuration),
+            currentDirectory: currentDirectory,
+            currentDate: currentDate,
+            progressWriter: terminalProgressWriter
         )
     }
 
@@ -44,7 +86,7 @@ public struct CLIContext: Sendable {
         case .terminal:
             TerminalPrinter(colorMode: configuration.colorMode)
         case .json:
-            JSONPrinter()
+            JSONPrinter(prettyPrinted: configuration.prettyPrinted)
         }
     }
 }

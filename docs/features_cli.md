@@ -60,7 +60,15 @@ owly scan --json
 
 owly scan --pretty
 
+owly scan ~/Downloads
+
 owly scan --path ~/Downloads
+
+owly scan --quiet
+
+owly scan --verbose
+
+owly scan --no-color
 ```
 
 ---

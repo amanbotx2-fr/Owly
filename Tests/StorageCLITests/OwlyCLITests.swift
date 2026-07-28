@@ -38,7 +38,6 @@ final class OwlyCLITests: XCTestCase {
     func testEveryBehaviorFreeCommandExecutesThroughSharedContext() throws {
         let cli = makeCLI()
         let invocations = [
-            ["scan"],
             ["doctor"],
             ["explain", "/tmp/item"],
             ["search", "docker"],

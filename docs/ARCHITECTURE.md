@@ -244,6 +244,28 @@ logic. Frontends should not coordinate its underlying components directly.
 
 ---
 
+## Scan Command
+
+Purpose:
+
+Run the first complete CLI workflow without bypassing the StorageEngine façade.
+
+Responsibilities:
+
+- Resolve an optional path relative to an injected current working directory
+- Measure total command analysis duration
+- Forward scanner progress from `StorageEngine.analyze(path:progress:)`
+- Build one immutable summary for terminal and JSON presentation
+- Map typed engine failures to deterministic CLI exit codes
+
+The command does not construct or call Scanner, Tree, Rule Engine, or Intelligence Engine
+components. Terminal progress is serialized by a thread-safe transient writer, disabled for JSON
+and quiet output, and cleared before final output or an error is returned.
+
+The versioned JSON contract is documented in `docs/SCAN_OUTPUT_SCHEMA.md`.
+
+---
+
 # Dependency Rules
 
 Allowed
@@ -383,10 +405,10 @@ Completed
 - ✅ Rule Engine
 - ✅ Intelligence Engine
 - ✅ CLI Framework
+- ✅ Scan Command
 
 Planned
 
-- Scan Command
 - Doctor Command
 - Explain Command
 - Search Command

@@ -37,15 +37,20 @@ public struct CLIConfiguration: Codable, Equatable, Hashable, Sendable {
     /// The selected diagnostic verbosity.
     public let verbosity: Verbosity
 
+    /// Whether machine-readable output should use human-friendly indentation.
+    public let prettyPrinted: Bool
+
     /// Creates immutable command presentation configuration.
     public init(
         outputFormat: OutputFormat = .terminal,
         colorMode: ColorMode = .automatic,
-        verbosity: Verbosity = .normal
+        verbosity: Verbosity = .normal,
+        prettyPrinted: Bool = false
     ) {
         self.outputFormat = outputFormat
         self.colorMode = colorMode
         self.verbosity = verbosity
+        self.prettyPrinted = prettyPrinted
     }
 }
 
@@ -56,8 +61,14 @@ struct GlobalOptions: ParsableArguments {
     @Flag(name: .long, help: "Use JSON output.")
     var json = false
 
+    @Flag(name: .long, help: "Indent machine-readable output.")
+    var pretty = false
+
     @Option(name: .long, help: "Select automatic, always, or never color output.")
     var color: ColorMode?
+
+    @Flag(name: .customLong("no-color"), help: "Disable terminal colors.")
+    var noColor = false
 
     @Flag(name: .long, help: "Include additional diagnostic output.")
     var verbose = false
@@ -71,6 +82,9 @@ struct GlobalOptions: ParsableArguments {
         }
         if json, let output, output != .json {
             throw ValidationError("--json cannot be combined with --output terminal.")
+        }
+        if noColor, let color, color != .never {
+            throw ValidationError("--no-color cannot be combined with --color \(color.rawValue).")
         }
     }
 
@@ -88,8 +102,9 @@ struct GlobalOptions: ParsableArguments {
 
         return CLIConfiguration(
             outputFormat: outputFormat,
-            colorMode: color ?? defaults.colorMode,
-            verbosity: verbosity
+            colorMode: noColor ? .never : color ?? defaults.colorMode,
+            verbosity: verbosity,
+            prettyPrinted: pretty || defaults.prettyPrinted
         )
     }
 }

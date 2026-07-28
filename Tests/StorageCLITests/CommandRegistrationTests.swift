@@ -25,10 +25,10 @@ final class CommandRegistrationTests: XCTestCase {
         let scan = try XCTUnwrap(
             try OwlyCommand.parseAsRoot([
                 "scan",
-                "--path",
                 "/tmp/project",
                 "--output",
                 "json",
+                "--pretty",
                 "--color",
                 "never",
                 "--verbose",
@@ -56,12 +56,35 @@ final class CommandRegistrationTests: XCTestCase {
 
         XCTAssertEqual(scan.path, "/tmp/project")
         XCTAssertEqual(scan.globalOptions.output, .json)
+        XCTAssertTrue(scan.globalOptions.pretty)
         XCTAssertEqual(scan.globalOptions.color, .never)
         XCTAssertTrue(scan.globalOptions.verbose)
+        assertResolvedScanConfiguration(scan.globalOptions)
         XCTAssertEqual(explain.path, "/tmp/item")
         XCTAssertEqual(search.keyword, "docker")
         XCTAssertTrue(clean.dryRun)
         XCTAssertTrue(clean.interactive)
+    }
+
+    func testParsesLegacyScanPathAndNoColorOption() throws {
+        let scan = try XCTUnwrap(
+            try OwlyCommand.parseAsRoot([
+                "scan",
+                "--path",
+                "/tmp/legacy",
+                "--no-color",
+            ]) as? ScanCommand
+        )
+
+        XCTAssertNil(scan.path)
+        XCTAssertEqual(scan.pathOption, "/tmp/legacy")
+        XCTAssertTrue(scan.globalOptions.noColor)
+        XCTAssertEqual(
+            scan.globalOptions.configuration(
+                overriding: CLIConfiguration()
+            ).colorMode,
+            .never
+        )
     }
 
     func testInvalidCommandProducesArgumentParserMessage() {
@@ -89,6 +112,21 @@ final class CommandRegistrationTests: XCTestCase {
                 )
             )
         }
+
+        XCTAssertThrowsError(
+            try OwlyCommand.parseAsRoot([
+                "scan",
+                "--no-color",
+                "--color",
+                "always",
+            ])
+        ) { error in
+            XCTAssertTrue(
+                OwlyCommand.fullMessage(for: error).contains(
+                    "--no-color cannot be combined with --color always."
+                )
+            )
+        }
     }
 
     func testHelpGenerationContainsEveryRegisteredCommand() {
@@ -111,5 +149,19 @@ final class CommandRegistrationTests: XCTestCase {
         XCTAssertTrue(help.contains("USAGE: owly explain"))
         XCTAssertTrue(help.contains("<path>"))
         XCTAssertEqual(namedHelp, help)
+    }
+}
+
+private extension CommandRegistrationTests {
+    func assertResolvedScanConfiguration(_ options: GlobalOptions) {
+        XCTAssertEqual(
+            options.configuration(overriding: CLIConfiguration()),
+            CLIConfiguration(
+                outputFormat: .json,
+                colorMode: .never,
+                verbosity: .verbose,
+                prettyPrinted: true
+            )
+        )
     }
 }

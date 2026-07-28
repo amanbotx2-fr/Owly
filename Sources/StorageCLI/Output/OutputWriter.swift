@@ -18,15 +18,81 @@ public struct OutputDocument: Codable, Equatable, Hashable, Sendable {
     /// Stable string metadata available to machine consumers.
     public let fields: [String: String]
 
+    /// A typed machine-readable payload, when the command defines one.
+    public let payload: OutputPayload?
+
     /// Creates a structured response.
     public init(
         status: Status,
         message: String,
-        fields: [String: String] = [:]
+        fields: [String: String] = [:],
+        payload: OutputPayload? = nil
     ) {
         self.status = status
         self.message = message
         self.fields = fields
+        self.payload = payload
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case status
+        case message
+        case fields
+        case payload
+    }
+
+    /// Decodes a generic output document.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        status = try container.decode(Status.self, forKey: .status)
+        message = try container.decode(String.self, forKey: .message)
+        fields = try container.decode([String: String].self, forKey: .fields)
+        payload = try container.decodeIfPresent(OutputPayload.self, forKey: .payload)
+    }
+
+    /// Encodes generic document fields and an optional typed payload.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+
+        try container.encode(status, forKey: .status)
+        try container.encode(message, forKey: .message)
+        try container.encode(fields, forKey: .fields)
+        try container.encodeIfPresent(payload, forKey: .payload)
+    }
+}
+
+/// Machine-readable command payloads supported by the output abstraction.
+public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
+    /// The versioned output of `owly scan`.
+    case scan(ScanCommandOutput)
+
+    private enum CodingKeys: String, CodingKey {
+        case command
+    }
+
+    /// Decodes a typed command payload using its stable command discriminator.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        switch try container.decode(String.self, forKey: .command) {
+        case "scan":
+            self = .scan(try ScanCommandOutput(from: decoder))
+        default:
+            throw DecodingError.dataCorruptedError(
+                forKey: .command,
+                in: container,
+                debugDescription: "Unsupported command payload."
+            )
+        }
+    }
+
+    /// Encodes the associated command schema without an additional wrapper.
+    public func encode(to encoder: any Encoder) throws {
+        switch self {
+        case .scan(let output):
+            try output.encode(to: encoder)
+        }
     }
 }
 

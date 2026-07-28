@@ -64,12 +64,7 @@ public struct OwlyCLI: Sendable {
                 overriding: context.configuration
             )
             let commandContext = context.replacingConfiguration(configuration)
-            let document = try await command.execute(in: commandContext)
-            return render(
-                document,
-                exitCode: .success,
-                context: commandContext
-            )
+            return await execute(command, in: commandContext)
         } catch let cleanExit as CleanExit {
             return render(
                 OutputDocument(
@@ -142,7 +137,29 @@ public struct OwlyCLI: Sendable {
         )
     }
 
-    private func render(error: CLIError) -> CLIExecution {
+    private func execute(
+        _ command: any ContextualCommand,
+        in context: CLIContext
+    ) async -> CLIExecution {
+        do {
+            return render(
+                try await command.execute(in: context),
+                exitCode: .success,
+                context: context
+            )
+        } catch let error as CLIError {
+            return render(error: error, context: context)
+        } catch let error as StorageEngineError {
+            return render(error: .engine(error), context: context)
+        } catch {
+            return render(error: .internalFailure, context: context)
+        }
+    }
+
+    private func render(
+        error: CLIError,
+        context: CLIContext? = nil
+    ) -> CLIExecution {
         render(
             OutputDocument(
                 status: .failure,
@@ -150,7 +167,7 @@ public struct OwlyCLI: Sendable {
                 fields: ["exitCode": String(error.exitCode.rawValue)]
             ),
             exitCode: error.exitCode,
-            context: context
+            context: context ?? self.context
         )
     }
 
