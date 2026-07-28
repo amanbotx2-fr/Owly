@@ -1,0 +1,68 @@
+import Foundation
+import StorageCore
+
+/// Typed failures exposed at Owly's command-line boundary.
+public enum CLIError: Error, Equatable, Sendable {
+    /// Argument Parser rejected the supplied command line.
+    case invalidArguments(message: String)
+
+    /// Parsed global options form an invalid CLI configuration.
+    case invalidConfiguration(message: String)
+
+    /// A registered command cannot execute in the current application state.
+    case commandUnavailable(name: String)
+
+    /// The StorageCore façade rejected an analysis request.
+    case engine(StorageEngineError)
+
+    /// A structured response could not be encoded.
+    case outputEncodingFailed
+
+    /// An unknown implementation failure reached the application boundary.
+    case internalFailure
+
+    /// The deterministic process status associated with this failure.
+    public var exitCode: CLIExitCode {
+        switch self {
+        case .invalidArguments, .invalidConfiguration:
+            .usage
+        case .commandUnavailable:
+            .unavailable
+        case .engine(let error):
+            Self.exitCode(for: error)
+        case .outputEncodingFailed, .internalFailure:
+            .software
+        }
+    }
+
+    private static func exitCode(for error: StorageEngineError) -> CLIExitCode {
+        switch error {
+        case .scanner(.permissionDenied):
+            .noPermission
+        case .scanner(.itemNotFound), .scanner(.brokenSymbolicLink):
+            .noInput
+        case .scanner, .ruleLoading, .ruleCompilation, .ruleResolution, .intelligence:
+            .dataError
+        case .unexpected:
+            .software
+        }
+    }
+}
+
+extension CLIError: LocalizedError {
+    /// A stable user-facing description that never prints raw Swift errors.
+    public var errorDescription: String? {
+        switch self {
+        case .invalidArguments(let message), .invalidConfiguration(let message):
+            message
+        case .commandUnavailable(let name):
+            "The '\(name)' command is unavailable."
+        case .engine(let error):
+            error.errorDescription ?? "Storage analysis failed."
+        case .outputEncodingFailed:
+            "Owly could not encode the requested output."
+        case .internalFailure:
+            "Owly could not complete the command."
+        }
+    }
+}

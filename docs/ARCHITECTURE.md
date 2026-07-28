@@ -220,6 +220,28 @@ Responsibilities:
 
 StorageCLI must never contain business logic.
 
+The CLI receives an immutable `CLIContext` containing presentation configuration, an
+`OutputWriter`, and a `StorageEngine`. Commands never construct scanners, tree indexes, rule
+components, or intelligence components.
+
+---
+
+## StorageEngine Façade
+
+Purpose:
+
+Provide frontends with one high-level StorageCore entrypoint.
+
+Responsibilities:
+
+- Coordinate Scanner → Tree → Rule Engine → Intelligence Engine
+- Preserve typed errors at layer boundaries
+- Return combined immutable scan and intelligence results
+- Accept injected scanner dependencies for isolated testing
+
+The façade does not implement presentation, command behavior, cleanup, reporting, or new scanning
+logic. Frontends should not coordinate its underlying components directly.
+
 ---
 
 # Dependency Rules
@@ -229,7 +251,9 @@ Allowed
 ```
 StorageCLI
     ↓
-StorageCore
+StorageEngine
+    ↓
+StorageCore components
     ↓
 Models
 ```
@@ -270,6 +294,10 @@ Rule Engine
 ↓
 
 Intelligence Engine
+
+↓
+
+StorageEngine Result
 
 ↓
 
@@ -354,8 +382,13 @@ Completed
 - ✅ Tree Engine
 - ✅ Rule Engine
 - ✅ Intelligence Engine
+- ✅ CLI Framework
 
 Planned
 
+- Scan Command
+- Doctor Command
+- Explain Command
+- Search Command
 - Cleanup Engine
 - Reporting
