@@ -3,10 +3,21 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
     /// The stable, human-readable identifier of the rule.
     public let id: String
 
+    /// The persisted schema version from which the rule was loaded.
+    public let schemaVersion: RuleVersion
+
     /// The display name of the known application or technology.
     public let name: String
 
-    /// The filesystem patterns associated with the rule.
+    /// The application or technology described by the rule.
+    public let application: String
+
+    /// The storage category assigned by the rule author.
+    public let category: RuleCategory
+
+    /// The declarative path-pattern text associated with the rule.
+    ///
+    /// Matching layers must compile these strings with ``PathPatternParser`` before use.
     public let pathPatterns: [String]
 
     /// The application or technology that owns matching paths.
@@ -24,6 +35,15 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
     /// A deterministic cleanup strategy description, when the rule defines one.
     public let cleanupStrategy: String?
 
+    /// The rule author's declared confidence from zero through one.
+    public let confidence: Double
+
+    /// Whether the rule author declares the described content safe to delete.
+    public let safeToDelete: Bool
+
+    /// Optional documentation or authoritative references for the rule.
+    public let references: [String]?
+
     /// The rule's storage recovery estimate in bytes, when known.
     public let estimatedRecoverableBytes: UInt64?
 
@@ -40,13 +60,120 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
         estimatedRecoverableBytes: UInt64? = nil
     ) {
         self.id = id
+        schemaVersion = .version1
         self.name = name
+        application = name
+        category = .other
         self.pathPatterns = pathPatterns
         self.owner = owner
         self.purpose = purpose
         self.explanation = explanation
         self.riskLevel = riskLevel
         self.cleanupStrategy = cleanupStrategy
+        confidence = 1
+        safeToDelete = false
+        references = nil
         self.estimatedRecoverableBytes = estimatedRecoverableBytes
+    }
+
+    /// Creates a rule loaded from a validated declarative rule file.
+    public init(
+        id: String,
+        schemaVersion: RuleVersion,
+        application: String,
+        owner: String,
+        category: RuleCategory,
+        purpose: String,
+        explanation: String,
+        riskLevel: RiskLevel,
+        cleanupStrategy: String,
+        confidence: Double,
+        safeToDelete: Bool,
+        pathPatterns: [String],
+        references: [String]? = nil
+    ) {
+        self.id = id
+        self.schemaVersion = schemaVersion
+        name = application
+        self.application = application
+        self.category = category
+        self.pathPatterns = pathPatterns
+        self.owner = owner
+        self.purpose = purpose
+        self.explanation = explanation
+        self.riskLevel = riskLevel
+        self.cleanupStrategy = cleanupStrategy
+        self.confidence = confidence
+        self.safeToDelete = safeToDelete
+        self.references = references
+        estimatedRecoverableBytes = nil
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case schemaVersion
+        case name
+        case application
+        case category
+        case pathPatterns
+        case owner
+        case purpose
+        case explanation
+        case riskLevel
+        case cleanupStrategy
+        case confidence
+        case safeToDelete
+        case references
+        case estimatedRecoverableBytes
+    }
+
+    /// Decodes current rules and rules encoded before the versioned schema was introduced.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let name = try container.decode(String.self, forKey: .name)
+
+        id = try container.decode(String.self, forKey: .id)
+        schemaVersion =
+            try container.decodeIfPresent(RuleVersion.self, forKey: .schemaVersion) ?? .version1
+        self.name = name
+        application = try container.decodeIfPresent(String.self, forKey: .application) ?? name
+        category = try container.decodeIfPresent(RuleCategory.self, forKey: .category) ?? .other
+        pathPatterns = try container.decode([String].self, forKey: .pathPatterns)
+        owner = try container.decode(String.self, forKey: .owner)
+        purpose = try container.decode(String.self, forKey: .purpose)
+        explanation = try container.decode(String.self, forKey: .explanation)
+        riskLevel = try container.decode(RiskLevel.self, forKey: .riskLevel)
+        cleanupStrategy = try container.decodeIfPresent(String.self, forKey: .cleanupStrategy)
+        confidence = try container.decodeIfPresent(Double.self, forKey: .confidence) ?? 1
+        safeToDelete = try container.decodeIfPresent(Bool.self, forKey: .safeToDelete) ?? false
+        references = try container.decodeIfPresent([String].self, forKey: .references)
+        estimatedRecoverableBytes = try container.decodeIfPresent(
+            UInt64.self,
+            forKey: .estimatedRecoverableBytes
+        )
+    }
+
+    /// Encodes all domain metadata carried by the rule.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+
+        try container.encode(id, forKey: .id)
+        try container.encode(schemaVersion, forKey: .schemaVersion)
+        try container.encode(name, forKey: .name)
+        try container.encode(application, forKey: .application)
+        try container.encode(category, forKey: .category)
+        try container.encode(pathPatterns, forKey: .pathPatterns)
+        try container.encode(owner, forKey: .owner)
+        try container.encode(purpose, forKey: .purpose)
+        try container.encode(explanation, forKey: .explanation)
+        try container.encode(riskLevel, forKey: .riskLevel)
+        try container.encodeIfPresent(cleanupStrategy, forKey: .cleanupStrategy)
+        try container.encode(confidence, forKey: .confidence)
+        try container.encode(safeToDelete, forKey: .safeToDelete)
+        try container.encodeIfPresent(references, forKey: .references)
+        try container.encodeIfPresent(
+            estimatedRecoverableBytes,
+            forKey: .estimatedRecoverableBytes
+        )
     }
 }

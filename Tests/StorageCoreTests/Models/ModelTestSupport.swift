@@ -98,7 +98,7 @@ enum ModelFixtures {
         Rule(
             id: "xcode-derived-data",
             name: "Xcode Derived Data",
-            pathPatterns: ["~/Library/Developer/Xcode/DerivedData/**"],
+            pathPatterns: ["~/Library/Developer/Xcode/DerivedData/"],
             owner: "Xcode",
             purpose: "Stores intermediate build products.",
             explanation: "Derived Data is recreated by Xcode as projects are built.",

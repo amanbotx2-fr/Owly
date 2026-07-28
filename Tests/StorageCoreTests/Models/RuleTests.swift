@@ -19,7 +19,7 @@ final class RuleTests: XCTestCase {
             estimatedRecoverableBytes: rule.estimatedRecoverableBytes
         )
 
-        XCTAssertEqual(pathPatterns, ["~/Library/Developer/Xcode/DerivedData/**"])
+        XCTAssertEqual(pathPatterns, ["~/Library/Developer/Xcode/DerivedData/"])
         XCTAssertEqual(json["riskLevel"] as? String, "safe")
         XCTAssertEqual(rule.id, "xcode-derived-data")
         assertDistinctHashableValues(rule, changed)
