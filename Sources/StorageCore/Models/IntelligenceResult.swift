@@ -11,6 +11,9 @@ public struct IntelligenceResult: Codable, Equatable, Hashable, Identifiable, Se
     /// The time at which the intelligence data was produced.
     public let generatedAt: Date
 
+    /// Structured per-node intelligence in deterministic tree order.
+    public let analyses: [IntelligenceAnalysis]
+
     /// Human-readable explanations for understood paths.
     public let explanations: [Explanation]
 
@@ -25,6 +28,7 @@ public struct IntelligenceResult: Codable, Equatable, Hashable, Identifiable, Se
         id: UUID,
         scanResultID: UUID,
         generatedAt: Date,
+        analyses: [IntelligenceAnalysis] = [],
         explanations: [Explanation],
         recommendations: [Recommendation],
         unexplainedPaths: [String]
@@ -32,8 +36,52 @@ public struct IntelligenceResult: Codable, Equatable, Hashable, Identifiable, Se
         self.id = id
         self.scanResultID = scanResultID
         self.generatedAt = generatedAt
+        self.analyses = analyses
         self.explanations = explanations
         self.recommendations = recommendations
         self.unexplainedPaths = unexplainedPaths
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case scanResultID
+        case generatedAt
+        case analyses
+        case explanations
+        case recommendations
+        case unexplainedPaths
+    }
+
+    /// Decodes current results and results created before structured analyses were introduced.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        id = try container.decode(UUID.self, forKey: .id)
+        scanResultID = try container.decode(UUID.self, forKey: .scanResultID)
+        generatedAt = try container.decode(Date.self, forKey: .generatedAt)
+        analyses =
+            try container.decodeIfPresent(
+                [IntelligenceAnalysis].self,
+                forKey: .analyses
+            ) ?? []
+        explanations = try container.decode([Explanation].self, forKey: .explanations)
+        recommendations = try container.decode(
+            [Recommendation].self,
+            forKey: .recommendations
+        )
+        unexplainedPaths = try container.decode([String].self, forKey: .unexplainedPaths)
+    }
+
+    /// Encodes the aggregate result and its structured per-node analyses.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+
+        try container.encode(id, forKey: .id)
+        try container.encode(scanResultID, forKey: .scanResultID)
+        try container.encode(generatedAt, forKey: .generatedAt)
+        try container.encode(analyses, forKey: .analyses)
+        try container.encode(explanations, forKey: .explanations)
+        try container.encode(recommendations, forKey: .recommendations)
+        try container.encode(unexplainedPaths, forKey: .unexplainedPaths)
     }
 }

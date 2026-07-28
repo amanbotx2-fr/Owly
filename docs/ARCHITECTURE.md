@@ -175,9 +175,12 @@ Responsibilities:
 
 The Intelligence Engine combines:
 
-- Scan results
-- Tree navigation
-- Rules
+- Immutable Tree nodes
+- Final RuleResolution values
+
+The Intelligence Engine does not scan files, match rules, apply precedence, execute cleanup, or
+invent knowledge. Ownership, explanations, confidence, risk, and safety come from resolved rule
+metadata. Recoverable space uses only indexed logical node size and deterministic rule declarations.
 
 ---
 
@@ -348,11 +351,11 @@ Completed
 - ✅ Foundation
 - ✅ Core Models
 - ✅ Filesystem Scanner
+- ✅ Tree Engine
+- ✅ Rule Engine
+- ✅ Intelligence Engine
 
 Planned
 
-- Tree Engine
-- Rule Engine
-- Intelligence Engine
 - Cleanup Engine
 - Reporting
