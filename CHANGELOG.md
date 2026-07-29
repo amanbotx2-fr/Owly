@@ -27,6 +27,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   absolute-path analysis.
 - Release-mode regression benchmarks for production browser-pack loading and 100,000-node
   resolution.
+- A 12-rule Apple Development knowledge pack covering Xcode, iOS, watchOS, tvOS, and visionOS
+  Simulator storage, SwiftPM caches, Archives, Device Support, and developer documentation.
+- Conservative Keep protections for Xcode-managed data, current and legacy provisioning profiles,
+  and signing keychains.
+- Apple Development regression tests for metadata, every safety class, precedence, all supported
+  simulator platforms, schema-version compatibility, unknown project safety, and end-to-end
+  absolute-path analysis.
 
 ### Improved
 
@@ -37,6 +44,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `StorageEngine` now consumes the bundled registry's compiled rules directly and supplies a
   lexical home-relative candidate during resolution, allowing `~/` rules to match scanned absolute
   paths without changing `PathMatcher` semantics or stored analysis paths.
+- Bundled rule documentation now explains Apple developer artifact coverage, review boundaries,
+  protected data, and the exact/prefix-only safety policy for user-selected project locations.
 
 ## [1.0.0] - 2026-07-29
 

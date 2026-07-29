@@ -127,16 +127,20 @@ The benchmark performs ten iterations at each size and validates a stable consum
 Absolute results remain hardware-specific; the approximately linear scaling is the relevant
 signal. Rule fixtures are created outside the measured interval.
 
-The production browser-pack benchmark loads the actual 39 bundled JSON resources, validates their
-metadata and patterns, compiles them, and constructs the registry indexes. On the same development
-host, a release build averaged 3.880 ms over 25 iterations (10,051 rules per second). This cost is
-small compared with a real filesystem scan, and resolution reuses the resulting compiled patterns
-without parsing them per node.
+The production knowledge-base benchmark loads the actual 51 bundled JSON resources: 39 browser
+rules and 12 Apple Development rules. It validates their metadata and 139 path patterns, compiles
+them, and constructs the registry indexes. On the same development host, a release build averaged
+4.422 ms over 25 iterations (11,533 rules per second). The previous 39-rule browser-only baseline
+averaged 3.880 ms (10,051 rules per second), so indexing throughput remains effectively unchanged
+as the knowledge base expands. This cost is small compared with a real filesystem scan, and
+resolution reuses the compiled patterns without parsing them per node.
 
-A second release-mode guard resolves all 39 rules against 100,000 synthetic nodes while emitting a
-match for every node. It averaged 526.681 ms (189,868 nodes per second). This intentionally
-match-heavy workload provides a stable upper-bound regression signal; real filesystem scans remain
-dominated by directory enumeration and metadata I/O.
+A second release-mode guard resolves all 51 rules against 100,000 synthetic nodes while emitting a
+match for every node. It averaged 676.880 ms (147,737 nodes per second), compared with 526.681 ms
+for the browser-only pack. The 28.5% duration increase accompanies 23.0% more pattern comparisons
+and remains proportional to the expanded knowledge base. This intentionally match-heavy workload
+provides an upper-bound regression signal; real filesystem scans remain dominated by directory
+enumeration and metadata I/O.
 
 ## Regression Protection
 

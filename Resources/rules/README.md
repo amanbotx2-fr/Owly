@@ -220,6 +220,48 @@ one path patterns intentionally do not use wildcards, so broad profile roots are
 narrower classification. The shared Downloads rule cannot prove which browser created a file and
 therefore never recommends automatic cleanup.
 
+## Apple Development Rule Pack
+
+The bundled Apple Development pack contains 12 schema-version-two rules covering:
+
+- Xcode
+- iOS, watchOS, tvOS, and visionOS Simulator
+- Swift Package Manager
+- Xcode Archives
+- Device and platform support
+- Developer documentation caches
+- Provisioning profiles and signing assets
+
+The pack uses stable macOS developer-tool roots and the same exact or directory-prefix patterns as
+the browser pack:
+
+| Storage class | Principal recognized roots | Risk | Recommendation |
+| --- | --- | --- | --- |
+| Xcode DerivedData | `~/Library/Developer/Xcode/DerivedData/` | `safe` | Safe to clean |
+| SwiftPM shared cache | `~/Library/Caches/org.swift.swiftpm/`, `~/.swiftpm/cache/` | `safe` | Safe to clean |
+| Xcode documentation cache and index | Xcode and shared developer-documentation cache roots | `safe` | Safe to clean |
+| Xcode Archives | `~/Library/Developer/Xcode/Archives/` | `review` | Review |
+| Device and platform support | Xcode DeviceSupport and `~/Library/Developer/Packages/` | `review` | Review |
+| Simulator devices, runtimes, caches, and logs | CoreSimulator device, runtime, cache, and log roots | `review` | Review |
+| Other Xcode-managed data | `~/Library/Developer/Xcode/` | `critical` | Keep |
+| Provisioning profiles and keychains | Current and legacy profile roots and keychain roots | `critical` | Keep |
+
+The Xcode-managed-data rule is an intentionally broad protected fallback. More-specific rules win
+under the existing component-depth precedence policy, so DerivedData can be classified as safe
+without making Xcode settings, templates, account state, or unknown developer data removable.
+Archives and device support always require review.
+
+Simulator device state remains review-only even when it contains cache or temporary data. Owly
+cannot determine whether a simulator is active from immutable path metadata, so cleanup is never
+authorized automatically. Apple supports iOS, watchOS, tvOS, and visionOS runtimes through the
+same CoreSimulator storage roots.
+
+Project and workspace locations are user-selected. The current exact/prefix pattern contract
+cannot safely identify `.xcodeproj`, `.xcworkspace`, source files, or project-local `.build`
+directories at arbitrary depths without wildcard matching. They therefore remain unknown unless
+they are under an explicitly protected root. Unknown nodes are never cleanup-eligible. Owly does
+not broaden a cache rule or guess at a project location merely to increase recognition coverage.
+
 ## Version 1 Raw Rule Resolution
 
 Validated rules are compiled before resolution. Compilation parses every path pattern once and

@@ -1,0 +1,29 @@
+{
+  "id": "xcode-provisioning-profiles",
+  "schemaVersion": 2,
+  "displayName": "Xcode Provisioning Profiles",
+  "application": "Xcode",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple Developer",
+  "category": "user-data",
+  "description": "Current and legacy provisioning profiles used to authorize development and distribution builds.",
+  "purpose": "Associates signing identities, application identifiers, entitlements, teams, and eligible devices with signed software.",
+  "explanation": "These provisioning profiles participate in code signing and may be required to build, install, test, or distribute apps.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep provisioning profiles and manage them through Xcode or the Apple Developer portal; back them up before any manual change.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Developer/Xcode/UserData/Provisioning Profiles/",
+    "~/Library/MobileDevice/Provisioning Profiles/"
+  ],
+  "references": [
+    "https://developer.apple.com/help/account/provisioning-profiles/edit-download-or-delete-profiles/",
+    "https://developer.apple.com/forums/thread/812538"
+  ]
+}

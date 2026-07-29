@@ -1,0 +1,29 @@
+{
+  "id": "xcode-signing-keychains",
+  "schemaVersion": 2,
+  "displayName": "macOS Keychains and Signing Identities",
+  "application": "Apple Code Signing",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "User",
+  "category": "user-data",
+  "description": "Keychain databases that can contain signing certificates, private keys, credentials, and other sensitive identities.",
+  "purpose": "Protects credentials and code-signing identities used by Xcode, macOS, and other applications.",
+  "explanation": "Keychains can contain irreplaceable private keys and signing identities that are required to sign and distribute software.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep keychain files. Manage individual certificates and identities through Xcode or Keychain Access after creating a secure backup.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Keychains/",
+    "/Library/Keychains/"
+  ],
+  "references": [
+    "https://developer.apple.com/help/account/certificates/certificates-overview",
+    "https://developer.apple.com/documentation/xcode/sharing-your-teams-signing-certificates"
+  ]
+}

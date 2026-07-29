@@ -208,9 +208,9 @@ final class RuleLoaderTests: XCTestCase {
     func testBundledRulesDirectoryLoadsWithoutTreatingReadmeAsRule() throws {
         let rules = try loader.loadBundledRules()
 
-        XCTAssertEqual(rules.count, 39)
+        XCTAssertEqual(rules.count, 51)
         XCTAssertEqual(rules.first?.id, "arc-authentication-data")
-        XCTAssertEqual(rules.last?.id, "browser-downloads")
+        XCTAssertEqual(rules.last?.id, "xcode-signing-keychains")
         XCTAssertTrue(rules.allSatisfy { $0.schemaVersion == .version2 })
     }
 

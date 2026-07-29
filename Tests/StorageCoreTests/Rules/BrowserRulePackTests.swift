@@ -9,14 +9,20 @@ final class BrowserRulePackTests: XCTestCase {
     func testBundledPackCoversEverySupportedBrowserInDeterministicOrder() throws {
         let first = try loader.loadBundledRegistry()
         let second = try loader.loadBundledRegistry()
+        let supportedApplications = Set(Self.supportedBrowsers + ["Web Browsers"])
+        let firstBrowserRules = first.rules.filter {
+            supportedApplications.contains($0.application)
+        }
+        let secondBrowserRules = second.rules.filter {
+            supportedApplications.contains($0.application)
+        }
 
-        XCTAssertEqual(first.count, 39)
-        XCTAssertEqual(first.rules, second.rules)
-        XCTAssertEqual(first.compiledRules, second.compiledRules)
-        XCTAssertEqual(first.rules.map(\.id), Self.expectedRuleOrder)
+        XCTAssertEqual(firstBrowserRules.count, 39)
+        XCTAssertEqual(firstBrowserRules, secondBrowserRules)
+        XCTAssertEqual(firstBrowserRules.map(\.id), Self.expectedRuleOrder)
         XCTAssertEqual(
-            Set(first.rules.map(\.application)),
-            Set(Self.supportedBrowsers + ["Web Browsers"])
+            Set(firstBrowserRules.map(\.application)),
+            supportedApplications
         )
     }
 

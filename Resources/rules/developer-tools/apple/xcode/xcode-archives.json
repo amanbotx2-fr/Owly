@@ -1,0 +1,28 @@
+{
+  "id": "xcode-archives",
+  "schemaVersion": 2,
+  "displayName": "Xcode Archives",
+  "application": "Xcode",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "build-artifact",
+  "description": "Saved Xcode app archives containing release products, symbols, and distribution metadata.",
+  "purpose": "Preserves builds that can be validated, exported, submitted, symbolicated, or distributed later.",
+  "explanation": "Xcode keeps archived builds for distribution, testing, crash symbolication, and future reference.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review archives in Xcode Organizer and remove only builds that are no longer needed for distribution or symbolication.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Developer/Xcode/Archives/"
+  ],
+  "references": [
+    "https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases",
+    "https://developer.apple.com/documentation/xcode/testing-a-release-build"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "xcode-documentation-cache",
+  "schemaVersion": 2,
+  "displayName": "Xcode Documentation Cache and Index",
+  "application": "Xcode",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "cache",
+  "description": "Downloaded developer documentation, documentation caches, and searchable documentation indexes maintained by Xcode.",
+  "purpose": "Provides local API documentation and fast documentation search inside Xcode.",
+  "explanation": "Xcode stores downloaded documentation and generated search indexes in these developer documentation directories.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Xcode, then remove obsolete documentation caches; Xcode can download or rebuild required documentation data.",
+  "confidence": 0.91,
+  "safeToDelete": true,
+  "priority": 350,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Developer/Xcode/DocumentationCache/",
+    "~/Library/Developer/Xcode/DocumentationIndex/",
+    "~/Library/Developer/Shared/Documentation/DocSets/"
+  ],
+  "references": [
+    "https://developer.apple.com/documentation/xcode/distributing-documentation-to-other-developers",
+    "https://developer.apple.com/library/archive/documentation/Xcode/Conceptual/RN-Xcode-Archive/Chapters/xc4_release_notes.html"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "swiftpm-shared-cache",
+  "schemaVersion": 2,
+  "displayName": "Swift Package Manager Shared Cache",
+  "application": "Swift Package Manager",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Swift Open Source Project",
+  "category": "cache",
+  "description": "Shared repository, registry download, manifest, binary artifact, and prebuilt caches used by SwiftPM.",
+  "purpose": "Avoids downloading and preparing the same package dependencies and build inputs repeatedly.",
+  "explanation": "Swift Package Manager stores reusable package repositories, registry downloads, manifests, binary artifacts, and prebuilts in its shared cache.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Stop active Swift builds, then remove the shared cache; SwiftPM downloads or rebuilds required package data on demand.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/org.swift.swiftpm/",
+    "~/.swiftpm/cache/"
+  ],
+  "references": [
+    "https://github.com/swiftlang/swift-package-manager/blob/main/Sources/Basics/FileSystem/FileSystem%2BExtensions.swift",
+    "https://github.com/swiftlang/swift-package-manager/blob/main/Sources/Workspace/Workspace%2BConfiguration.swift"
+  ]
+}

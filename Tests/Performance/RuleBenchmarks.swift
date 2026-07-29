@@ -103,7 +103,7 @@ final class RuleBenchmarks: XCTestCase {
         }
     }
 
-    func testBundledBrowserRulePackRegistryLoading() throws {
+    func testBundledKnowledgeBaseRegistryLoading() throws {
         let ruleCount = try RuleLoader().loadBundledRegistry().count
         let result = try BenchmarkHarness.measure(
             target: .ruleCompilation,
@@ -123,7 +123,7 @@ final class RuleBenchmarks: XCTestCase {
         )
     }
 
-    func testBundledBrowserRulePackResolutionAtScale() throws {
+    func testBundledKnowledgeBaseResolutionAtScale() throws {
         let size = 100_000
         let registry = try RuleLoader().loadBundledRegistry()
         let tree = Tree(root: SyntheticBenchmarkDataset(nodeCount: size).root)

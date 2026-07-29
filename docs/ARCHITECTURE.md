@@ -177,6 +177,14 @@ cache, GPU-cache, and crash-data locations are safe; session and download locati
 authentication and profile roots are protected. A protected root remains the fallback for dynamic
 profile names, while a more-specific stable subpath can win without wildcard matching.
 
+The bundled Apple Development knowledge pack uses the same model. The Xcode developer-data root is
+a protected fallback, while deeper DerivedData and documentation-cache patterns can resolve as
+safe and Archives or DeviceSupport resolve as review-only. CoreSimulator devices, runtimes,
+caches, and logs remain review-only because path metadata cannot establish whether a device or
+runtime is active. Provisioning profiles and keychains always resolve to Keep. Arbitrary source,
+project, and workspace paths remain unknown instead of introducing suffix or wildcard behavior;
+unknown nodes cannot enter cleanup planning.
+
 Rules remain lexical and environment-independent. During bundled resolution, `StorageEngine` may
 derive a second `~/` candidate for a node inside the current user's home directory. This alias is
 used only for matching; `ScanNode`, `Tree`, `RuleMatch`, and public analysis paths retain their
