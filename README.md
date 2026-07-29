@@ -1,47 +1,144 @@
 # Owly
 
-[![CI](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml/badge.svg)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/amanbotx2-fr/Owly)](https://github.com/amanbotx2-fr/Owly/releases/latest)
-[![macOS 13+](https://img.shields.io/badge/macOS-13%2B-0A84FF)](https://support.apple.com/macos)
-[![Swift 6](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white)](https://www.swift.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-34C759.svg)](LICENSE)
+<div align="center">
 
-Owly is an open-source, developer-first macOS Storage Intelligence CLI. It scans local storage,
-builds an immutable view of what it finds, and turns deterministic classifications into health
-summaries, explanations, cleanup plans, search results, and portable reports.
+**A deterministic, developer-first macOS storage intelligence CLI.**
 
-Owly exists for developers who want to understand disk usage before deleting anything. Its layers
-are read-only until `clean --apply` is requested explicitly, and dry-run cleanup is always the
-default.
+[![Release](https://img.shields.io/github/v/release/amanbotx2-fr/Owly?display_name=tag&sort=semver&style=flat-square)](https://github.com/amanbotx2-fr/Owly/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/amanbotx2-fr/Owly/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-357%20passing-2ea44f?style=flat-square)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
+[![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white&style=flat-square)](https://www.swift.org/)
+[![macOS](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white&style=flat-square)](#requirements)
+[![Homebrew](https://img.shields.io/badge/Homebrew-available-FBB040?logo=homebrew&logoColor=black&style=flat-square)](#homebrew)
+[![License](https://img.shields.io/github/license/amanbotx2-fr/Owly?style=flat-square)](LICENSE)
 
-## See Owly in action
+[Install](#installation) ·
+[Quick start](#quick-start) ·
+[Commands](#command-reference) ·
+[Safety](#safety) ·
+[Architecture](#architecture) ·
+[Contributing](#contributing)
 
-![Owly scan and progress output](docs/screenshots/scan-progress.png)
+</div>
 
-<p>
-  <img src="docs/screenshots/doctor-explain.png" alt="Owly doctor and explain output" width="49%">
-  <img src="docs/screenshots/clean-report.png" alt="Owly clean and report output" width="49%">
-</p>
+---
 
-The screenshots use sanitized example paths and deterministic sample data.
+## Overview
+
+Owly helps you understand storage before you decide what to remove.
+
+It scans a directory, builds an immutable view of its contents, applies declarative
+storage rules, and produces deterministic classifications, explanations, recovery
+estimates, and cleanup plans.
+
+Owly is **not a storage cleaner**. It does not hunt for files and silently delete
+them. It is a storage intelligence engine built around a more useful set of
+questions:
+
+- What exists?
+- Why is it here?
+- Who owns or manages it?
+- How risky would removal be?
+- How much space could realistically be recovered?
+
+When Owly has no rule-backed answer, it reports that uncertainty instead of
+guessing.
+
+Owly is designed for developers, system administrators, technical support teams,
+and macOS users who want an inspectable alternative to opaque cleanup utilities.
+Analysis stays local, output is reproducible, and every destructive action requires
+an explicit request.
+
+## Why Owly?
+
+Traditional storage cleaners often optimize for the shortest path from “disk is
+full” to “files were removed.” That can be convenient, but it hides the reasoning
+that matters most when build artifacts, application data, caches, archives, and
+system-managed files coexist.
+
+Owly separates understanding from action.
+
+| Concern | Traditional cleaner | Owly |
+| --- | --- | --- |
+| First step | Select or delete files | Build an analysis |
+| Decision model | Product-specific or opaque | Declarative and deterministic |
+| Explanation | Often limited | Attached to each classified result |
+| Unknown data | May be grouped into broad categories | Remains explicitly unknown |
+| Cleanup default | Varies | Dry-run |
+| Before deletion | Usually one scan | Reanalysis and per-item revalidation |
+| Failure handling | May stop a batch | Isolates failures item by item |
+| Machine output | Product-specific | Versioned deterministic JSON |
+| Background activity | May use agents or daemons | None |
+| Network dependency | May depend on a service | None at runtime |
+
+Owly prioritizes transparency over automation. It analyzes, explains, recommends,
+and estimates. You remain responsible for the final decision.
 
 ## Features
 
-- Native recursive filesystem scanning using Swift, `FileManager`, and `URL`
-- Immutable tree navigation, indexing, traversal, search, and stable ordering
-- Declarative, versioned storage rules with deterministic matching and precedence
-- Structured ownership, risk, confidence, explanation, and recommendation results
-- Storage health reports with documented, repeatable scoring
-- Safe cleanup planning with revalidation before every applied deletion
-- Deterministic terminal and versioned JSON output
-- GitHub-compatible Markdown, versioned JSON, and RFC 4180 CSV reports
-- No shell-based scanning, subprocess-based storage discovery, telemetry, or AI
+| | Capability | What it provides |
+| --- | --- | --- |
+| ✓ | Storage intelligence | Structured analysis over files, folders, ownership, risk, and recovery |
+| ✓ | Explainable recommendations | Rule-backed descriptions without AI-generated claims |
+| ✓ | Deterministic analysis | The same inputs and rules produce the same ordered result |
+| ✓ | Safe cleanup planning | Dry-run by default, strict eligibility, and apply-time revalidation |
+| ✓ | Storage health reports | A documented, repeatable health score and actionable warnings |
+| ✓ | Path explanations | Classification, confidence, risk, ownership, and matched-rule context |
+| ✓ | Analysis search | Case-insensitive search and filters over an existing analysis |
+| ✓ | Portable reports | GitHub-compatible Markdown, versioned JSON, and RFC 4180 CSV |
+| ✓ | Fast recursive scanner | Native Swift traversal with cancellation and progress reporting |
+| ✓ | Human-readable terminal output | Consistent sections, semantic colors, and redirect-aware rendering |
+| ✓ | Machine-readable output | Stable schema version 1 contracts with deterministic key ordering |
+| ✓ | Zero background services | No daemon, menu bar process, telemetry, or scheduled task |
+| ✓ | Native distribution | Universal release binary, architecture-specific binaries, and Homebrew |
+
+## Screenshots
+
+The examples below use deterministic, privacy-safe sample data. No personal paths
+or real user storage information are included.
+
+### Scan and progress
+
+![Owly scan summary and progress display](docs/screenshots/scan-progress.png)
+
+The scan view presents the requested path, elapsed time, logical size, analyzed
+nodes, recoverable bytes, recommendation counts, and the highest detected risk.
+Interactive terminal scans use a rate-limited progress display; JSON output never
+does.
+
+### Doctor and explain
+
+![Owly doctor and explain output](docs/screenshots/doctor-explain.png)
+
+`doctor` summarizes overall storage health. `explain` narrows the same immutable
+analysis to one requested path and shows only evidence already produced by the
+engine.
+
+### Cleanup and reports
+
+![Owly cleanup plan and Markdown report](docs/screenshots/clean-report.png)
+
+Cleanup begins as a plan. Reporting is a read-only projection over analysis data
+and never rescans, reclassifies, or executes cleanup.
 
 ## Installation
 
+### Requirements
+
+| Requirement | Supported |
+| --- | --- |
+| Operating system | macOS Ventura 13 or later |
+| Architecture | Apple Silicon (`arm64`) and Intel (`x86_64`) |
+| Source builds | Swift 6 toolchain |
+| Package manager | Swift Package Manager |
+| Homebrew | Homebrew 6 or later recommended |
+
+Owly does not support Linux or Windows in v1. Its scanner and terminal behavior
+are intentionally designed and tested for macOS.
+
 ### Homebrew
 
-Homebrew is the recommended installation method:
+Owly is distributed from the repository's Homebrew tap:
 
 ```bash
 brew tap amanbotx2-fr/owly https://github.com/amanbotx2-fr/Owly.git
@@ -50,191 +147,1228 @@ brew install owly
 owly --version
 ```
 
-Homebrew 6 requires an explicit one-time trust decision for every third-party formula. Owly uses
-formula-level trust so future formulae or commands added to the tap are not trusted automatically.
+Homebrew 6 requires explicit trust for a formula from a third-party tap. The
+formula-level trust command above authorizes only Owly's formula, not the entire
+tap.
 
-Upgrade later with:
+To upgrade:
 
 ```bash
 brew update
 brew upgrade owly
 ```
 
-### Release binary
+To uninstall:
 
-The universal release runs natively on Apple Silicon and Intel Macs:
+```bash
+brew uninstall owly
+brew untap amanbotx2-fr/owly
+```
+
+### GitHub Releases
+
+Each release includes:
+
+- a universal macOS archive;
+- an Apple Silicon archive;
+- an Intel archive;
+- SHA-256 checksums;
+- a source archive.
+
+Download the archive appropriate for your Mac from
+[GitHub Releases](https://github.com/amanbotx2-fr/Owly/releases/latest), verify its
+checksum, and install the binary:
 
 ```bash
 curl -LO https://github.com/amanbotx2-fr/Owly/releases/download/v1.0.0/owly-1.0.0-universal-apple-darwin.tar.gz
 curl -LO https://github.com/amanbotx2-fr/Owly/releases/download/v1.0.0/SHA256SUMS
-grep 'universal-apple-darwin' SHA256SUMS | shasum -a 256 -c -
+grep 'owly-1.0.0-universal-apple-darwin.tar.gz' SHA256SUMS | shasum -a 256 -c -
 tar -xzf owly-1.0.0-universal-apple-darwin.tar.gz
 cd owly-1.0.0
 sudo ./install.sh
 owly --version
 ```
 
-Architecture-specific archives are available on the
-[v1.0.0 release page](https://github.com/amanbotx2-fr/Owly/releases/tag/v1.0.0).
+The packaged installer keeps the executable and required SwiftPM resource bundle
+together. It installs to `/usr/local` by default. Set `PREFIX` to select another
+installation prefix:
+
+```bash
+sudo PREFIX=/opt/local ./install.sh
+```
 
 ### Build from source
-
-Building requires macOS 13 or newer and Swift 6:
 
 ```bash
 git clone https://github.com/amanbotx2-fr/Owly.git
 cd Owly
+swift package resolve
 swift build -c release
 .build/release/owly --version
 ```
 
-See [Installation](docs/INSTALLATION.md) for checksum verification, uninstall instructions, and
-architecture-specific downloads.
+Run the executable from SwiftPM's release directory so it can locate its bundled
+resources. For a system installation, build the packaged archives with
+`Scripts/build-release.sh`, extract the appropriate archive, and run its
+`install.sh`.
 
 ## Quick start
 
+### 1. Scan a directory
+
 ```bash
 owly scan ~
+```
+
+This performs the complete analysis pipeline and prints a compact storage summary.
+When no path is provided, Owly scans the current working directory.
+
+### 2. Check storage health
+
+```bash
 owly doctor ~
+```
+
+`doctor` interprets the existing analysis as a deterministic health score,
+warnings, risk counts, and recommendation totals.
+
+### 3. Explain one path
+
+```bash
 owly explain ~/Downloads
-owly search xcode
+```
+
+If a rule classifies the path, Owly shows its application, category, ownership,
+deletion safety, confidence, risk, recommendation, and explanation. Unknown paths
+remain unknown.
+
+### 4. Search an analysis
+
+```bash
+cd ~/Library
+owly search cache
+```
+
+Search analyzes the current directory once and filters that immutable result. It
+does not perform a second filesystem search.
+
+### 5. Preview safe cleanup
+
+```bash
 owly clean --dry-run
+```
+
+`clean` operates on the current directory. Dry-run is the default even when the
+flag is omitted.
+
+### 6. Generate a report
+
+```bash
 owly report --markdown --output owly-report.md
 ```
 
-Use `--json` on analysis commands for deterministic machine-readable output. Use `--no-color`
-when terminal styling is not wanted, or `--verbose` for structured diagnostics.
+Reports can also be written as versioned JSON or spreadsheet-friendly CSV.
 
 ## Command reference
 
-| Command | Purpose |
-| --- | --- |
-| `owly scan [path]` | Analyze a path and summarize size, nodes, risk, and recovery opportunities. |
-| `owly doctor [path]` | Produce a deterministic storage-health score and warning summary. |
-| `owly explain <path>` | Explain the classification available for one path. |
-| `owly search <query>` | Search the current directory's completed analysis. |
-| `owly clean` | Create a safe cleanup plan; dry-run unless `--apply` is explicit. |
-| `owly report` | Render the current directory's analysis as Markdown, JSON, or CSV. |
-| `owly rules` | Inspect the registered rule-command surface. |
-| `owly config` | Inspect the registered configuration-command surface. |
-| `owly version` | Print the installed Owly version. |
+| Command | Purpose | Example |
+| --- | --- | --- |
+| `scan [path]` | Analyze storage and summarize size, nodes, risks, and recovery | `owly scan ~/Developer` |
+| `doctor [path]` | Produce a deterministic storage-health assessment | `owly doctor ~` |
+| `explain <path>` | Explain the classification of one path | `owly explain ~/Library/Caches` |
+| `search <query>` | Search and filter the current directory's analysis | `owly search xcode --risk review` |
+| `clean` | Build a dry-run cleanup plan or explicitly apply it | `owly clean --dry-run` |
+| `report` | Render the current directory's analysis as Markdown, JSON, or CSV | `owly report --csv --output report.csv` |
+| `rules` | Show the registered rule-management command surface | `owly rules` |
+| `config` | Show the registered configuration command surface | `owly config` |
+| `version` | Print the Owly version | `owly version` |
 
-Run `owly <command> --help` for complete examples, output details, options, and exit codes.
+`rules` and `config` are intentionally reserved command surfaces in v1. Rule
+inspection and persistent configuration management are not yet implemented.
+
+### Shared presentation options
+
+Analysis commands reuse the same presentation vocabulary where applicable:
+
+| Option | Meaning |
+| --- | --- |
+| `--json` | Emit schema-versioned JSON instead of terminal output |
+| `--pretty` | Pretty-print JSON without changing its data |
+| `--verbose` | Include diagnostic detail; enables debug logging in terminal mode |
+| `--quiet` | Reduce terminal output to the shortest useful summary |
+| `--no-color` | Disable ANSI styling |
+| `--color <mode>` | Select `automatic`, `always`, or `never` |
+
+Colors are disabled automatically when standard output is redirected. Progress,
+ANSI escapes, and internal logs never appear in JSON.
 
 ### Scan
 
-```bash
-owly scan
-owly scan ~/Library --verbose
-owly scan ~/Downloads --json --pretty
+```text
+owly scan [path]
+owly scan --path <path>
 ```
 
-The current directory is used when no path is supplied.
+With no path, `scan` analyzes the current working directory.
+
+Examples:
+
+```bash
+owly scan
+owly scan ~/Downloads
+owly scan ~ --quiet
+owly scan ~/Developer --json --pretty
+```
 
 ### Doctor
 
-```bash
-owly doctor ~
-owly doctor ~/Library --quiet
-owly doctor --json --pretty
+```text
+owly doctor [path]
 ```
 
-Doctor interprets the existing analysis; it does not introduce another scanner or intelligence
-pipeline.
+Examples:
+
+```bash
+owly doctor
+owly doctor ~
+owly doctor ~/Developer --verbose
+owly doctor ~ --json --pretty
+```
+
+Health starts at 100 and applies deterministic penalties for critical risk,
+review-required recommendations, unknown ownership, low-confidence
+classifications, recoverable-space ratio, and disk fullness when available. The
+result is clamped to `0...100`.
+
+See [Doctor output schema](docs/DOCTOR_OUTPUT_SCHEMA.md) for the exact algorithm.
 
 ### Explain
 
-```bash
-owly explain ~/Library/Caches
-owly explain ~/Downloads --verbose
-owly explain ~/Library --json
+```text
+owly explain <path>
 ```
 
-Unknown classifications are reported as unknown rather than guessed.
+Examples:
+
+```bash
+owly explain ~/Downloads
+owly explain ~/Library/Caches --verbose
+owly explain ~/Developer --json --pretty
+```
+
+An unknown classification is a successful, explicit result. Owly does not invent
+an owner or explanation when no matching rule exists.
 
 ### Search
 
-```bash
-cd ~/Library
-owly search xcode
-owly search cache --risk review
-owly search docker --recommendation safe-to-clean --json
+```text
+owly search <query>
 ```
 
-Search analyzes the current directory once, then filters the immutable result.
+Search can match a path, file or directory name, application name, or category.
+Matching is case-insensitive and deterministic.
+
+Examples:
+
+```bash
+owly search cache
+owly search xcode --risk review
+owly search docker --owner user
+owly search logs --category logs --json --pretty
+```
+
+Available filters:
+
+| Filter | Values |
+| --- | --- |
+| `--risk` | `safe`, `review`, `critical` |
+| `--recommendation` | `keep`, `safe-to-clean`, `requires-review`, `system-managed` |
+| `--owner` | Case-insensitive ownership substring |
+| `--category` | `cache`, `build-artifact`, `application-data`, `developer-tool`, `downloads`, `media`, `logs`, `system`, `user-data`, `other` |
+
+Results are ordered by exact name match, prefix match, substring match, then
+alphabetical path. An unknown query returns an empty result set, not an error.
 
 ### Clean
 
+```text
+owly clean [--dry-run | --apply]
+```
+
+`clean` analyzes the current working directory. It accepts only the `safe`
+recommendation class in v1.
+
+Examples:
+
 ```bash
-cd ~/Library
 owly clean
+owly clean --dry-run
 owly clean --dry-run --verbose
+owly clean --dry-run --json --pretty
 owly clean --apply
 ```
 
-`--apply` is the only mode that removes items. Owly reanalyzes planned items and skips anything
-that no longer qualifies. Review every plan before applying it.
+`--apply` is the only mode that removes data. Read [Safety](#safety) before using
+it.
 
 ### Report
 
-```bash
-owly report
-owly report --markdown --output owly-report.md
-owly report --json --pretty
-owly report --csv --output owly-report.csv
+```text
+owly report [--markdown | --json | --csv] [--output <file>]
 ```
 
-Report generation is a read-only projection over one analysis and dry-run cleanup plan.
+Markdown is the default. Without `--output`, Owly writes the document to standard
+output.
 
-## Output and exit codes
+Examples:
 
-Terminal output uses semantic colors only when the destination is interactive. JSON never contains
-ANSI sequences or logs. Owly preserves the following stable process statuses:
+```bash
+owly report
+owly report --markdown --output report.md
+owly report --json --pretty --output report.json
+owly report --csv --output report.csv
+```
+
+### Rules and config
+
+The v1 CLI registers stable `rules` and `config` names so the command surface can
+grow without renaming other commands. Today they confirm availability and direct
+users to help; they do not mutate rule packs or persist settings.
+
+```bash
+owly rules --help
+owly config --help
+```
+
+### Version and help
+
+```bash
+owly --version
+owly version
+owly --help
+owly scan --help
+```
+
+Every command help page includes its purpose, usage, examples, output behavior,
+and possible exit codes.
+
+### Exit codes
 
 | Code | Meaning |
 | ---: | --- |
 | `0` | Success |
 | `64` | Invalid arguments or presentation configuration |
-| `65` | Invalid rules or analysis data |
-| `66` | Missing or unresolved input |
-| `69` | Unavailable command |
-| `70` | Software, encoding, or rendering failure |
+| `65` | Invalid rule or analysis data |
+| `66` | Missing or unresolved input path |
+| `69` | Requested command or capability is unavailable |
+| `70` | Encoding, rendering, or internal software failure |
 | `77` | Permission denied |
 
-Versioned output contracts live in [`docs`](docs/).
+Owly maps internal failures to these stable codes and prints actionable errors
+without exposing Swift runtime details or stack traces.
 
-## Requirements
+## Typical workflow
 
-- macOS Ventura 13.0 or newer
-- Apple Silicon (`arm64`) or 64-bit Intel (`x86_64`)
-- Homebrew 6 or newer for the recommended installation path
-- Swift 6 only when building from source
+```text
+┌─────────────────────────────┐
+│ 1. Scan storage             │  owly scan ~
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ 2. Identify problems        │  owly doctor ~
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ 3. Inspect specific paths   │  owly explain <path>
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ 4. Review cleanup options   │  owly clean --dry-run
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ 5. Save an audit artifact   │  owly report --output report.md
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│ 6. Apply only if satisfied  │  owly clean --apply
+└─────────────────────────────┘
+```
 
-Owly operates on local filesystem URLs. It does not support Linux or Windows in v1.0.0.
+The final step is optional. Owly remains useful as a read-only analysis and
+reporting tool.
+
+## Sample output
+
+Values below are illustrative; results depend on the scanned path and installed
+rule pack.
+
+### Scan
+
+```text
+Owly Scan
+✓ Analysis complete
+
+Overview
+  Path      /Users/demo/Developer
+  Duration  3.24 s
+
+Storage
+  Logical size  18.7 GiB
+  Recoverable    4.2 GiB
+
+Nodes
+  Total     14,015
+  Analyzed  13,892
+
+Recommendations
+  Keep           10,441
+  Review          2,903
+  Safe to clean     548
+
+Risk
+  Highest risk  Review
+```
+
+### Progress
+
+```text
+Scanning...
+
+███████████████░░░░░ 74%
+
+Folders  523
+Files    13,492
+Size     13.8 GiB
+
+Elapsed  2.4 s
+```
+
+The progress renderer is rate-limited, redraws one region, and erases itself
+before the final report. It is suppressed for `--quiet`, redirected output, and
+JSON.
+
+### Doctor
+
+```text
+Owly Doctor
+⚠ Needs Attention
+
+Health
+  Path     /Users/demo
+  Overall  Needs Attention
+  Score    72 / 100
+
+Storage
+  Total                96.4 GiB
+  Recoverable           8.8 GiB
+  Recoverable percent      9.13%
+
+Risk
+  Critical   0
+  Review    18
+  Safe      41
+
+Warnings
+  ⚠ Some analyzed nodes have unknown ownership.
+  ℹ A meaningful recoverable-space opportunity is available for review.
+```
+
+### Explain
+
+```text
+Owly Explain
+ℹ Path classification
+
+Path
+  ~/Library/Developer/Xcode/DerivedData
+
+Classification
+  Application      Xcode
+  Category         Developer Tool
+  Ownership        User managed
+  Deletion safety  Requires review
+
+Explanation
+  Xcode stores derived build products here. Removing them may recover space,
+  but future builds will recreate the data.
+
+Assessment
+  Confidence   High
+  Risk         Review
+  Recommendation  Requires review
+  Recoverable  4.2 GiB
+```
+
+### Cleanup plan
+
+```text
+Owly Clean
+ℹ Dry run — no files will be removed
+
+Overview
+  Mode            Dry run
+  Root            /Users/demo/Library
+  Recommendation  Safe to clean
+
+Plan
+  Planned items       3
+  Estimated recovery  4.2 GiB
+
+ℹ Dry run only. No items were deleted.
+```
+
+### Report
+
+```markdown
+# Owly Storage Report
+
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| Scanned path | `/Users/demo` |
+| Schema version | `1` |
+
+## Storage Summary
+
+| Metric | Value |
+| --- | ---: |
+| Logical size | 96.4 GiB |
+| Recoverable size | 8.8 GiB |
+| Files | 84,210 |
+| Folders | 9,841 |
+```
+
+## Philosophy
+
+Owly follows a small set of non-negotiable principles.
+
+### Deterministic
+
+No randomness, remote model, or hidden scoring service participates in an
+analysis. Rule order, tree traversal, search relevance, conflict resolution, and
+output ordering are stable.
+
+### Explainable
+
+Classifications carry rule-backed metadata and a concise explanation. Unknown
+paths remain unknown; Owly does not fabricate context.
+
+### Safe
+
+Analysis is read-only. Cleanup defaults to dry-run. Apply mode reanalyzes the root
+and revalidates each candidate before attempting removal.
+
+### Transparent
+
+Rules are declarative JSON, output schemas are documented, and health scoring is
+specified. The project is designed to be inspected rather than trusted blindly.
+
+### Predictable
+
+Owly has stable command names, typed errors, documented exit codes, versioned JSON,
+and no background behavior.
+
+### Local
+
+Storage analysis is performed on the Mac running Owly. There is no telemetry,
+cloud analysis, account, or runtime network request.
+
+## Architecture
+
+Owly has one dependency direction. The CLI talks to the high-level storage engine;
+it does not construct or coordinate lower-level components directly.
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│ StorageCLI                                                   │
+│ Arguments · terminal/JSON output · cleanup/report policies   │
+└──────────────────────────────┬───────────────────────────────┘
+                               │ calls only
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│ StorageEngine                                                │
+│ Stable façade and orchestration boundary                     │
+└──────────────────────────────┬───────────────────────────────┘
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│ Scanner                                                      │
+│ Native filesystem discovery → immutable ScanNode hierarchy   │
+└──────────────────────────────┬───────────────────────────────┘
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│ Tree Engine                                                  │
+│ Read-only navigation · indexing · traversal · search          │
+└──────────────────────────────┬───────────────────────────────┘
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│ Rule Engine                                                  │
+│ Load · validate · compile · match · resolve precedence       │
+└──────────────────────────────┬───────────────────────────────┘
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│ Intelligence Engine                                          │
+│ Ownership · explanations · recommendations · recovery        │
+└──────────────────────────────┬───────────────────────────────┘
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│ Immutable StorageAnalysis                                    │
+└───────────────┬──────────────────┬───────────────────────────┘
+                │                  │
+                ▼                  ▼
+        CLI presentation    Cleanup plans and reports
+```
+
+Important boundaries:
+
+- The scanner discovers the filesystem and produces the complete immutable tree.
+- The Tree Engine indexes and queries that tree; it never scans or rebuilds it.
+- Rules never access the filesystem.
+- Intelligence consumes resolved rules and tree metadata; it does not match rules.
+- Commands call only `StorageEngine.analyze(path:)`.
+- Reports consume existing immutable data and never recompute analysis.
+- Cleanup execution is an explicit CLI policy layered above analysis.
+
+For the full design, invariants, and data flow, read
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Project structure
+
+```text
+.
+├── Package.swift
+├── Sources/
+│   ├── StorageCore/
+│   │   ├── Models/
+│   │   ├── Scanner/
+│   │   ├── Tree/
+│   │   ├── Rules/
+│   │   ├── Intelligence/
+│   │   └── Engine/
+│   └── StorageCLI/
+│       ├── App/
+│       ├── Commands/
+│       ├── Output/
+│       ├── Cleanup/
+│       ├── Reporting/
+│       └── Performance/
+├── Tests/
+│   ├── StorageCoreTests/
+│   ├── StorageCLITests/
+│   └── Performance/
+├── Resources/
+│   └── rules/
+├── Formula/
+│   └── owly.rb
+├── Scripts/
+└── docs/
+```
+
+| Path | Responsibility |
+| --- | --- |
+| `Sources/StorageCore/Models` | Immutable shared domain models |
+| `Sources/StorageCore/Scanner` | Native filesystem enumeration, progress, cancellation, and aggregation |
+| `Sources/StorageCore/Tree` | Read-only indexes, navigation, traversal, search, and sorting |
+| `Sources/StorageCore/Rules` | Versioned rule loading, validation, pattern compilation, matching, and resolution |
+| `Sources/StorageCore/Intelligence` | Deterministic explanations, ownership, recommendations, and recovery estimates |
+| `Sources/StorageCore/Engine` | Stable orchestration façade and `StorageAnalysis` construction |
+| `Sources/StorageCLI/App` | Argument Parser root, context, configuration, logging, and error mapping |
+| `Sources/StorageCLI/Commands` | Command parsing and presentation workflows |
+| `Sources/StorageCLI/Output` | Terminal styling, JSON writing, progress, and output destinations |
+| `Sources/StorageCLI/Cleanup` | Read-only plan creation and explicit apply-time safety policy |
+| `Sources/StorageCLI/Reporting` | Immutable report document and Markdown, JSON, and CSV renderers |
+| `Tests` | Unit, integration, regression, UX snapshot, and performance validation |
+| `Resources/rules` | Documentation and resources for declarative storage rules |
+| `Formula` | Homebrew source formula |
+| `Scripts` | Release builds, artifact verification, installation, and validation |
+| `docs` | Architecture, schemas, performance methodology, release, and security documentation |
+
+## Rules and classification coverage
+
+Owly rules are versioned declarative JSON documents. They describe known
+applications, paths, categories, ownership, purpose, risk, confidence, deletion
+safety, and cleanup strategy.
+
+The v1 pattern engine supports:
+
+- exact paths;
+- directory prefixes with component-boundary matching.
+
+It intentionally does not infer rules from filesystem behavior. Glob, regex, and
+plugin matching are not part of the v1 contract.
+
+Classification coverage depends on the rule pack available to the build. A path
+without a matching, validated rule is reported as unknown. See
+[Resources/rules/README.md](Resources/rules/README.md) for the schema and authoring
+contract.
+
+## Performance
+
+Owly includes deterministic synthetic benchmarks for scanner traversal, tree
+construction, rule compilation and resolution, intelligence generation, engine
+orchestration, commands, search, cleanup planning, and report rendering.
+
+The current checked-in baseline was measured on an Apple Silicon Mac using a Swift
+6.3.3 debug build. These numbers are engineering diagnostics, not latency
+guarantees:
+
+| Target | 1,000 nodes | 10,000 nodes | 100,000 nodes |
+| --- | ---: | ---: | ---: |
+| Scanner | 10.09 ms | 53.09 ms | 415.54 ms |
+| Tree construction | 3.67 ms | 29.23 ms | 394.58 ms |
+| Rule compilation | 7.80 ms | 74.32 ms | 759.84 ms |
+| Rule resolution | 1.52 ms | 15.44 ms | 160.54 ms |
+| Intelligence generation | 5.34 ms | 55.11 ms | 593.75 ms |
+| `StorageEngine.analyze()` | 10.95 ms | 112.48 ms | 1,244.90 ms |
+| Search command | 23.49 ms | 178.59 ms | 1,762.02 ms |
+| Report generation | 43.08 ms | 427.91 ms | 4,273.60 ms |
+
+Interpret the table by scaling trend, not by comparing it to wall-clock scans of
+real disks. Filesystem latency, permissions, path lengths, rule density, build
+mode, and hardware all affect production runs.
+
+Benchmark fixtures use fixed seeds, deterministic identifiers, and stable
+checksums. Performance tests protect against catastrophic regression while
+avoiding brittle hardware-specific pass/fail thresholds.
+
+Read [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for methodology, current baselines,
+limitations, and optimization decisions.
+
+## Safety
+
+Owly's safety model is intentionally conservative.
+
+### Analysis is read-only
+
+`scan`, `doctor`, `explain`, `search`, and `report` do not remove files. Scanner
+discovery is implemented with native `FileManager` and `URL` APIs without shelling
+out to `du` or another process.
+
+### Cleanup is a plan first
+
+`owly clean` and `owly clean --dry-run` only generate a plan. They do not mutate
+the filesystem.
+
+A candidate qualifies only when its analysis is internally consistent with a safe
+operation. In v1 that includes:
+
+- recommendation is `Safe to clean`;
+- deletion safety is true;
+- risk is `Safe`;
+- ownership is known and is not system-managed;
+- no conflicting recommendation disqualifies the node.
+
+When a parent directory is selected, descendants are excluded from the plan to
+avoid overlapping deletions and double-counted recovery.
+
+### Apply mode revalidates
+
+`owly clean --apply`:
+
+1. creates the initial plan;
+2. runs `StorageEngine.analyze(path:)` again;
+3. verifies each path still exists;
+4. verifies each item still qualifies;
+5. skips stale or newly unsafe items;
+6. attempts remaining deletions individually;
+7. records success, skip, or failure for every item.
+
+One failed deletion does not abort unrelated safe items. Owly does not retry or
+silently broaden the plan.
+
+### Your review still matters
+
+No cleanup tool can eliminate operational risk. Review every dry-run, keep backups
+of important data, and understand application-specific consequences before using
+`--apply`.
+
+## JSON output
+
+Owly provides versioned machine-readable output for automation, testing, and
+integration.
+
+```bash
+owly scan ~/Developer --json --pretty
+```
+
+Example:
+
+```json
+{
+  "command": "scan",
+  "durations": {
+    "analysisSeconds": 1.25,
+    "scanSeconds": 0.75
+  },
+  "highestRisk": "safe",
+  "nodes": {
+    "analyzed": 1,
+    "files": 2,
+    "folders": 2,
+    "total": 4,
+    "unexplained": 3
+  },
+  "path": "/Users/demo/Developer",
+  "recommendations": {
+    "keep": 0,
+    "requiresManualVerification": 0,
+    "review": 0,
+    "safeToClean": 1,
+    "systemManaged": 0,
+    "total": 1
+  },
+  "schemaVersion": 1,
+  "storage": {
+    "logicalBytes": 4096,
+    "recoverableBytes": 1024,
+    "volumeCapacityBytes": 1000000,
+    "volumeFreeBytes": 250000,
+    "volumeUsedBytes": 750000
+  }
+}
+```
+
+JSON guarantees:
+
+- `schemaVersion` identifies the contract;
+- keys are encoded deterministically;
+- arrays use documented stable ordering;
+- `--pretty` changes whitespace only;
+- no ANSI color, progress display, or internal log is mixed into standard output;
+- errors use typed CLI presentation and stable exit codes.
+
+Schema documentation:
+
+| Command | Schema |
+| --- | --- |
+| Scan | [docs/SCAN_OUTPUT_SCHEMA.md](docs/SCAN_OUTPUT_SCHEMA.md) |
+| Doctor | [docs/DOCTOR_OUTPUT_SCHEMA.md](docs/DOCTOR_OUTPUT_SCHEMA.md) |
+| Explain | [docs/EXPLAIN_OUTPUT_SCHEMA.md](docs/EXPLAIN_OUTPUT_SCHEMA.md) |
+| Search | [docs/SEARCH_OUTPUT_SCHEMA.md](docs/SEARCH_OUTPUT_SCHEMA.md) |
+| Clean | [docs/CLEAN_OUTPUT_SCHEMA.md](docs/CLEAN_OUTPUT_SCHEMA.md) |
+| Report | [docs/REPORT_OUTPUT_SCHEMA.md](docs/REPORT_OUTPUT_SCHEMA.md) |
+
+## Reporting
+
+Reports are read-only projections over one immutable analysis. The report builder
+computes metadata and summaries once; renderers only serialize the resulting
+document.
+
+| Format | Use case | Contract |
+| --- | --- | --- |
+| Markdown | Human review, issues, runbooks, and archives | GitHub-compatible headings and tables |
+| JSON | Automation and long-term structured storage | Versioned deterministic schema |
+| CSV | Spreadsheets and data tools | UTF-8, RFC 4180, CRLF records |
+
+CSV contains one row per analyzed node:
+
+```text
+path,application,category,ownership,recommendation,risk,confidence,recoverableBytes,deletionSafety
+```
+
+Examples:
+
+```bash
+owly report --markdown --output storage-report.md
+owly report --json --pretty --output storage-report.json
+owly report --csv --output storage-nodes.csv
+```
+
+Report generation never rescans the filesystem, reruns rule matching, regenerates
+intelligence, or executes cleanup.
+
+## Configuration
+
+Owly v1 uses explicit command-line configuration. It does not read or write a
+persistent configuration file.
+
+### Output format
+
+Use `--json` for machine output. `report` additionally supports `--markdown` and
+`--csv`.
+
+### Color
+
+Color mode defaults to automatic:
+
+- semantic ANSI colors are used for an interactive terminal;
+- redirected standard output is unstyled;
+- `--no-color` disables styling;
+- `--color always` forces styling for terminal output;
+- JSON is never styled.
+
+### Verbosity
+
+- default terminal output is concise;
+- `--quiet` emits the shortest useful result;
+- `--verbose` adds diagnostic detail;
+- JSON data is unaffected by terminal verbosity except where a schema explicitly
+  documents additional content.
+
+### Logging
+
+Internal logging supports:
+
+| Level | Purpose |
+| --- | --- |
+| `error` | Failures requiring user attention |
+| `warning` | Recoverable concerns |
+| `info` | High-level activity |
+| `debug` | Diagnostic detail |
+| `trace` | Fine-grained development diagnostics |
+
+Default CLI behavior emits errors only. `--verbose` selects debug logging for
+terminal workflows.
+
+Set an environment override when investigating a problem:
+
+```bash
+OWLY_LOG_LEVEL=debug owly scan ~/Developer
+```
+
+Accepted values are `error`, `warning`, `info`, `debug`, and `trace`. Logging is
+suppressed in JSON mode so standard output remains parseable.
+
+## Troubleshooting
+
+### Permission denied
+
+Some macOS locations are protected by privacy controls. Owly reports the exact path
+and exits with code `77`.
+
+Try one of the following:
+
+1. scan a directory you can read;
+2. grant your terminal application access to the intended directory;
+3. if necessary, enable Full Disk Access in **System Settings → Privacy & Security
+   → Full Disk Access**.
+
+Grant additional access only when you intentionally want to scan protected data.
+
+### Path does not exist
+
+Confirm the path and quote names containing spaces:
+
+```bash
+owly scan "$HOME/Library/Application Support"
+```
+
+Missing or unresolved input exits with code `66`.
+
+### Homebrew refuses to install the formula
+
+Current Homebrew releases require explicit trust for third-party formulas:
+
+```bash
+brew trust --formula amanbotx2-fr/owly/owly
+brew install owly
+```
+
+Formula-level trust is narrower than trusting the whole tap.
+
+### Output has no color
+
+This is expected when output is redirected or piped. Use `--color always` only
+when the receiving program can safely handle ANSI sequences:
+
+```bash
+owly doctor ~ --color always | less -R
+```
+
+JSON never contains color.
+
+### A path has no classification
+
+Owly does not guess. Classification coverage comes from validated rule metadata.
+An unmatched path is reported as unknown and can still appear in scans, searches,
+and reports.
+
+### A release binary cannot find its resources
+
+Use the packaged archive layout, the Homebrew formula, or the repository
+installation script. These keep the executable and SwiftPM resource bundle in the
+expected relationship.
+
+### JSON consumers report invalid data
+
+Make sure terminal text is not being requested and read the documented schema for
+that command:
+
+```bash
+owly scan ~ --json > scan.json
+jq . scan.json
+```
+
+Owly suppresses progress and logs in JSON mode. A nonzero exit code means the
+command failed and the output should not be treated as a successful analysis.
 
 ## Development
 
+### Clone and resolve dependencies
+
 ```bash
+git clone https://github.com/amanbotx2-fr/Owly.git
+cd Owly
 swift package resolve
+```
+
+### Build
+
+```bash
 swift build
+```
+
+### Run
+
+```bash
+swift run owly --help
+swift run owly scan .
+```
+
+### Test
+
+```bash
 swift test
-swift format lint --recursive --strict Sources Tests Package.swift
+```
+
+### Lint
+
+```bash
 swiftlint lint --strict
 ```
 
-Run performance validation with:
+### Check formatting
+
+```bash
+swift format lint --recursive --strict Sources Tests Package.swift
+```
+
+To apply the formatter:
+
+```bash
+swift format format --recursive --in-place Sources Tests Package.swift
+```
+
+### Run performance diagnostics
 
 ```bash
 swift test -c release --filter PerformanceTests
 ```
 
-Architecture and performance methodology are documented in
-[ARCHITECTURE.md](docs/ARCHITECTURE.md) and [PERFORMANCE.md](docs/PERFORMANCE.md).
+### Build release artifacts
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), keep changes scoped and
-deterministic, and open a focused pull request. Please report security issues according to
-[SECURITY.md](SECURITY.md).
+```bash
+Scripts/build-release.sh
+```
+
+Archives and checksums are written to `.build/release-artifacts`.
+
+### Run the release validation suite
+
+```bash
+Scripts/validate-release.sh
+```
+
+Release validation covers debug and release builds, all tests, linting,
+formatting, symbol graphs, architecture checks, artifact checksums, Homebrew
+formula auditing, sanitizers, leak checks, and command smoke tests.
+
+## Testing
+
+Owly's release baseline contains 357 automated tests.
+
+| Layer | Coverage |
+| --- | --- |
+| Unit tests | Models, scanner, tree, rules, intelligence, formatters, cleanup, and reporting |
+| Integration tests | Storage engine orchestration and CLI command boundaries |
+| Regression tests | Stable JSON schemas, output snapshots, exit codes, and cleanup safety |
+| UX snapshot tests | Help pages, errors, colors, progress, logging, and terminal layouts |
+| Performance tests | Deterministic fixtures from 10 to 100,000 nodes |
+| Concurrency tests | Cancellation, progress, thread safety, and selected Thread Sanitizer cases |
+| Release smoke tests | Universal, Apple Silicon, Intel, archive, and installed-command checks |
+
+The v1.0.0 release validation completed:
+
+- all 357 tests with zero failures;
+- native Apple Silicon and Intel build/test CI jobs;
+- 37 concurrency-sensitive tests under Thread Sanitizer;
+- zero reported leaks in the release smoke workflow;
+- zero compiler warnings in the validated build;
+- strict SwiftLint and swift-format checks.
+
+Hardware- and OS-specific release validation is documented in
+[docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
+
+## Contributing
+
+Contributions are welcome when they preserve Owly's deterministic, explainable,
+and safety-first contracts.
+
+Before opening a pull request:
+
+1. read [CONTRIBUTING.md](CONTRIBUTING.md);
+2. keep dependency directions intact;
+3. add or update meaningful tests;
+4. run `swift test`;
+5. run SwiftLint and swift-format in strict mode;
+6. document any public output or behavioral change;
+7. avoid mixing unrelated refactors with a focused change.
+
+Useful contribution areas include rule metadata, documentation, platform testing,
+performance fixtures, error diagnostics, and narrowly scoped bug fixes.
+
+## Security
+
+Do not report security vulnerabilities in public issues.
+
+Read [SECURITY.md](SECURITY.md) for supported versions, responsible disclosure,
+response expectations, and the security properties Owly treats as release
+invariants.
+
+When reporting a cleanup-safety issue, include the command, sanitized path shape,
+expected behavior, actual behavior, Owly version, macOS version, and architecture.
+Never attach private filesystem listings unless they are essential and have been
+redacted.
+
+## Roadmap
+
+Possible future directions include:
+
+- broader maintained rule coverage;
+- user-provided and organization-provided rule packs;
+- a documented plugin ecosystem;
+- an interactive terminal interface;
+- richer rule diagnostics;
+- a SwiftUI companion application.
+
+These are directions, not commitments. New work must preserve local execution,
+deterministic results, schema compatibility, and explicit cleanup safety.
+
+See [docs/PLAN.md](docs/PLAN.md) for the project's architectural plan.
+
+## FAQ
+
+### Does Owly delete files?
+
+Not during scanning, diagnosis, explanation, search, or reporting. `owly clean`
+defaults to dry-run. Filesystem removal is attempted only when you explicitly use
+`owly clean --apply`.
+
+### Is Owly a replacement for a storage cleaner?
+
+Owly solves a different problem. It produces evidence, explanations, risk
+classifications, recovery estimates, and reviewable plans. It can apply strictly
+qualified cleanup items, but automation is not its primary design goal.
+
+### Does Owly require Full Disk Access?
+
+Not for directories your terminal can already read. Protected macOS locations may
+require additional permission. Owly reports permission failures rather than
+bypassing the operating system.
+
+### Can Owly scan an external drive?
+
+Yes. Pass any mounted, readable path:
+
+```bash
+owly scan "/Volumes/External SSD"
+```
+
+Filesystem format, permissions, mount state, and device performance still apply.
+
+### Does Owly send storage data anywhere?
+
+No. Owly has no telemetry, cloud analysis, runtime account, or background service.
+Installation and release downloads naturally use the network; storage analysis
+does not.
+
+### Does Owly use AI?
+
+No. Explanations and recommendations are produced deterministically from validated
+rule metadata and immutable scan data.
+
+### Is cleanup safe?
+
+Owly is deliberately conservative: dry-run is the default, only strictly eligible
+items enter a plan, and apply mode reanalyzes and revalidates every item. You
+should still review the plan and maintain backups of important data.
+
+### What happens when Owly does not recognize a folder?
+
+It reports an unknown classification and explains that no matching rule was found.
+It does not infer an application or deletion policy.
+
+### Can I use Owly in scripts?
+
+Yes. Use `--json`, inspect `schemaVersion`, and handle the documented exit codes:
+
+```bash
+owly doctor ~ --json | jq '.health.score'
+```
+
+For long-lived integrations, validate against the command-specific schema
+documentation.
+
+### Can I create custom rules?
+
+The core rule format is declarative and documented, but v1 does not yet provide a
+supported CLI workflow for installing or managing external rule packs. Follow
+[Resources/rules/README.md](Resources/rules/README.md) and the roadmap for that
+contract's evolution.
+
+### Why does `search` analyze the current directory?
+
+Search is intentionally a filter over `StorageAnalysis`, not a second filesystem
+search implementation. Change to the directory you want to analyze before running
+the command.
+
+### Why does `clean` not accept a path argument?
+
+The v1 cleanup contract operates on the current working directory so planning,
+reanalysis, and apply-time revalidation share one unambiguous root.
+
+### Are reports stable across runs?
+
+Owly uses deterministic ordering and versioned JSON. Durations and generation
+timestamps can naturally differ. Filesystem changes and rule-pack changes also
+change the underlying analysis.
+
+### How do I report a bug?
+
+Open a [GitHub issue](https://github.com/amanbotx2-fr/Owly/issues) with the command,
+expected result, actual result, Owly version, macOS version, architecture, and a
+minimal sanitized reproduction. Use the private security process for
+vulnerabilities.
+
+## Acknowledgements
+
+Owly is built with:
+
+- [Swift](https://www.swift.org/) and Swift Package Manager;
+- Apple's Foundation filesystem APIs;
+- [Swift Argument Parser](https://github.com/apple/swift-argument-parser);
+- the tools, review, testing, and ideas of the open-source community.
 
 ## License
 
-Owly is available under the [MIT License](LICENSE). SPDX-License-Identifier: MIT.
+Owly is available under the [MIT License](LICENSE).
+
+Copyright © 2026 Owly contributors.
+
+---
+
+<div align="center">
+
+Understand storage before removing it.
+
+[View the latest release](https://github.com/amanbotx2-fr/Owly/releases/latest) ·
+[Read the documentation](docs/) ·
+[Report an issue](https://github.com/amanbotx2-fr/Owly/issues)
+
+</div>
