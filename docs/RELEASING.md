@@ -77,6 +77,7 @@ gh release verify-asset v1.0.0 .build/release-artifacts/owly-1.0.0-universal-app
 
 ```bash
 brew tap amanbotx2-fr/owly https://github.com/amanbotx2-fr/Owly.git
+brew trust --formula amanbotx2-fr/owly/owly
 brew audit --strict --formula amanbotx2-fr/owly/owly
 brew install amanbotx2-fr/owly/owly
 brew test amanbotx2-fr/owly/owly

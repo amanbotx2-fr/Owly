@@ -45,9 +45,13 @@ Homebrew is the recommended installation method:
 
 ```bash
 brew tap amanbotx2-fr/owly https://github.com/amanbotx2-fr/Owly.git
+brew trust --formula amanbotx2-fr/owly/owly
 brew install owly
 owly --version
 ```
+
+Homebrew 6 requires an explicit one-time trust decision for every third-party formula. Owly uses
+formula-level trust so future formulae or commands added to the tap are not trusted automatically.
 
 Upgrade later with:
 
@@ -203,7 +207,7 @@ Versioned output contracts live in [`docs`](docs/).
 
 - macOS Ventura 13.0 or newer
 - Apple Silicon (`arm64`) or 64-bit Intel (`x86_64`)
-- Homebrew for the recommended installation path
+- Homebrew 6 or newer for the recommended installation path
 - Swift 6 only when building from source
 
 Owly operates on local filesystem URLs. It does not support Linux or Windows in v1.0.0.

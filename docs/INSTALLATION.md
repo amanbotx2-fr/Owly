@@ -6,9 +6,13 @@ Owly 1.0.0 supports macOS 13 or newer on Apple Silicon and 64-bit Intel Macs.
 
 ```bash
 brew tap amanbotx2-fr/owly https://github.com/amanbotx2-fr/Owly.git
+brew trust --formula amanbotx2-fr/owly/owly
 brew install owly
 owly --version
 ```
+
+Homebrew 6 requires the one-time trust command for third-party taps. Formula-level trust is
+intentionally narrower than trusting the entire tap.
 
 The formula installs the universal release and its required SwiftPM resource bundle together. No
 Swift toolchain is required for this installation path.
