@@ -3,11 +3,14 @@ import Foundation
 /// Reads filesystem entries and immediate directory contents using native Foundation APIs.
 public struct FileEnumerator: Sendable {
     typealias DirectoryContentsProvider = @Sendable (URL, Bool) throws -> [URL]
+    typealias EntryProvider = @Sendable (URL, Bool) throws -> FileSystemEntry
 
     private let directoryContentsProvider: DirectoryContentsProvider
+    private let entryProvider: EntryProvider?
 
     /// Creates an enumerator backed by `FileManager`.
     public init() {
+        entryProvider = nil
         directoryContentsProvider = { directory, includeHiddenFiles in
             let options: FileManager.DirectoryEnumerationOptions =
                 includeHiddenFiles ? [] : [.skipsHiddenFiles]
@@ -22,6 +25,15 @@ public struct FileEnumerator: Sendable {
 
     init(directoryContentsProvider: @escaping DirectoryContentsProvider) {
         self.directoryContentsProvider = directoryContentsProvider
+        entryProvider = nil
+    }
+
+    init(
+        directoryContentsProvider: @escaping DirectoryContentsProvider,
+        entryProvider: @escaping EntryProvider
+    ) {
+        self.directoryContentsProvider = directoryContentsProvider
+        self.entryProvider = entryProvider
     }
 
     /// Returns the immediate children of a directory.
@@ -40,6 +52,16 @@ public struct FileEnumerator: Sendable {
     }
 
     func entry(at url: URL, followSymlinks: Bool) throws -> FileSystemEntry {
+        if let entryProvider {
+            do {
+                return try entryProvider(url, followSymlinks)
+            } catch let error as ScannerError {
+                throw error
+            } catch {
+                throw ScannerError.metadataFailure(for: url.path, error: error)
+            }
+        }
+
         let itemAttributes = try attributes(at: url, reportedPath: url.path)
         let fileType = itemAttributes[.type] as? FileAttributeType
         let isSymbolicLink = fileType == .typeSymbolicLink

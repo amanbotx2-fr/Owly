@@ -394,6 +394,30 @@ The complete format, versioning, and ordering contracts are documented in
 
 ---
 
+## Performance Validation
+
+Purpose:
+
+Measure existing layers with deterministic synthetic workloads and detect regressions without
+changing user-visible behavior.
+
+Responsibilities:
+
+- Exercise 10 through 100,000-node datasets with stable topology and metadata
+- Measure scanner, tree, rules, intelligence, façade, commands, cleanup planning, and reporting
+- Capture wall-clock time, logical throughput, stable checksums, and process peak memory
+- Persist versioned `BenchmarkResult` and `PerformanceReport` values
+- Compare equivalent baseline and current reports by target and dataset size
+
+Performance validation is a dedicated test target. It introduces no command, StorageCore feature,
+output-schema change, cleanup behavior, or parallel scanning change. Absolute timings are
+informational; regression comparisons require the same environment and build configuration.
+
+The complete methodology, initial baselines, and limitations are documented in
+`docs/PERFORMANCE.md`.
+
+---
+
 # Dependency Rules
 
 Allowed
@@ -543,7 +567,8 @@ Completed
 - ✅ Search Command
 - ✅ Clean Command
 - ✅ Reporting
+- ✅ Performance Validation
 
 Planned
 
-- Performance and release work
+- Polish and release work

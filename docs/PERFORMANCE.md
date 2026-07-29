@@ -1,0 +1,192 @@
+# Owly Performance Validation
+
+Version: 1
+
+Phase 14 establishes repeatable measurement and regression infrastructure. It does not change
+Owly's commands, output schemas, filesystem behavior, cleanup policy, or concurrency model.
+
+## Benchmark Methodology
+
+Benchmarks live in the dedicated `PerformanceTests` Swift Package test target. They use monotonic
+`DispatchTime` measurements and immutable `BenchmarkResult` values. Every measured operation
+returns a stable FNV-1a checksum so the result is consumed and deterministic output can be
+verified.
+
+The representative dataset sizes are:
+
+- 10 nodes or rules
+- 100 nodes or rules
+- 1,000 nodes or rules
+- 10,000 nodes or rules
+- 100,000 nodes or rules
+
+Iteration counts decrease with dataset size to keep the complete suite practical:
+
+| Dataset size | Iterations |
+| ---: | ---: |
+| 10 | 25 |
+| 100 | 10 |
+| 1,000 | 3 |
+| 10,000 | 2 |
+| 100,000 | 1 |
+
+Timing excludes deterministic fixture construction. Throughput is the total number of nodes or
+rules processed across all iterations divided by total measured time.
+
+## Deterministic Fixtures
+
+Synthetic trees always have the exact requested node count. They use:
+
+- root path `/benchmark`;
+- at most 100 deterministically named folders;
+- deterministically named one-byte files distributed evenly across folders;
+- fixed UUIDs and dates;
+- one validated rule that classifies the root exactly and descendants by directory prefix; and
+- stable nonmatching rules for resolution workloads.
+
+The scanner benchmark runs the real `FileSystemScanner` traversal, task scheduling, progress
+accounting, node construction, and folder aggregation. An internal entry-provider seam supplies
+the synthetic hierarchy, so 100,000 physical files are not created. The production
+`FileEnumerator` continues to use FileManager unchanged.
+
+StorageEngine and command benchmarks use a deterministic scanner stub returning the completed
+synthetic `ScanResult`. This isolates the façade and command layers from variable disk latency.
+
+## Measured Targets
+
+- Scanner orchestration
+- Tree construction and indexing
+- Rule compilation
+- Rule resolution
+- Intelligence generation
+- `StorageEngine.analyze()`
+- Scan command
+- Doctor command
+- Explain command
+- Search command
+- Clean dry-run command
+- Cleanup planning
+- Report document construction plus verbose Markdown, JSON, and CSV rendering
+
+## Measurements
+
+Each `PerformanceMetrics` value records:
+
+- total wall-clock seconds;
+- iteration count;
+- processed logical units;
+- units per second;
+- average duration per iteration; and
+- process-wide peak resident memory when `getrusage` is available.
+
+Peak resident memory is a cumulative process value, not a per-benchmark allocation delta. The
+complete initial debug run observed a process peak of approximately 687 MB after all 100,000-node
+workloads. Memory results must therefore be compared only with runs that use the same target order.
+
+## Initial Baseline
+
+Collected July 29, 2026 on arm64 macOS 26.5.2 with Apple Swift 6.3.3. These are debug-build
+diagnostic values in milliseconds per iteration; they are not release performance promises.
+
+| Target | 10 | 100 | 1,000 | 10,000 | 100,000 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Scanner | 0.282 | 1.182 | 10.087 | 53.092 | 415.542 |
+| Tree construction | 0.058 | 0.458 | 3.665 | 29.226 | 394.575 |
+| Rule compilation | 0.114 | 0.952 | 7.799 | 74.320 | 759.838 |
+| Rule resolution | 0.019 | 0.157 | 1.523 | 15.435 | 160.537 |
+| Intelligence generation | 0.055 | 0.533 | 5.337 | 55.108 | 593.748 |
+| StorageEngine analysis | 0.142 | 1.146 | 10.953 | 112.483 | 1,244.901 |
+| Scan command | 5.637 | 6.603 | 17.190 | 124.385 | 1,309.153 |
+| Doctor command | 5.522 | 6.480 | 16.638 | 120.006 | 1,282.128 |
+| Explain command | 5.322 | 6.344 | 16.018 | 114.766 | 1,217.027 |
+| Search command | 6.799 | 8.011 | 23.494 | 178.593 | 1,762.016 |
+| Clean dry-run | 5.745 | 6.729 | 17.754 | 130.029 | 1,404.975 |
+| Cleanup planning | 0.054 | 0.273 | 2.082 | 14.373 | 164.053 |
+| Report generation | 0.744 | 4.582 | 43.081 | 427.907 | 4,273.601 |
+
+The 100,000-unit results remain consistent with the expected scaling of each implementation.
+Report generation is intentionally more expensive because one sample renders all three supported
+formats and verbose per-node Markdown.
+
+## Regression Protection
+
+Performance tests provide four safeguards:
+
+1. Fixtures are compared for exact deterministic equality at every supported size.
+2. Every sample must produce finite, positive throughput, a nonzero memory observation, and a
+   stable consumed checksum.
+3. A 120-second per-iteration ceiling catches catastrophic regressions without treating
+   machine-specific microbenchmark noise as a functional failure.
+4. `PerformanceReport.significantRegressions(comparedTo:allowedSlowdown:)` compares matching
+   target and dataset throughput. Baseline and current reports must have equivalent environment
+   metadata before comparison.
+
+For continuous regression tracking, collect release reports on a fixed CI runner and flag a
+slowdown only after repeated samples exceed the chosen tolerance. Do not compare absolute times
+from different hardware or build configurations.
+
+The complete functional suite remains the authoritative behavior guard. Existing command and JSON
+snapshot tests run unchanged alongside the benchmarks.
+
+## Running Benchmarks
+
+On a macOS host with a complete Xcode XCTest installation:
+
+```bash
+swift test --filter PerformanceTests
+```
+
+Use an optimized build for release baselines:
+
+```bash
+swift test -c release --filter PerformanceTests
+```
+
+Run the normal test suite after any performance change:
+
+```bash
+swift test
+```
+
+## Optimization Decisions
+
+No production optimization was introduced in Phase 14.
+
+The initial results showed stable, approximately linear scaling and no benchmark-supported reason
+to add concurrency, caching, alternate ordering, or new allocation complexity. The only
+StorageCore change is an internal test injection seam for `FileEnumerator`; its production
+FileManager path and observable behavior are unchanged.
+
+Future optimization proposals must include:
+
+- before and after results from the same environment;
+- identical checksums and functional snapshots;
+- an explanation of the affected complexity or allocation;
+- results at all representative sizes; and
+- evidence that the improvement exceeds normal run-to-run noise.
+
+## Hardware-Independent Interpretation
+
+Prefer:
+
+- scaling shape as input grows by 10×;
+- nodes or rules processed per second;
+- relative before/after throughput on the same runner; and
+- repeated medians in release builds.
+
+Avoid:
+
+- comparing debug and release values;
+- comparing different Macs by raw duration;
+- treating one sample as a release service-level objective; or
+- lowering correctness, determinism, or safety for a benchmark score.
+
+## Known Limitations
+
+- Synthetic scanner results exclude native directory-enumeration and metadata syscall latency.
+- The uniform tree does not model every real-world path length or directory distribution.
+- Rule resolution uses a fixed compiled rule set so the measured variable is node count.
+- Peak resident memory is process-wide and order-dependent.
+- Debug baselines include assertion and test-runner overhead.
+- Timing varies with thermal state, background work, and power mode.
+- Benchmarks do not justify parallel scanning changes; concurrency remains unchanged.

@@ -51,5 +51,13 @@ let package = Package(
                 "StorageCore",
             ]
         ),
+        .testTarget(
+            name: "PerformanceTests",
+            dependencies: [
+                "StorageCLI",
+                "StorageCore",
+            ],
+            path: "Tests/Performance"
+        ),
     ]
 )
