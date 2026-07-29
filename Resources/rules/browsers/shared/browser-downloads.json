@@ -1,0 +1,27 @@
+{
+  "id": "browser-downloads",
+  "schemaVersion": 2,
+  "displayName": "Browser Downloads",
+  "application": "Web Browsers",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "User",
+  "category": "downloads",
+  "description": "The standard macOS Downloads directory commonly used by web browsers.",
+  "purpose": "Stores files intentionally downloaded from websites and other applications.",
+  "explanation": "The Downloads directory contains user-selected files and may include content from browsers as well as other applications.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review every downloaded file individually and remove only items you no longer need.",
+  "confidence": 0.65,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Downloads/"
+  ],
+  "references": [
+    "https://support.apple.com/guide/safari/download-items-from-the-web-sfri40598/mac"
+  ]
+}

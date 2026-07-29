@@ -18,6 +18,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   changing their persisted JSON representation.
 - Release-mode benchmarks covering discovery, decoding, validation, compilation, and indexing for
   hundreds of rule files.
+- A 39-rule browser knowledge pack covering Google Chrome, Chromium, Microsoft Edge, Brave,
+  Firefox, Safari, Arc, and the shared Downloads directory.
+- Conservative browser classifications for cache, GPU cache, crash data, sessions, downloads,
+  authentication data, and protected profile data.
+- Browser-pack regression tests covering every supported browser, all safety classes, metadata,
+  schema-version compatibility, deterministic discovery, duplicate diagnostics, and end-to-end
+  absolute-path analysis.
+- Release-mode regression benchmarks for production browser-pack loading and 100,000-node
+  resolution.
 
 ### Improved
 
@@ -25,6 +34,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   during compilation.
 - Rule validation now detects malformed patterns, missing version 2 metadata, invalid priorities,
   and invalid macOS compatibility ranges before a registry is published.
+- `StorageEngine` now consumes the bundled registry's compiled rules directly and supplies a
+  lexical home-relative candidate during resolution, allowing `~/` rules to match scanned absolute
+  paths without changing `PathMatcher` semantics or stored analysis paths.
 
 ## [1.0.0] - 2026-07-29
 

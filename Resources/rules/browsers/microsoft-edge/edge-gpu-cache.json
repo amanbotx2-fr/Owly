@@ -1,0 +1,33 @@
+{
+  "id": "edge-gpu-cache",
+  "schemaVersion": 2,
+  "displayName": "Microsoft Edge GPU and Code Cache",
+  "application": "Microsoft Edge",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Microsoft",
+  "category": "cache",
+  "description": "Regenerable GPU, shader, WebGPU, and compiled code cache data.",
+  "purpose": "Caches graphics pipelines and compiled browser code to reduce rendering and startup work.",
+  "explanation": "Microsoft Edge regenerates these GPU, shader, and code cache files when the corresponding features are used.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Microsoft Edge before removing these caches; the first subsequent launch or page load may be slower.",
+  "confidence": 0.95,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Microsoft Edge/GrShaderCache/",
+    "~/Library/Application Support/Microsoft Edge/ShaderCache/",
+    "~/Library/Application Support/Microsoft Edge/Default/GPUCache/",
+    "~/Library/Application Support/Microsoft Edge/Default/DawnGraphiteCache/",
+    "~/Library/Application Support/Microsoft Edge/Default/DawnWebGPUCache/",
+    "~/Library/Caches/Microsoft Edge/Default/Code Cache/"
+  ],
+  "references": [
+    "https://learn.microsoft.com/deployedge/microsoft-edge-policies/userdatadir",
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+  ]
+}

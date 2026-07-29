@@ -1,0 +1,33 @@
+{
+  "id": "arc-gpu-cache",
+  "schemaVersion": 2,
+  "displayName": "Arc GPU and Code Cache",
+  "application": "Arc Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "The Browser Company",
+  "category": "cache",
+  "description": "Regenerable GPU, shader, WebGPU, and compiled code cache data.",
+  "purpose": "Caches graphics pipelines and compiled browser code to reduce rendering and startup work.",
+  "explanation": "Arc is Chromium-based and regenerates these GPU, shader, and code cache files as needed.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Arc before removing these caches; the first subsequent launch or page load may be slower.",
+  "confidence": 0.89,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Arc/User Data/GrShaderCache/",
+    "~/Library/Application Support/Arc/User Data/ShaderCache/",
+    "~/Library/Application Support/Arc/User Data/Default/GPUCache/",
+    "~/Library/Application Support/Arc/User Data/Default/DawnGraphiteCache/",
+    "~/Library/Application Support/Arc/User Data/Default/DawnWebGPUCache/",
+    "~/Library/Caches/Arc/User Data/Default/Code Cache/"
+  ],
+  "references": [
+    "https://resources.arc.net/hc/en-us/articles/25614376281751-How-Do-You-Clear-Your-Cache-Cookies-and-or-History-on-Arc-for-Desktop",
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+  ]
+}

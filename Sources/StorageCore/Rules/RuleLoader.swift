@@ -88,6 +88,29 @@ public struct RuleLoader: Sendable {
         try loadRegistry(in: bundledRulesURL())
     }
 
+    /// Collects diagnostics for every bundled rule resource without throwing.
+    func bundledRulesValidationReport() -> RuleValidationReport {
+        do {
+            return validationReport(in: try bundledRulesURL())
+        } catch let error as RuleError {
+            return RuleValidationReport(
+                discoveredFileCount: 0,
+                decodedRuleCount: 0,
+                validRuleCount: 0,
+                diagnostics: [RuleDiagnostic(error: error)]
+            )
+        } catch {
+            return RuleValidationReport(
+                discoveredFileCount: 0,
+                decodedRuleCount: 0,
+                validRuleCount: 0,
+                diagnostics: [
+                    RuleDiagnostic(error: .bundledRulesUnavailable)
+                ]
+            )
+        }
+    }
+
     /// Collects ordered discovery, decoding, and validation diagnostics without throwing.
     public func validationReport(in directoryURL: URL) -> RuleValidationReport {
         do {

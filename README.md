@@ -812,6 +812,13 @@ without a matching, validated rule is reported as unknown. See
 [Resources/rules/README.md](Resources/rules/README.md) for the schema and authoring
 contract.
 
+The bundled browser pack recognizes stable storage locations for Google Chrome,
+Chromium, Microsoft Edge, Brave, Firefox, Safari, and Arc. Reproducible caches and
+crash data may be classified as safe to clean; session data and Downloads always
+require review; cookies, authentication databases, and profile data are protected.
+The pack does not use broad wildcard rules or infer ownership from filesystem
+behavior.
+
 ## Performance
 
 Owly includes deterministic synthetic benchmarks for scanner traversal, tree

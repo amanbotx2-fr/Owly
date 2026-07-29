@@ -1,0 +1,28 @@
+{
+  "id": "brave-cache",
+  "schemaVersion": 2,
+  "displayName": "Brave Browser Cache",
+  "application": "Brave Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Brave Software",
+  "category": "cache",
+  "description": "Regenerable HTTP, media, and disk cache data maintained by Brave.",
+  "purpose": "Speeds up browsing by retaining temporary copies of previously fetched web resources.",
+  "explanation": "Brave stores temporary web resources in this cache directory and recreates them during normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Brave, then remove the cache; Brave recreates required entries when sites are visited again.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/BraveSoftware/Brave-Browser/",
+    "~/Library/Caches/com.brave.Browser/"
+  ],
+  "references": [
+    "https://support.brave.com/hc/en-us/articles/360048833872-How-Do-I-Clear-Cookies-And-Site-Data-In-Brave"
+  ]
+}

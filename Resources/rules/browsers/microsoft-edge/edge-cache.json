@@ -1,0 +1,27 @@
+{
+  "id": "edge-cache",
+  "schemaVersion": 2,
+  "displayName": "Microsoft Edge Browser Cache",
+  "application": "Microsoft Edge",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Microsoft",
+  "category": "cache",
+  "description": "Regenerable HTTP, media, and disk cache data maintained by Microsoft Edge.",
+  "purpose": "Speeds up browsing by retaining temporary copies of previously fetched web resources.",
+  "explanation": "Microsoft Edge stores temporary web resources in this cache directory and recreates them during normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Microsoft Edge, then remove the cache; Edge recreates required entries when sites are visited again.",
+  "confidence": 0.96,
+  "safeToDelete": true,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/Microsoft Edge/"
+  ],
+  "references": [
+    "https://learn.microsoft.com/deployedge/microsoft-edge-policies/userdatadir"
+  ]
+}

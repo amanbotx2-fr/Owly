@@ -1,0 +1,28 @@
+{
+  "id": "edge-session-storage",
+  "schemaVersion": 2,
+  "displayName": "Microsoft Edge Session Storage",
+  "application": "Microsoft Edge",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Microsoft",
+  "category": "application-data",
+  "description": "State used to restore Microsoft Edge tabs, windows, and per-session website data.",
+  "purpose": "Preserves active and recently closed browsing sessions across browser restarts.",
+  "explanation": "Microsoft Edge uses these files to restore tabs, windows, and temporary website session state.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review open and recently closed tabs before removing session data; removal can prevent session restoration.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Microsoft Edge/Default/Session Storage/",
+    "~/Library/Application Support/Microsoft Edge/Default/Sessions/"
+  ],
+  "references": [
+    "https://learn.microsoft.com/deployedge/microsoft-edge-policies/userdatadir"
+  ]
+}

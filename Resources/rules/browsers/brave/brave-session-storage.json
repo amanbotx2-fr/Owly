@@ -1,0 +1,28 @@
+{
+  "id": "brave-session-storage",
+  "schemaVersion": 2,
+  "displayName": "Brave Session Storage",
+  "application": "Brave Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Brave Software",
+  "category": "application-data",
+  "description": "State used to restore Brave tabs, windows, and per-session website data.",
+  "purpose": "Preserves active and recently closed browsing sessions across browser restarts.",
+  "explanation": "Brave uses these files to restore tabs, windows, and temporary website session state.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review open and recently closed tabs before removing session data; removal can prevent session restoration.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Session Storage/",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Sessions/"
+  ],
+  "references": [
+    "https://support.brave.com/hc/en-us/articles/29808985123085-Sensitive-data-storage"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "safari-profile-data",
+  "schemaVersion": 2,
+  "displayName": "Safari User Data",
+  "application": "Safari",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "application-data",
+  "description": "Persistent Safari bookmarks, history, preferences, extensions, profiles, and container data.",
+  "purpose": "Stores durable Safari browsing state and application configuration.",
+  "explanation": "These directories contain persistent Safari data such as bookmarks, history, extensions, preferences, profiles, and website state.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these directories. Manage history, profiles, extensions, and website data through Safari settings.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Safari/",
+    "~/Library/Containers/com.apple.Safari/"
+  ],
+  "references": [
+    "https://support.apple.com/guide/safari/clear-your-browsing-history-sfri47acf5d6/mac",
+    "https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac"
+  ]
+}

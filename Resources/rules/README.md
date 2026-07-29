@@ -16,18 +16,18 @@ Resources/
     └── ...
 ```
 
-## One Rule File Per Application
+## One Rule File Per Classification
 
-Each application or technology should have its own JSON file.
+Each independently classified storage location should have its own JSON file. Keeping cache,
+session, authentication, and profile data separate lets precedence select the most specific safe
+classification while a protected profile-root rule remains as a conservative fallback.
 
 Examples:
 
-- xcode.json
-- docker.json
-- node.json
-- flutter.json
-- whatsapp.json
-- spotify.json
+- chrome-cache.json
+- chrome-session-storage.json
+- chrome-authentication-data.json
+- chrome-profile-data.json
 
 ## Rule Principles
 
@@ -163,9 +163,8 @@ Patterns must begin with `/` or `~/`. They cannot contain duplicated separators,
 components, control characters, or syntax reserved for future matching features.
 
 The current pattern engine does not support wildcards, glob syntax, regular expressions, or
-exclusions. It also does
-not normalize paths, expand `~`, resolve symbolic links, or access the filesystem. Rule-matching
-remains purely lexical.
+exclusions. It also does not normalize paths, expand `~`, resolve symbolic links, or access the
+filesystem. Rule-matching remains purely lexical.
 
 ## Path Matching
 
@@ -178,6 +177,48 @@ Path matching is case-sensitive and purely lexical.
 
 The matcher does not validate or modify candidate paths. It does not normalize paths, expand `~`,
 resolve symbolic links, change separators, use regular expressions, or access the filesystem.
+
+Bundled resolution may additionally compare a scanned absolute path with a lexical `~/` alias when
+the path is inside the current user's home directory. The standalone pattern parser and matcher
+remain environment-independent: they neither query the home directory nor expand a pattern.
+
+## Browser Rule Pack
+
+The bundled browser pack contains 39 schema-version-two rules covering:
+
+- Google Chrome
+- Chromium
+- Microsoft Edge
+- Brave
+- Firefox
+- Safari
+- Arc
+
+The pack uses stable macOS storage roots and exact or directory-prefix patterns only:
+
+| Browser | Principal recognized roots |
+| --- | --- |
+| Chrome | `~/Library/Application Support/Google/Chrome/`, `~/Library/Caches/Google/Chrome/` |
+| Chromium | `~/Library/Application Support/Chromium/`, `~/Library/Caches/Chromium/` |
+| Edge | `~/Library/Application Support/Microsoft Edge/`, `~/Library/Caches/Microsoft Edge/` |
+| Brave | `~/Library/Application Support/BraveSoftware/Brave-Browser/`, `~/Library/Caches/BraveSoftware/Brave-Browser/` |
+| Firefox | `~/Library/Application Support/Firefox/`, `~/Library/Caches/Firefox/` |
+| Safari | `~/Library/Safari/`, `~/Library/Containers/com.apple.Safari/` |
+| Arc | `~/Library/Application Support/Arc/User Data/`, `~/Library/Caches/company.thebrowser.Browser/` |
+
+Safety is deliberately conservative:
+
+| Storage class | Risk | Cleanup recommendation |
+| --- | --- | --- |
+| Reproducible cache, GPU cache, and browser crash data | `safe` | Safe to clean |
+| Session data and `~/Downloads/` | `review` | Requires review |
+| Cookies, authentication databases, profiles, preferences, extensions, bookmarks, and history | `critical` | Keep |
+
+Chromium-family profile names and Firefox profile directory names can be user-generated. Version
+one path patterns intentionally do not use wildcards, so broad profile roots are protected as
+`Keep`; only stable, more-specific cache, session, authentication, and crash paths receive a
+narrower classification. The shared Downloads rule cannot prove which browser created a file and
+therefore never recommends automatic cleanup.
 
 ## Version 1 Raw Rule Resolution
 

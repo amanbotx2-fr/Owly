@@ -172,6 +172,16 @@ requires explicit display name, rule version, author, macOS compatibility, descr
 priority metadata. Priority is indexed for future rule-pack policies and does not alter the stable
 version-one precedence algorithm.
 
+The bundled browser knowledge pack applies the existing precedence model conservatively. Stable
+cache, GPU-cache, and crash-data locations are safe; session and download locations require review;
+authentication and profile roots are protected. A protected root remains the fallback for dynamic
+profile names, while a more-specific stable subpath can win without wildcard matching.
+
+Rules remain lexical and environment-independent. During bundled resolution, `StorageEngine` may
+derive a second `~/` candidate for a node inside the current user's home directory. This alias is
+used only for matching; `ScanNode`, `Tree`, `RuleMatch`, and public analysis paths retain their
+original absolute values.
+
 ---
 
 ## Intelligence Engine
@@ -262,6 +272,10 @@ Responsibilities:
 
 The façade does not implement presentation, command behavior, cleanup, reporting, or new scanning
 logic. Frontends should not coordinate its underlying components directly.
+
+Bundled rule orchestration loads the immutable `RuleRegistry` once per analysis and passes its
+precompiled rules directly to resolution. Supplied in-memory rules retain the existing
+validate-and-compile path. No rule is reparsed during node matching.
 
 ---
 

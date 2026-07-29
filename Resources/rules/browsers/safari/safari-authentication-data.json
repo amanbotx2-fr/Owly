@@ -1,0 +1,29 @@
+{
+  "id": "safari-authentication-data",
+  "schemaVersion": 2,
+  "displayName": "Safari Cookies and Website Data",
+  "application": "Safari",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "application-data",
+  "description": "Safari cookies and persistent website data that can contain login and application state.",
+  "purpose": "Keeps website sessions, preferences, local databases, and authentication state available.",
+  "explanation": "Safari website data can contain active login sessions and application state; deleting it may sign you out or change website behavior.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data. Use Safari Privacy settings to remove selected website data intentionally.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 700,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Containers/com.apple.Safari/Data/Library/Cookies/",
+    "~/Library/Containers/com.apple.Safari/Data/Library/WebKit/WebsiteData/",
+    "~/Library/Cookies/Cookies.binarycookies"
+  ],
+  "references": [
+    "https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac"
+  ]
+}

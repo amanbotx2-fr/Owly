@@ -1,0 +1,27 @@
+{
+  "id": "brave-profile-data",
+  "schemaVersion": 2,
+  "displayName": "Brave User Profiles",
+  "application": "Brave Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Brave Software",
+  "category": "application-data",
+  "description": "Persistent Brave profiles containing preferences, extensions, bookmarks, history, wallet data, and site data.",
+  "purpose": "Stores the durable state that makes up one or more Brave user profiles.",
+  "explanation": "This directory contains persistent browser profiles and may include bookmarks, history, extensions, preferences, credentials, and wallet state.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory. Remove unwanted profiles from Brave profile settings instead of deleting files manually.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/"
+  ],
+  "references": [
+    "https://support.brave.com/hc/en-us/articles/29808985123085-Sensitive-data-storage"
+  ]
+}

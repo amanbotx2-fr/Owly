@@ -1,0 +1,27 @@
+{
+  "id": "chromium-cache",
+  "schemaVersion": 2,
+  "displayName": "Chromium Browser Cache",
+  "application": "Chromium",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Chromium project",
+  "category": "cache",
+  "description": "Regenerable HTTP, media, and disk cache data maintained by Chromium.",
+  "purpose": "Speeds up browsing by retaining temporary copies of previously fetched web resources.",
+  "explanation": "Chromium stores temporary web resources in this cache directory and recreates them during normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Chromium, then remove the cache; Chromium recreates required entries when sites are visited again.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/Chromium/"
+  ],
+  "references": [
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+  ]
+}

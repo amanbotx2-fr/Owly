@@ -1,0 +1,28 @@
+{
+  "id": "firefox-profile-data",
+  "schemaVersion": 2,
+  "displayName": "Firefox User Profiles",
+  "application": "Firefox",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Mozilla",
+  "category": "application-data",
+  "description": "Persistent Firefox profiles containing bookmarks, history, cookies, logins, sessions, extensions, and preferences.",
+  "purpose": "Stores durable Firefox user data independently from regenerable browser caches.",
+  "explanation": "Firefox profiles contain important personal browsing data, including cookies, authentication, bookmarks, history, extensions, preferences, and session state.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory. Manage profiles and browsing data through Firefox instead of deleting profile files manually.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Firefox/"
+  ],
+  "references": [
+    "https://support.mozilla.org/kb/profiles-where-firefox-stores-user-data",
+    "https://support.mozilla.org/kb/about-your-important-data-and-their-files"
+  ]
+}

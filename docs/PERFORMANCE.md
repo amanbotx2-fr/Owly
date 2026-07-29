@@ -127,6 +127,17 @@ The benchmark performs ten iterations at each size and validates a stable consum
 Absolute results remain hardware-specific; the approximately linear scaling is the relevant
 signal. Rule fixtures are created outside the measured interval.
 
+The production browser-pack benchmark loads the actual 39 bundled JSON resources, validates their
+metadata and patterns, compiles them, and constructs the registry indexes. On the same development
+host, a release build averaged 3.880 ms over 25 iterations (10,051 rules per second). This cost is
+small compared with a real filesystem scan, and resolution reuses the resulting compiled patterns
+without parsing them per node.
+
+A second release-mode guard resolves all 39 rules against 100,000 synthetic nodes while emitting a
+match for every node. It averaged 526.681 ms (189,868 nodes per second). This intentionally
+match-heavy workload provides a stable upper-bound regression signal; real filesystem scans remain
+dominated by directory enumeration and metadata I/O.
+
 ## Regression Protection
 
 Performance tests provide four safeguards:

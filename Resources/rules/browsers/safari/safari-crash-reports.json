@@ -1,0 +1,28 @@
+{
+  "id": "safari-crash-reports",
+  "schemaVersion": 2,
+  "displayName": "Safari Crash Reports",
+  "application": "Safari",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "logs",
+  "description": "Diagnostic records maintained inside Safari's application container.",
+  "purpose": "Records Safari failures and related diagnostic information for troubleshooting.",
+  "explanation": "These files contain Safari diagnostics and are not required for ordinary browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Retain diagnostics needed for an active support case; otherwise quit Safari and remove them.",
+  "confidence": 0.92,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Containers/com.apple.Safari/Data/Library/Application Support/CrashReporter/",
+    "~/Library/Containers/com.apple.Safari/Data/Library/Logs/"
+  ],
+  "references": [
+    "https://support.apple.com/guide/safari/clear-your-browsing-history-sfri47acf5d6/mac"
+  ]
+}

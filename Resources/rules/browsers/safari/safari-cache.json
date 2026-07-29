@@ -1,0 +1,31 @@
+{
+  "id": "safari-cache",
+  "schemaVersion": 2,
+  "displayName": "Safari and WebKit Cache",
+  "application": "Safari",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "cache",
+  "description": "Regenerable Safari and WebKit network, page, icon, and metadata caches.",
+  "purpose": "Speeds up page loading and interface presentation using temporary reusable resources.",
+  "explanation": "Safari and WebKit recreate these cache files while browsing and rendering websites.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Safari before removing these caches; the first subsequent page loads may be slower.",
+  "confidence": 0.96,
+  "safeToDelete": true,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/com.apple.Safari/",
+    "~/Library/Containers/com.apple.Safari/Data/Library/Caches/",
+    "~/Library/Safari/Favicon Cache/",
+    "~/Library/Safari/Metadata Cache/",
+    "~/Library/Safari/Touch Icons Cache/"
+  ],
+  "references": [
+    "https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac"
+  ]
+}

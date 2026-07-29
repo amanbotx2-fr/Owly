@@ -103,6 +103,51 @@ final class RuleBenchmarks: XCTestCase {
         }
     }
 
+    func testBundledBrowserRulePackRegistryLoading() throws {
+        let ruleCount = try RuleLoader().loadBundledRegistry().count
+        let result = try BenchmarkHarness.measure(
+            target: .ruleCompilation,
+            datasetSize: ruleCount
+        ) {
+            let registry = try RuleLoader().loadBundledRegistry()
+            return UInt64(
+                registry.compiledRules.reduce(registry.count) {
+                    $0 + $1.patterns.count
+                }
+            )
+        }
+
+        BenchmarkHarness.assertValid(
+            result,
+            expectedDatasetSize: ruleCount
+        )
+    }
+
+    func testBundledBrowserRulePackResolutionAtScale() throws {
+        let size = 100_000
+        let registry = try RuleLoader().loadBundledRegistry()
+        let tree = Tree(root: SyntheticBenchmarkDataset(nodeCount: size).root)
+        let result = BenchmarkHarness.measure(
+            target: .ruleResolution,
+            datasetSize: size
+        ) {
+            UInt64(
+                RuleResolver().resolve(
+                    tree: tree,
+                    rules: registry.compiledRules,
+                    additionalCandidatePath: { _ in
+                        "~/Library/Caches/Google/Chrome/benchmark-entry"
+                    }
+                ).count
+            )
+        }
+
+        BenchmarkHarness.assertValid(
+            result,
+            expectedDatasetSize: size
+        )
+    }
+
     private func makeRuleFile(index: Int) -> RuleFile {
         RuleFile(
             id: "benchmark-rule-\(index)",

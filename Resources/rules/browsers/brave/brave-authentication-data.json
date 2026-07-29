@@ -1,0 +1,30 @@
+{
+  "id": "brave-authentication-data",
+  "schemaVersion": 2,
+  "displayName": "Brave Cookies and Authentication Data",
+  "application": "Brave Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Brave Software",
+  "category": "application-data",
+  "description": "Cookies, login databases, and authentication state for the default Brave profile.",
+  "purpose": "Keeps website sessions, saved sign-ins, and extension authentication available.",
+  "explanation": "These databases can contain active login sessions and saved credentials; deleting them may sign you out or remove saved sign-in data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these files. Use Brave privacy or password settings to remove selected data intentionally.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 700,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Cookies",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Extension Cookies",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Login Data",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/Login Data For Account"
+  ],
+  "references": [
+    "https://support.brave.com/hc/en-us/articles/29808985123085-Sensitive-data-storage"
+  ]
+}

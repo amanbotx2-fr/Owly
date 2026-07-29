@@ -1,0 +1,30 @@
+{
+  "id": "chromium-authentication-data",
+  "schemaVersion": 2,
+  "displayName": "Chromium Cookies and Authentication Data",
+  "application": "Chromium",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Chromium project",
+  "category": "application-data",
+  "description": "Cookies, login databases, and authentication state for the default Chromium profile.",
+  "purpose": "Keeps website sessions, saved sign-ins, and extension authentication available.",
+  "explanation": "These databases can contain active login sessions and saved credentials; deleting them may sign you out or remove saved sign-in data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these files. Use Chromium privacy or password settings to remove selected data intentionally.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 700,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Chromium/Default/Cookies",
+    "~/Library/Application Support/Chromium/Default/Extension Cookies",
+    "~/Library/Application Support/Chromium/Default/Login Data",
+    "~/Library/Application Support/Chromium/Default/Login Data For Account"
+  ],
+  "references": [
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+  ]
+}

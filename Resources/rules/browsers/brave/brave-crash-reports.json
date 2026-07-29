@@ -1,0 +1,31 @@
+{
+  "id": "brave-crash-reports",
+  "schemaVersion": 2,
+  "displayName": "Brave Crash Reports and Logs",
+  "application": "Brave Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Brave Software",
+  "category": "logs",
+  "description": "Crashpad reports and diagnostic log files produced by Brave.",
+  "purpose": "Records browser failures and operational diagnostics for troubleshooting.",
+  "explanation": "These files contain Brave crash diagnostics or transient logs and are not required for normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Retain reports needed for an active support case; otherwise quit Brave and remove them.",
+  "confidence": 0.96,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Crashpad/",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/LOG",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/LOG.old",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/brave_debug.log"
+  ],
+  "references": [
+    "https://support.brave.com/hc/en-us/sections/360002510351-Settings-management",
+    "https://chromium.googlesource.com/crashpad/crashpad/+/main/doc/overview_design.md"
+  ]
+}

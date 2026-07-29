@@ -1,0 +1,28 @@
+{
+  "id": "chromium-session-storage",
+  "schemaVersion": 2,
+  "displayName": "Chromium Session Storage",
+  "application": "Chromium",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Chromium project",
+  "category": "application-data",
+  "description": "State used to restore Chromium tabs, windows, and per-session website data.",
+  "purpose": "Preserves active and recently closed browsing sessions across browser restarts.",
+  "explanation": "Chromium uses these files to restore tabs, windows, and temporary website session state.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review open and recently closed tabs before removing session data; removal can prevent session restoration.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Chromium/Default/Session Storage/",
+    "~/Library/Application Support/Chromium/Default/Sessions/"
+  ],
+  "references": [
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+  ]
+}
