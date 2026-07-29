@@ -1,0 +1,30 @@
+{
+  "id": "yarn-global-cache",
+  "schemaVersion": 2,
+  "displayName": "Yarn Global Cache",
+  "application": "Yarn",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Yarn",
+  "category": "cache",
+  "description": "Packages and metadata cached globally by Yarn Classic and modern Yarn releases.",
+  "purpose": "Avoids downloading the same package archives again across Yarn projects.",
+  "explanation": "Yarn maintains global package caches that can be repopulated from configured registries.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove with yarn cache clean or delete the global cache; Yarn downloads required packages again.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.yarn/berry/cache/",
+    "~/Library/Caches/Yarn/"
+  ],
+  "references": [
+    "https://classic.yarnpkg.com/lang/en/docs/cli/cache/",
+    "https://yarnpkg.com/features/caching",
+    "https://yarnpkg.com/configuration/yarnrc/#globalFolder"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "cargo-registry-cache",
+  "schemaVersion": 2,
+  "displayName": "Cargo Dependency Caches",
+  "application": "Cargo",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Cargo",
+  "category": "cache",
+  "description": "Downloaded crate archives, extracted registry sources, and cached Git dependency repositories and checkouts.",
+  "purpose": "Avoids downloading and extracting Rust dependencies again across Cargo builds.",
+  "explanation": "Cargo stores reproducible registry and Git dependency content under its home directory.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove these cache directories only; Cargo restores required dependencies during a later build.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cargo/git/checkouts/",
+    "~/.cargo/git/db/",
+    "~/.cargo/registry/cache/",
+    "~/.cargo/registry/src/"
+  ],
+  "references": [
+    "https://doc.rust-lang.org/cargo/guide/cargo-home.html",
+    "https://doc.rust-lang.org/cargo/reference/environment-variables.html"
+  ]
+}

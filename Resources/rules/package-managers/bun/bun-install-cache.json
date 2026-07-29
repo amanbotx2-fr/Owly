@@ -1,0 +1,28 @@
+{
+  "id": "bun-install-cache",
+  "schemaVersion": 2,
+  "displayName": "Bun Install Cache",
+  "application": "Bun",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Bun",
+  "category": "cache",
+  "description": "Registry packages downloaded into Bun's global install cache.",
+  "purpose": "Avoids downloading and extracting the same package again across Bun projects.",
+  "explanation": "Bun stores downloaded registry packages in its dedicated global install cache.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove only the install cache; Bun downloads required packages again during a later install.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.bun/install/cache/"
+  ],
+  "references": [
+    "https://bun.sh/docs/pm/global-cache",
+    "https://bun.sh/docs/runtime/bunfig"
+  ]
+}

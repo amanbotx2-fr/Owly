@@ -1,0 +1,27 @@
+{
+  "id": "homebrew-build-logs",
+  "schemaVersion": 2,
+  "displayName": "Homebrew Build Logs",
+  "application": "Homebrew",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Homebrew",
+  "category": "logs",
+  "description": "Diagnostic logs produced while Homebrew builds or installs formulae.",
+  "purpose": "Records build output for troubleshooting failed or completed Homebrew operations.",
+  "explanation": "Homebrew writes diagnostic build logs to its dedicated macOS log directory.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove old logs when they are no longer needed for troubleshooting.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Logs/Homebrew/"
+  ],
+  "references": [
+    "https://docs.brew.sh/Manpage"
+  ]
+}

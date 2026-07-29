@@ -1,0 +1,28 @@
+{
+  "id": "maven-local-repository",
+  "schemaVersion": 2,
+  "displayName": "Maven Local Repository",
+  "application": "Maven",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Maven",
+  "category": "application-data",
+  "description": "Maven's mixed local repository containing remote downloads and locally built or installed artifacts.",
+  "purpose": "Makes dependencies and locally installed artifacts available to Maven builds without repeated resolution.",
+  "explanation": "Maven's local repository mixes replaceable downloads with artifacts produced or installed locally.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review before removal because the repository may contain private or locally built artifacts that cannot be downloaded.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.m2/repository/"
+  ],
+  "references": [
+    "https://maven.apache.org/repositories/local.html",
+    "https://maven.apache.org/settings"
+  ]
+}

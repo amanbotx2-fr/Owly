@@ -1,0 +1,32 @@
+{
+  "id": "homebrew-installed-packages",
+  "schemaVersion": 2,
+  "displayName": "Homebrew Installed Packages",
+  "application": "Homebrew",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Homebrew",
+  "category": "application-data",
+  "description": "Installed formula kegs, cask records, and Homebrew's managed installation repository.",
+  "purpose": "Preserves command-line tools, libraries, applications, and package definitions installed through Homebrew.",
+  "explanation": "Homebrew Cellar and Caskroom directories contain installed software rather than disposable download caches.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these directories and use brew uninstall or brew cleanup to manage installed software.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/opt/homebrew/Caskroom/",
+    "/opt/homebrew/Cellar/",
+    "/usr/local/Caskroom/",
+    "/usr/local/Cellar/",
+    "/usr/local/Homebrew/"
+  ],
+  "references": [
+    "https://docs.brew.sh/Manpage",
+    "https://docs.brew.sh/Installation"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "yarn-user-data",
+  "schemaVersion": 2,
+  "displayName": "Yarn Configuration and Global Data",
+  "application": "Yarn",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Yarn",
+  "category": "application-data",
+  "description": "Yarn configuration, global installations, releases, plugins, and persistent user data.",
+  "purpose": "Configures Yarn and preserves globally installed packages and user-managed Yarn components.",
+  "explanation": "Yarn's home-level configuration and data can contain installed tools and custom package-manager behavior.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data; only the narrower global cache identified by Owly is a cleanup candidate.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.yarn/",
+    "~/.yarnrc",
+    "~/.yarnrc.yml"
+  ],
+  "references": [
+    "https://yarnpkg.com/configuration/yarnrc/",
+    "https://classic.yarnpkg.com/lang/en/docs/cli/global/"
+  ]
+}

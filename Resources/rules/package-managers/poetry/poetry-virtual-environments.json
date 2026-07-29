@@ -1,0 +1,28 @@
+{
+  "id": "poetry-virtual-environments",
+  "schemaVersion": 2,
+  "displayName": "Poetry Virtual Environments",
+  "application": "Poetry",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Poetry",
+  "category": "application-data",
+  "description": "Python virtual environments created globally by Poetry for user projects.",
+  "purpose": "Provides isolated interpreters and installed dependencies required by Poetry-managed projects.",
+  "explanation": "Poetry places global project virtual environments inside its cache root, but they are working environments rather than disposable downloads.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these environments or remove them intentionally with poetry env remove.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/pypoetry/virtualenvs/"
+  ],
+  "references": [
+    "https://python-poetry.org/docs/configuration/#virtualenvspath",
+    "https://python-poetry.org/docs/managing-environments/"
+  ]
+}

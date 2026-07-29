@@ -127,20 +127,22 @@ The benchmark performs ten iterations at each size and validates a stable consum
 Absolute results remain hardware-specific; the approximately linear scaling is the relevant
 signal. Rule fixtures are created outside the measured interval.
 
-The production knowledge-base benchmark loads the actual 73 bundled JSON resources: 39 browser
-rules, 12 Apple Development rules, and 22 third-party Developer Tools rules. It validates their
-metadata and 187 path patterns, compiles them, and constructs the registry indexes. On the same
-development host, a release build averaged 5.757 ms over 25 iterations (12,680 rules per second).
-The previous 51-rule baseline averaged 4.422 ms (11,533 rules per second), so registry throughput
-improved slightly while the knowledge base grew by 43.1%. This cost is small compared with a real
-filesystem scan, and resolution reuses compiled patterns without parsing them per node.
+The production knowledge-base benchmark loads the actual 102 bundled JSON resources: 39 browser
+rules, 12 Apple Development rules, 22 third-party Developer Tools rules, and 29 Package Managers
+rules. The Package Managers coverage also reuses three Gradle rules already counted in the
+Developer Tools pack. The benchmark validates complete metadata and 247 path patterns, compiles
+them, and constructs the registry indexes. On the same development host, a release build averaged
+8.096 ms over ten iterations (12,599 rules per second). The previous 73-rule baseline averaged
+5.757 ms (12,680 rules per second), so per-rule registry throughput remained effectively flat
+while the knowledge base grew by 39.7%. This cost is small compared with a real filesystem scan,
+and resolution reuses compiled patterns without parsing them per node.
 
-A second release-mode guard resolves all 73 rules against 100,000 synthetic nodes while emitting a
-match for every node. It averaged 955.370 ms (104,671 nodes per second), compared with 676.880 ms
-for the 51-rule pack. The 41.1% duration increase accompanies 34.5% more pattern comparisons and
-does not add a scan pass, JSON parse, or compilation step. This intentionally match-heavy workload
-provides an upper-bound regression signal; real filesystem scans remain dominated by directory
-enumeration and metadata I/O.
+A second release-mode guard resolves all 102 rules against 100,000 synthetic nodes while emitting
+a match for every node. It averaged 1,292.605 ms (77,363 nodes per second), compared with
+955.370 ms for the 73-rule pack. The 35.3% duration increase accompanies 32.1% more compiled path
+patterns and does not add a scan pass, JSON parse, or compilation step. This intentionally
+match-heavy workload provides an upper-bound regression signal; real filesystem scans remain
+dominated by directory enumeration and metadata I/O.
 
 ## Regression Protection
 

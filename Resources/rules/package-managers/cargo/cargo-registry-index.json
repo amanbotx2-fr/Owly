@@ -1,0 +1,28 @@
+{
+  "id": "cargo-registry-index",
+  "schemaVersion": 2,
+  "displayName": "Cargo Registry Index",
+  "application": "Cargo",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Cargo",
+  "category": "application-data",
+  "description": "Shared registry metadata indexes maintained by Cargo for dependency resolution.",
+  "purpose": "Provides reusable package metadata for resolving crates from configured registries.",
+  "explanation": "Cargo maintains registry metadata locally; removing it is recoverable but can require a substantial refresh.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review before removal, especially when offline workflows or private registries depend on the local index.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cargo/registry/index/"
+  ],
+  "references": [
+    "https://doc.rust-lang.org/cargo/guide/cargo-home.html",
+    "https://doc.rust-lang.org/cargo/reference/registry-index.html"
+  ]
+}

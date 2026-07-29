@@ -1,0 +1,28 @@
+{
+  "id": "npm-user-configuration",
+  "schemaVersion": 2,
+  "displayName": "npm Registry Configuration",
+  "application": "npm",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "npm and pnpm",
+  "category": "application-data",
+  "description": "Per-user npm-compatible registry configuration shared by npm and pnpm.",
+  "purpose": "Configures registries, proxies, package-manager behavior, and authentication tokens.",
+  "explanation": "The user .npmrc file can contain private registry URLs and authentication tokens.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this file because deleting it can remove registry access and package-manager configuration.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.npmrc"
+  ],
+  "references": [
+    "https://docs.npmjs.com/cli/using-npm/config/",
+    "https://pnpm.io/npmrc"
+  ]
+}

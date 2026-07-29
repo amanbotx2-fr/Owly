@@ -42,6 +42,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Developer Tools regression tests covering all 15 requested applications, schema-version
   compatibility, complete metadata, confidence and risk policy, precedence, deterministic loading,
   protected user state, unknown project safety, registry indexes, and absolute-path analysis.
+- A 29-rule Package Managers knowledge pack covering Homebrew, npm, pnpm, Yarn, Bun, pip, uv,
+  Poetry, Conda, Cargo, and Maven while reusing the existing three Gradle rules.
+- Conservative package-manager classifications for dedicated caches, mixed and shared
+  repositories, global installations, configuration, credentials, toolchains, and virtual
+  environments.
+- Package Managers regression tests covering every requested manager, complete metadata,
+  explainability, schema-version compatibility, registry indexes, deterministic ordering,
+  precedence, protected persistent state, mixed-repository review boundaries, project-local
+  unknown safety, and end-to-end absolute-path analysis.
 
 ### Improved
 
@@ -54,7 +63,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   paths without changing `PathMatcher` semantics or stored analysis paths.
 - Bundled rule documentation now explains Apple developer artifact coverage, review boundaries,
   protected data, and the exact/prefix-only safety policy for user-selected project locations.
-- Bundled rule documentation and performance baselines now cover 73 production rules and 187
+- Bundled rule documentation and performance baselines now cover 102 production rules and 247
   compiled path patterns without adding reparsing, rule-engine branches, or filesystem passes.
 
 ## [1.0.0] - 2026-07-29

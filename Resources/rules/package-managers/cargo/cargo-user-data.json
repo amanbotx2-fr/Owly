@@ -1,0 +1,28 @@
+{
+  "id": "cargo-user-data",
+  "schemaVersion": 2,
+  "displayName": "Cargo Configuration and Installed Tools",
+  "application": "Cargo",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Cargo",
+  "category": "application-data",
+  "description": "Cargo configuration, registry credentials, installed binaries, and persistent installation metadata.",
+  "purpose": "Configures Cargo, authenticates registries, and preserves command-line tools installed with cargo install or rustup.",
+  "explanation": "Cargo's home directory contains credentials, configuration, and installed executables in addition to dependency caches.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep the Cargo home; only narrower cache locations identified by Owly are cleanup candidates.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cargo/"
+  ],
+  "references": [
+    "https://doc.rust-lang.org/cargo/guide/cargo-home.html",
+    "https://doc.rust-lang.org/cargo/reference/config.html"
+  ]
+}

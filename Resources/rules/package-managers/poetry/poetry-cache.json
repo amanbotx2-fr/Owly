@@ -1,0 +1,28 @@
+{
+  "id": "poetry-cache",
+  "schemaVersion": 2,
+  "displayName": "Poetry Package Cache",
+  "application": "Poetry",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Poetry",
+  "category": "cache",
+  "description": "Package downloads, repository metadata, and build artifacts cached by Poetry.",
+  "purpose": "Avoids downloading and rebuilding the same Python package distributions repeatedly.",
+  "explanation": "Poetry uses its dedicated macOS cache for replaceable package and repository data.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove cached package data when needed; the protected virtualenvs subdirectory is excluded by a more specific rule.",
+  "confidence": 0.96,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/pypoetry/"
+  ],
+  "references": [
+    "https://python-poetry.org/docs/configuration/",
+    "https://python-poetry.org/docs/cli/#cache-clear"
+  ]
+}

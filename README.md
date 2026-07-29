@@ -80,7 +80,7 @@ and estimates. You remain responsible for the final decision.
 | --- | --- | --- |
 | ✓ | Storage intelligence | Structured analysis over files, folders, ownership, risk, and recovery |
 | ✓ | Explainable recommendations | Rule-backed descriptions without AI-generated claims |
-| ✓ | Developer knowledge packs | Conservative browser, Apple development, editor, Android, JetBrains, and Eclipse classifications |
+| ✓ | Developer knowledge packs | Conservative browser, Apple development, IDE, and package-manager classifications |
 | ✓ | Deterministic analysis | The same inputs and rules produce the same ordered result |
 | ✓ | Safe cleanup planning | Dry-run by default, strict eligibility, and apply-time revalidation |
 | ✓ | Storage health reports | A documented, repeatable health score and actionable warnings |
@@ -857,6 +857,29 @@ other project roots are user-selected; Owly does not guess their locations.
 Project-local `.vscode`, `.idea`, `.windsurf`, `.metadata`, source, and workspace
 paths therefore remain unknown and cannot become cleanup candidates.
 
+The bundled Package Managers pack recognizes stable storage owned by Homebrew,
+npm, pnpm, Yarn, Bun, pip, uv, Poetry, Conda, Cargo, Maven, and Gradle:
+
+| Package-manager storage | Owly classification |
+| --- | --- |
+| Dedicated Homebrew, npm, pnpm, Yarn, Bun, pip, uv, Poetry, Cargo, and Gradle caches | Safe to clean |
+| Conda package caches and Cargo registry indexes | Review |
+| Maven local repository | Review |
+| Homebrew Cellar and Caskroom, global installations, and managed toolchains | Keep |
+| Configuration, credentials, authentication tokens, and lock state | Keep |
+| Poetry virtual environments and Conda environments | Keep |
+
+Review classifications protect mixed and shared repositories. Maven's local
+repository can contain artifacts built or installed locally, while Conda package
+caches can be hard-linked into environments. Owly does not silently treat either
+as a download-only cache.
+
+The pack never searches projects for dependency-folder names. Arbitrary
+`node_modules`, `vendor`, `Pods`, `.build`, `target`, `dist`, `build`, `.venv`,
+project `.yarn`, and project `.cargo` paths remain unknown. This prevents project
+dependencies, source-adjacent state, and build products from becoming cleanup
+candidates based on a name alone.
+
 ## Performance
 
 Owly includes deterministic synthetic benchmarks for scanner traversal, tree
@@ -1230,7 +1253,7 @@ formula auditing, sanitizers, leak checks, and command smoke tests.
 
 ## Testing
 
-Owly's release baseline contains 357 automated tests.
+Owly's current main-branch validation suite contains 429 automated tests.
 
 | Layer | Coverage |
 | --- | --- |

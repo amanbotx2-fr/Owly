@@ -1,0 +1,27 @@
+{
+  "id": "homebrew-download-cache",
+  "schemaVersion": 2,
+  "displayName": "Homebrew Download Cache",
+  "application": "Homebrew",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Homebrew",
+  "category": "cache",
+  "description": "Downloaded formula and cask archives, API metadata, and temporary cache entries managed by Homebrew.",
+  "purpose": "Avoids downloading package archives and metadata again during later Homebrew operations.",
+  "explanation": "Homebrew uses this dedicated macOS directory for its download and metadata cache.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Prefer brew cleanup or remove the cache; Homebrew downloads required content again.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/Homebrew/"
+  ],
+  "references": [
+    "https://docs.brew.sh/Manpage"
+  ]
+}

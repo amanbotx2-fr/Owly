@@ -1,0 +1,28 @@
+{
+  "id": "npm-cache",
+  "schemaVersion": 2,
+  "displayName": "npm Cache",
+  "application": "npm",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "npm",
+  "category": "cache",
+  "description": "npm's per-user content cache, download metadata, logs, and temporary package-manager data.",
+  "purpose": "Avoids retrieving package content repeatedly and supports npm's cache integrity checks.",
+  "explanation": "npm stores its replaceable per-user cache under the .npm directory on macOS.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove the cache when necessary; npm downloads required package content again.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.npm/"
+  ],
+  "references": [
+    "https://docs.npmjs.com/cli/using-npm/config",
+    "https://docs.npmjs.com/cli/v8/configuring-npm/folders/"
+  ]
+}

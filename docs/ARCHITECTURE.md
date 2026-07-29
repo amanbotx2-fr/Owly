@@ -199,6 +199,20 @@ CLion, GoLand, PhpStorm, Rider, RubyMine, DataGrip, and Fleet. Eclipse workspace
 roots are user-selected, so arbitrary `.metadata`, `.idea`, `.vscode`, `.windsurf`, source, and
 workspace paths remain unknown.
 
+The bundled Package Managers pack follows the same conservative model without adding a new engine
+branch. Dedicated caches for Homebrew, npm, pnpm, Yarn, Bun, pip, uv, Poetry, Cargo, and Gradle are
+safe. Conda package caches, Cargo's registry index, and Maven's mixed local repository require
+review because they can be shared, important to offline workflows, or contain locally produced
+artifacts. Configuration, credentials, installed toolchains, global packages, Poetry virtual
+environments, Homebrew Cellar and Caskroom data, and broad package-manager-owned roots resolve to
+Keep. More-specific children retain precedence over protected or safe fallbacks.
+
+Package-manager rules never search for project-local names. Arbitrary `node_modules`, `vendor`,
+`Pods`, `.build`, `target`, `dist`, `build`, `.venv`, project `.yarn`, and project `.cargo`
+directories remain unknown. Adding this pack therefore changes only the registry's immutable
+resource data and indexes: it adds no filesystem traversal, pattern kind, reparsing, or precedence
+semantics.
+
 Rules remain lexical and environment-independent. During bundled resolution, `StorageEngine` may
 derive a second `~/` candidate for a node inside the current user's home directory. This alias is
 used only for matching; `ScanNode`, `Tree`, `RuleMatch`, and public analysis paths retain their

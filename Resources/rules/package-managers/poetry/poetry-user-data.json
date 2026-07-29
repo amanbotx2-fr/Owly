@@ -1,0 +1,28 @@
+{
+  "id": "poetry-user-data",
+  "schemaVersion": 2,
+  "displayName": "Poetry Configuration and Data",
+  "application": "Poetry",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Poetry",
+  "category": "application-data",
+  "description": "Poetry configuration, repository credentials, plugins, and persistent application data.",
+  "purpose": "Configures package sources and credentials and preserves Poetry-managed application state.",
+  "explanation": "Poetry's macOS application-support directory can contain configuration and private repository credentials.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data because deleting it can remove credentials, plugins, and package-manager configuration.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/pypoetry/"
+  ],
+  "references": [
+    "https://python-poetry.org/docs/configuration/",
+    "https://python-poetry.org/docs/repositories/"
+  ]
+}

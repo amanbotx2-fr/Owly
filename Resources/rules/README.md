@@ -12,6 +12,7 @@ Resources/
     ├── README.md
     ├── browsers/
     ├── developer-tools/
+    ├── package-managers/
     ├── media/
     └── ...
 ```
@@ -327,6 +328,68 @@ planning.
 All references in the bundled documents point to vendor documentation. Confidence is declarative,
 deterministic, and intentionally below `1.0`; it reflects path certainty rather than a filesystem
 inspection.
+
+## Package Managers Rule Pack
+
+The bundled Package Managers pack adds 29 schema-version-two rules and reuses the three existing
+Gradle rules. It covers:
+
+- Homebrew
+- npm
+- pnpm
+- Yarn
+- Bun
+- pip
+- uv
+- Poetry
+- Conda
+- Cargo
+- Maven
+- Gradle
+
+Only dedicated, vendor-defined storage roots are matched:
+
+| Package manager | Recognized storage | Risk | Recommendation |
+| --- | --- | --- | --- |
+| Homebrew | `~/Library/Caches/Homebrew/` and `~/Library/Logs/Homebrew/` | `safe` | Safe to clean |
+| npm | `~/.npm/` | `safe` | Safe to clean |
+| pnpm | `~/Library/Caches/pnpm/` and `~/Library/pnpm/store/` | `safe` | Safe to clean |
+| Yarn | Classic and modern home-level global caches | `safe` | Safe to clean |
+| Bun | `~/.bun/install/cache/` | `safe` | Safe to clean |
+| pip | `~/Library/Caches/pip/` | `safe` | Safe to clean |
+| uv | `~/.cache/uv/` | `safe` | Safe to clean |
+| Poetry | `~/Library/Caches/pypoetry/`, excluding virtual environments | `safe` | Safe to clean |
+| Cargo | Registry archives, extracted sources, and Git dependency caches | `safe` | Safe to clean |
+| Gradle | Shared caches and daemon logs | `safe` | Safe to clean |
+| Conda | Package caches shared with environments | `review` | Review |
+| Cargo | Registry metadata index | `review` | Review |
+| Maven | Mixed local repository | `review` | Review |
+
+Review is intentional for shared or mixed repositories. Conda can hard-link package-cache content
+into environments. Maven's local repository contains both remote downloads and locally built or
+installed artifacts. Cargo's registry index is recoverable, but removing it can disrupt offline
+or private-registry workflows. None of these locations is automatically eligible for cleanup.
+
+Persistent state is protected:
+
+- Homebrew Cellar, Caskroom, installation metadata, and user bundle configuration
+- globally installed npm, pnpm, Yarn, and Bun packages or executables
+- npm-compatible registry configuration and authentication tokens
+- pip, uv, Poetry, Cargo, Maven, Gradle, and Conda configuration or credentials
+- uv-managed Python installations and tools
+- Poetry virtual environments
+- Conda installations, environments, and toolchains
+- Cargo-installed binaries
+
+The Poetry cache root is a safe fallback, but its documented `virtualenvs` child has a deeper Keep
+rule and therefore wins precedence. The same protected-fallback model allows Bun, Cargo, Maven,
+Yarn, Conda, and Gradle to classify only narrower known cache or repository children without
+making their persistent user roots removable.
+
+Project paths remain outside this knowledge pack. Owly does not match arbitrary `node_modules`,
+`vendor`, `Pods`, `.build`, `target`, `dist`, `build`, `.venv`, project `.yarn`, or project
+`.cargo` directories. Exact and directory-prefix patterns cannot safely prove ownership for those
+names at arbitrary locations, so they remain unknown and cannot enter cleanup planning.
 
 ## Version 1 Raw Rule Resolution
 
