@@ -16,7 +16,13 @@ enum RuleFixtures {
         confidence: Double = 0.98,
         safeToDelete: Bool = true,
         pathPatterns: [String] = ["~/Library/Developer/Xcode/DerivedData/"],
-        references: [String]? = ["https://developer.apple.com/documentation/xcode"]
+        references: [String]? = ["https://developer.apple.com/documentation/xcode"],
+        displayName: String? = nil,
+        version: String? = nil,
+        author: String? = nil,
+        supportedMacOSVersions: SupportedMacOSVersions? = nil,
+        description: String? = nil,
+        priority: Int? = nil
     ) -> RuleFile {
         RuleFile(
             id: id,
@@ -31,7 +37,45 @@ enum RuleFixtures {
             confidence: confidence,
             safeToDelete: safeToDelete,
             pathPatterns: pathPatterns,
-            references: references
+            references: references,
+            displayName: displayName,
+            version: version,
+            author: author,
+            supportedMacOSVersions: supportedMacOSVersions,
+            description: description,
+            priority: priority
+        )
+    }
+
+    static func version2RuleFile(
+        id: String = "xcode-derived-data",
+        application: String = "Xcode",
+        owner: String = "Apple",
+        category: RuleCategory = .buildArtifact,
+        pathPatterns: [String] = ["~/Library/Developer/Xcode/DerivedData/"],
+        displayName: String? = "Xcode Derived Data",
+        version: String? = "1.0.0",
+        author: String? = "Owly contributors",
+        supportedMacOSVersions: SupportedMacOSVersions? = SupportedMacOSVersions(
+            minimum: "13.0",
+            maximum: "26.0"
+        ),
+        description: String? = "Reproducible Xcode build products.",
+        priority: Int? = 100
+    ) -> RuleFile {
+        ruleFile(
+            id: id,
+            schemaVersion: .version2,
+            application: application,
+            owner: owner,
+            category: category,
+            pathPatterns: pathPatterns,
+            displayName: displayName,
+            version: version,
+            author: author,
+            supportedMacOSVersions: supportedMacOSVersions,
+            description: description,
+            priority: priority
         )
     }
 
@@ -58,6 +102,18 @@ enum RuleFixtures {
             "pathPatterns": ["~/Library/Developer/Xcode/DerivedData/"],
             "references": ["https://developer.apple.com/documentation/xcode"],
         ]
+
+        if schemaVersion == RuleVersion.version2.rawValue {
+            json["displayName"] = "Xcode Derived Data"
+            json["version"] = "1.0.0"
+            json["author"] = "Owly contributors"
+            json["supportedMacOSVersions"] = [
+                "minimum": "13.0",
+                "maximum": "26.0",
+            ]
+            json["description"] = "Reproducible Xcode build products."
+            json["priority"] = 100
+        }
 
         for field in removedFields {
             json.removeValue(forKey: field)
@@ -92,6 +148,10 @@ final class RuleTestDirectory {
     @discardableResult
     func write(_ data: Data, to filename: String) throws -> URL {
         let fileURL = url.appendingPathComponent(filename, isDirectory: false)
+        try FileManager.default.createDirectory(
+            at: fileURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
         try data.write(to: fileURL)
         return fileURL
     }

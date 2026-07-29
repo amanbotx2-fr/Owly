@@ -7,6 +7,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Schema version 2 rule metadata with display name, content version, author, macOS compatibility,
+  description, and validated priority.
+- Immutable `RuleRegistry` indexes for stable identifier, application, author, category, and path
+  pattern lookups.
+- Recursive deterministic rule discovery and aggregate typed validation diagnostics.
+- Compatibility adapters that expose complete metadata for existing schema version 1 rules without
+  changing their persisted JSON representation.
+- Release-mode benchmarks covering discovery, decoding, validation, compilation, and indexing for
+  hundreds of rule files.
+
+### Improved
+
+- Registry loading now reuses patterns parsed during validation instead of parsing them again
+  during compilation.
+- Rule validation now detects malformed patterns, missing version 2 metadata, invalid priorities,
+  and invalid macOS compatibility ranges before a registry is published.
+
 ## [1.0.0] - 2026-07-29
 
 ### Added

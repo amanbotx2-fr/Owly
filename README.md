@@ -795,7 +795,11 @@ Owly rules are versioned declarative JSON documents. They describe known
 applications, paths, categories, ownership, purpose, risk, confidence, deletion
 safety, and cleanup strategy.
 
-The v1 pattern engine supports:
+Rule schema version 2 adds explicit display name, rule version, author, supported
+macOS versions, description, and priority metadata. Version 1 remains supported
+through deterministic compatibility defaults.
+
+The current pattern engine supports:
 
 - exact paths;
 - directory prefixes with component-boundary matching.

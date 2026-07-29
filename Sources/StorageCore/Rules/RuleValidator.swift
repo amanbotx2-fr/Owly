@@ -1,101 +1,139 @@
-import Foundation
-
-/// Validates decoded rule files without interpreting or matching their path patterns.
+/// Validates decoded rule files, metadata, patterns, and collection-wide uniqueness.
 public struct RuleValidator: Sendable {
-    /// Creates a stateless rule validator.
-    public init() {}
+    private let fieldValidator: RuleFieldValidator
+
+    /// Creates a rule validator using the active schema and path-pattern policies.
+    public init() {
+        fieldValidator = RuleFieldValidator()
+    }
 
     /// Validates one decoded rule file.
     public func validate(_ ruleFile: RuleFile) throws {
-        try validate([ruleFile])
+        _ = try validateAndParse([ruleFile])
     }
 
-    /// Validates decoded rule files and their collection-wide uniqueness constraints.
+    /// Validates decoded rule files and their collection-wide constraints.
     public func validate(_ ruleFiles: [RuleFile]) throws {
+        _ = try validateAndParse(ruleFiles)
+    }
+
+    /// Collects deterministic diagnostics for already decoded rule files.
+    ///
+    /// Unlike ``validate(_:)``, this API does not stop at the first invalid document.
+    public func validationReport(for ruleFiles: [RuleFile]) -> RuleValidationReport {
+        let failures = validationFailures(in: ruleFiles)
+        let failedIndexes = Set(failures.map(\.ruleIndex))
+
+        return RuleValidationReport(
+            discoveredFileCount: ruleFiles.count,
+            decodedRuleCount: ruleFiles.count,
+            validRuleCount: ruleFiles.count - failedIndexes.count,
+            diagnostics: failures.map { failure in
+                RuleDiagnostic(
+                    reason: failure.reason,
+                    ruleIdentifier: ruleFiles[failure.ruleIndex].id
+                )
+            }
+        )
+    }
+
+    func validateAndParse(_ ruleFiles: [RuleFile]) throws -> [ValidatedRuleFile] {
         var ruleIDs: Set<String> = []
         var pathPatternOwners: [String: String] = [:]
+        var validatedRules: [ValidatedRuleFile] = []
+
+        ruleIDs.reserveCapacity(ruleFiles.count)
+        validatedRules.reserveCapacity(ruleFiles.count)
 
         for ruleFile in ruleFiles {
-            try validateFields(in: ruleFile)
+            let parsedPatterns = try fieldValidator.validateAndParse(ruleFile)
 
             guard ruleIDs.insert(ruleFile.id).inserted else {
                 throw RuleError.duplicateRuleID(ruleFile.id)
             }
 
             for pattern in ruleFile.pathPatterns {
-                guard pathPatternOwners[pattern] == nil else {
+                guard pathPatternOwners.updateValue(ruleFile.id, forKey: pattern) == nil else {
                     throw RuleError.duplicatePathPattern(
                         pattern: pattern,
                         ruleID: ruleFile.id
                     )
                 }
-                pathPatternOwners[pattern] = ruleFile.id
+            }
+
+            validatedRules.append(
+                ValidatedRuleFile(
+                    ruleFile: ruleFile,
+                    parsedPatterns: parsedPatterns
+                )
+            )
+        }
+
+        return validatedRules
+    }
+
+    func validationFailures(in ruleFiles: [RuleFile]) -> [RuleValidationFailure] {
+        var failures: [RuleValidationFailure] = []
+        var ruleIDOwners: [String: Int] = [:]
+        var pathPatternOwners: [String: Int] = [:]
+
+        for (index, ruleFile) in ruleFiles.enumerated() {
+            if let reason = validationReason(for: ruleFile) {
+                failures.append(
+                    RuleValidationFailure(ruleIndex: index, reason: reason)
+                )
+            }
+
+            if ruleIDOwners.updateValue(index, forKey: ruleFile.id) != nil {
+                failures.append(
+                    RuleValidationFailure(
+                        ruleIndex: index,
+                        reason: .loading(.duplicateRuleID(ruleFile.id))
+                    )
+                )
+            }
+
+            for pattern in ruleFile.pathPatterns {
+                guard pathPatternOwners.updateValue(index, forKey: pattern) != nil else {
+                    continue
+                }
+                failures.append(
+                    RuleValidationFailure(
+                        ruleIndex: index,
+                        reason: .loading(
+                            .duplicatePathPattern(
+                                pattern: pattern,
+                                ruleID: ruleFile.id
+                            )
+                        )
+                    )
+                )
             }
         }
+
+        return failures
     }
 
-    private func validateFields(in ruleFile: RuleFile) throws {
-        guard RuleSchema.supports(ruleFile.schemaVersion) else {
-            throw RuleError.unsupportedSchemaVersion(
-                version: ruleFile.schemaVersion.rawValue,
-                ruleID: ruleFile.id
-            )
-        }
-
-        try validateRequired(ruleFile.id, field: "id", ruleID: ruleFile.id)
-        try validateRequired(
-            ruleFile.application,
-            field: "application",
-            ruleID: ruleFile.id
-        )
-        try validateRequired(ruleFile.owner, field: "owner", ruleID: ruleFile.id)
-        try validateRequired(ruleFile.purpose, field: "purpose", ruleID: ruleFile.id)
-        try validateRequired(
-            ruleFile.explanation,
-            field: "explanation",
-            ruleID: ruleFile.id
-        )
-        try validateRequired(
-            ruleFile.cleanupStrategy,
-            field: "cleanupStrategy",
-            ruleID: ruleFile.id
-        )
-
-        guard !ruleFile.pathPatterns.isEmpty else {
-            throw RuleError.missingPathPatterns(ruleID: ruleFile.id)
-        }
-
-        for (index, pattern) in ruleFile.pathPatterns.enumerated() {
-            try validateRequired(
-                pattern,
-                field: "pathPatterns[\(index)]",
-                ruleID: ruleFile.id
-            )
-        }
-
-        for (index, reference) in (ruleFile.references ?? []).enumerated() {
-            try validateRequired(
-                reference,
-                field: "references[\(index)]",
-                ruleID: ruleFile.id
-            )
-        }
-
-        guard ruleFile.confidence.isFinite, (0...1).contains(ruleFile.confidence) else {
-            throw RuleError.invalidConfidence(
-                ruleID: ruleFile.id,
-                value: ruleFile.confidence
-            )
+    private func validationReason(for ruleFile: RuleFile) -> RuleDiagnosticReason? {
+        do {
+            _ = try fieldValidator.validateAndParse(ruleFile)
+            return nil
+        } catch let issue as RuleValidationIssue {
+            return .validation(issue)
+        } catch let error as RuleError {
+            return .loading(error)
+        } catch {
+            return .loading(.malformedJSON(source: "<decoded-rule>"))
         }
     }
+}
 
-    private func validateRequired(
-        _ value: String,
-        field: String,
-        ruleID: String
-    ) throws {
-        guard !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw RuleError.emptyRequiredField(field: field, ruleID: ruleID)
-        }
-    }
+struct ValidatedRuleFile {
+    let ruleFile: RuleFile
+    let parsedPatterns: [PathPattern]
+}
+
+struct RuleValidationFailure {
+    let ruleIndex: Int
+    let reason: RuleDiagnosticReason
 }

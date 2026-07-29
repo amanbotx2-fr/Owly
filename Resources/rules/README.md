@@ -10,11 +10,9 @@ Each rule describes a known application, tool, or system component so Owly can e
 Resources/
 └── rules/
     ├── README.md
-    ├── xcode.json
-    ├── docker.json
-    ├── node.json
-    ├── flutter.json
-    ├── cursor.json
+    ├── browsers/
+    ├── developer-tools/
+    ├── media/
     └── ...
 ```
 
@@ -45,45 +43,88 @@ Rules never scan the disk.
 
 They only describe known paths and their meaning.
 
-## Schema Version
+## Schema Versions
 
 Every rule file must contain:
 
 ```json
 {
-  "schemaVersion": 1
+  "schemaVersion": 2
 }
 ```
 
-Future schema changes must increment this version.
+Schema version 2 is current. Schema version 1 remains fully supported and is adapted to complete
+metadata in memory, so existing rule files do not need to change immediately.
 
-## Version 1 Schema
+## Version 2 Schema
 
-Version 1 uses one flat JSON document per rule:
+Version 2 adds explicit knowledge-base metadata while retaining the version-one matching fields:
 
 ```json
 {
-  "id": "xcode-derived-data",
-  "schemaVersion": 1,
-  "application": "Xcode",
-  "owner": "Apple",
-  "category": "build-artifact",
-  "purpose": "Stores intermediate build products.",
-  "explanation": "Xcode recreates Derived Data while building projects.",
+  "id": "example-developer-cache",
+  "schemaVersion": 2,
+  "displayName": "Example Developer Cache",
+  "application": "Example Developer Tool",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Example Developer Tool",
+  "category": "cache",
+  "description": "Reproducible cache data created by an example developer tool.",
+  "purpose": "Stores reusable development cache entries.",
+  "explanation": "The owning tool recreates this cache when required.",
   "riskLevel": "safe",
-  "cleanupStrategy": "Remove selected Derived Data directories.",
+  "cleanupStrategy": "Remove selected cache entries.",
   "confidence": 0.98,
   "safeToDelete": true,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0",
+    "maximum": null
+  },
   "pathPatterns": [
-    "~/Library/Developer/Xcode/DerivedData/"
-  ],
-  "references": [
-    "https://developer.apple.com/documentation/xcode"
+    "~/Library/Caches/com.example.developer-tool/"
   ]
 }
 ```
 
-`references` is optional. Every other version 1 field is required.
+`references` remains optional. All other version-two fields are required.
+
+Metadata semantics:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stable rule identifier, unique across the complete registry |
+| `displayName` | Human-readable rule name |
+| `application` | Application or technology represented by the rule |
+| `version` | Independent content version of the rule |
+| `author` | Person or organization maintaining the rule |
+| `category` | Stable Owly storage category |
+| `description` | Concise description for rule inspection |
+| `confidence` | Deterministic author declaration from `0...1` |
+| `riskLevel` | `safe`, `review`, or `critical` |
+| `supportedMacOSVersions` | Optional lower and upper compatibility boundaries |
+| `priority` | Metadata priority from `0...1000`; it does not change v2 precedence |
+
+macOS version boundaries use one to three numeric components, for example `13`, `14.4`, or
+`15.0.1`. A `null` boundary is open-ended.
+
+## Version 1 Compatibility
+
+Version-one documents retain their original flat schema and encoded representation. When loaded,
+Owly exposes complete metadata using deterministic compatibility values:
+
+| Metadata | Version-one adaptation |
+| --- | --- |
+| Display name | `application` |
+| Rule version | `1.0.0` |
+| Author | `owner` |
+| Supported macOS versions | Open-ended |
+| Description | `explanation` |
+| Priority | `0` |
+
+Version-one files continue to decode, validate, compile, match, and resolve with their original
+behavior. New rules should use schema version 2.
 
 Supported categories:
 
@@ -108,9 +149,9 @@ Supported risk levels:
 
 `cleanupStrategy` is descriptive metadata only. It does not execute cleanup.
 
-## Version 1 Path Patterns
+## Supported Path Patterns
 
-Version 1 supports two pattern kinds:
+Both supported schemas use the same two pattern kinds:
 
 - Exact paths, such as `~/Library/Application Support/Docker`
 - Directory prefixes, such as `~/Library/Developer/Xcode/`
@@ -121,11 +162,12 @@ exact path.
 Patterns must begin with `/` or `~/`. They cannot contain duplicated separators, `.` or `..` path
 components, control characters, or syntax reserved for future matching features.
 
-Version 1 does not support wildcards, glob syntax, regular expressions, or exclusions. It also does
+The current pattern engine does not support wildcards, glob syntax, regular expressions, or
+exclusions. It also does
 not normalize paths, expand `~`, resolve symbolic links, or access the filesystem. Rule-matching
-semantics belong to a later milestone.
+remains purely lexical.
 
-## Version 1 Path Matching
+## Path Matching
 
 Path matching is case-sensitive and purely lexical.
 
@@ -182,6 +224,35 @@ Examples:
 
 Avoid spaces.
 
+Rule files may be organized in nested category directories. Discovery is recursive and returns
+regular `.json` files in standardized full-path order. Hidden entries, symbolic links, and
+non-JSON files are ignored.
+
+## Registry and Indexing
+
+`RuleLoader.loadRegistry(in:)` performs one atomic pipeline:
+
+1. Recursively discover rule files
+2. Decode each JSON document
+3. Validate schema, metadata, patterns, and collection-wide uniqueness
+4. Reuse validated parsed patterns during compilation
+5. Build immutable indexes
+
+The registry retains both domain rules and compiled rules in discovery order. It provides
+constant-time identifier lookup and prebuilt indexes for application, author, category, and raw
+path pattern. Each rule receives a stable typed index based on deterministic registry order.
+
+Patterns are parsed once while a registry is loaded and are retained for repeated resolution.
+
+## Diagnostics
+
+The fail-fast loading APIs continue to throw strongly typed `RuleError` values for backward
+compatibility. Validation tooling can instead request a `RuleValidationReport`, which collects
+ordered per-file diagnostics without crashing or exposing raw decoder failures.
+
+Diagnostics include a stable code, source resource, rule identifier when available, typed error,
+and deterministic message.
+
 ## Ownership
 
 Rules are bundled with Owly.
@@ -196,11 +267,15 @@ Validation includes:
 
 - Supported schema version
 - Required fields
+- Complete version-two metadata
 - Unique rule IDs
 - Valid enum values
 - Nonempty path patterns
 - Duplicate path patterns
+- Malformed or unsupported path syntax
 - Confidence range
+- Priority range
+- macOS version syntax and range ordering
 
 ## Design Goal
 

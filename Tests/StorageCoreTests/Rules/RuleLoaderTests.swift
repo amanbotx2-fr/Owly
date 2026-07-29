@@ -82,17 +82,34 @@ final class RuleLoaderTests: XCTestCase {
     }
 
     func testRejectsUnsupportedVersionAfterDecoding() throws {
-        let data = try RuleFixtures.jsonData(schemaVersion: 2)
+        let data = try RuleFixtures.jsonData(schemaVersion: 3)
 
         XCTAssertThrowsError(try loader.loadRule(from: data)) { error in
             XCTAssertEqual(
                 error as? RuleError,
                 .unsupportedSchemaVersion(
-                    version: 2,
+                    version: 3,
                     ruleID: "xcode-derived-data"
                 )
             )
         }
+    }
+
+    func testDecodesVersionTwoMetadata() throws {
+        let rule = try loader.loadRule(
+            from: RuleFixtures.jsonData(schemaVersion: 2)
+        )
+
+        XCTAssertEqual(rule.schemaVersion, .version2)
+        XCTAssertEqual(rule.displayName, "Xcode Derived Data")
+        XCTAssertEqual(rule.version, "1.0.0")
+        XCTAssertEqual(rule.author, "Owly contributors")
+        XCTAssertEqual(
+            rule.supportedMacOSVersions,
+            SupportedMacOSVersions(minimum: "13.0", maximum: "26.0")
+        )
+        XCTAssertEqual(rule.description, "Reproducible Xcode build products.")
+        XCTAssertEqual(rule.priority, 100)
     }
 
     func testLoadsOneRuleFile() throws {
@@ -191,4 +208,5 @@ final class RuleLoaderTests: XCTestCase {
     func testBundledRulesDirectoryLoadsWithoutTreatingReadmeAsRule() throws {
         XCTAssertEqual(try loader.loadBundledRules(), [])
     }
+
 }

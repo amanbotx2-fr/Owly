@@ -150,12 +150,27 @@ Identify known applications and storage patterns.
 Responsibilities:
 
 - Load rule definitions
+- Discover nested rule resources deterministically
 - Validate rule files
+- Adapt schema version one and require complete schema version two metadata
+- Compile patterns once into an immutable indexed registry
 - Match filesystem paths
 - Assign categories
 - Calculate confidence
 
 The Rule Engine does not access the filesystem directly.
+
+Rule-resource access is isolated to `RuleDiscovery` and `RuleLoader`. Discovery recursively returns
+regular JSON resources in stable standardized-path order. `RuleValidator` enforces field,
+metadata, pattern, and collection-wide uniqueness constraints before `RuleRegistry` publishes
+identifier, application, author, category, and path-pattern indexes. Registry loading reuses the
+patterns parsed during validation, so repeated lookups and resolution do not reparse raw rule
+strings.
+
+Schema version one remains supported through deterministic metadata defaults. Schema version two
+requires explicit display name, rule version, author, macOS compatibility, description, and
+priority metadata. Priority is indexed for future rule-pack policies and does not alter the stable
+version-one precedence algorithm.
 
 ---
 

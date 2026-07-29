@@ -80,3 +80,60 @@ extension RuleError: LocalizedError {
         }
     }
 }
+
+extension RuleError {
+    var diagnosticCode: RuleDiagnosticCode {
+        switch self {
+        case .unsupportedURL:
+            .unsupportedURL
+        case .fileReadFailed:
+            .fileReadFailed
+        case .directoryReadFailed:
+            .directoryReadFailed
+        case .bundledRulesUnavailable:
+            .bundledRulesUnavailable
+        case .malformedJSON:
+            .malformedJSON
+        case .missingRequiredField:
+            .missingRequiredField
+        case .invalidFieldType:
+            .invalidFieldType
+        case .invalidEnumValue:
+            .invalidEnumValue
+        case .unsupportedSchemaVersion:
+            .unsupportedSchemaVersion
+        case .emptyRequiredField:
+            .emptyRequiredField
+        case .missingPathPatterns:
+            .missingPathPatterns
+        case .duplicateRuleID:
+            .duplicateRuleIdentifier
+        case .duplicatePathPattern:
+            .duplicatePathPattern
+        case .invalidConfidence:
+            .invalidConfidence
+        }
+    }
+
+    var ruleIdentifier: String? {
+        switch self {
+        case .unsupportedSchemaVersion(_, let ruleID),
+            .emptyRequiredField(_, let ruleID),
+            .missingPathPatterns(let ruleID),
+            .duplicatePathPattern(_, let ruleID),
+            .invalidConfidence(let ruleID, _):
+            ruleID
+        case .duplicateRuleID(let ruleID):
+            ruleID
+        case .unsupportedURL,
+            .fileReadFailed,
+            .directoryReadFailed,
+            .bundledRulesUnavailable,
+            .malformedJSON,
+            .missingRequiredField,
+            .invalidFieldType,
+            .invalidEnumValue:
+            nil
+        }
+    }
+}

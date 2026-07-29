@@ -9,6 +9,9 @@ public struct RuleVersion: RawRepresentable, Codable, Equatable, Hashable, Senda
     /// The initial Owly rule-file schema.
     public static let version1 = RuleVersion(rawValue: 1)
 
+    /// The metadata-complete rule-file schema.
+    public static let version2 = RuleVersion(rawValue: 2)
+
     /// Creates a rule schema version from its persisted integer.
     public init(rawValue: Int) {
         self.rawValue = rawValue

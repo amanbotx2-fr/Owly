@@ -41,6 +41,24 @@ public struct RuleFile: Codable, Equatable, Hashable, Identifiable, Sendable {
     /// Optional documentation or authoritative source references.
     public let references: [String]?
 
+    /// The human-readable rule name required by schema version two.
+    public let displayName: String?
+
+    /// The independent rule-content version required by schema version two.
+    public let version: String?
+
+    /// The rule maintainer required by schema version two.
+    public let author: String?
+
+    /// The macOS compatibility range required by schema version two.
+    public let supportedMacOSVersions: SupportedMacOSVersions?
+
+    /// The concise rule description required by schema version two.
+    public let description: String?
+
+    /// The validated metadata priority required by schema version two.
+    public let priority: Int?
+
     /// Creates an immutable rule-file representation.
     public init(
         id: String,
@@ -57,6 +75,51 @@ public struct RuleFile: Codable, Equatable, Hashable, Identifiable, Sendable {
         pathPatterns: [String],
         references: [String]? = nil
     ) {
+        self.init(
+            id: id,
+            schemaVersion: schemaVersion,
+            application: application,
+            owner: owner,
+            category: category,
+            purpose: purpose,
+            explanation: explanation,
+            riskLevel: riskLevel,
+            cleanupStrategy: cleanupStrategy,
+            confidence: confidence,
+            safeToDelete: safeToDelete,
+            pathPatterns: pathPatterns,
+            references: references,
+            displayName: nil,
+            version: nil,
+            author: nil,
+            supportedMacOSVersions: nil,
+            description: nil,
+            priority: nil
+        )
+    }
+
+    /// Creates a rule-file representation with schema-version-two metadata fields.
+    public init(
+        id: String,
+        schemaVersion: RuleVersion,
+        application: String,
+        owner: String,
+        category: RuleCategory,
+        purpose: String,
+        explanation: String,
+        riskLevel: RiskLevel,
+        cleanupStrategy: String,
+        confidence: Double,
+        safeToDelete: Bool,
+        pathPatterns: [String],
+        references: [String]?,
+        displayName: String?,
+        version: String?,
+        author: String?,
+        supportedMacOSVersions: SupportedMacOSVersions?,
+        description: String?,
+        priority: Int?
+    ) {
         self.id = id
         self.schemaVersion = schemaVersion
         self.application = application
@@ -70,6 +133,29 @@ public struct RuleFile: Codable, Equatable, Hashable, Identifiable, Sendable {
         self.safeToDelete = safeToDelete
         self.pathPatterns = pathPatterns
         self.references = references
+        self.displayName = displayName
+        self.version = version
+        self.author = author
+        self.supportedMacOSVersions = supportedMacOSVersions
+        self.description = description
+        self.priority = priority
+    }
+
+    /// Complete metadata with schema-version-one compatibility defaults applied.
+    public var metadata: RuleMetadata {
+        RuleMetadata(
+            identifier: id,
+            displayName: displayName ?? application,
+            category: category,
+            application: application,
+            version: version ?? RuleSchema.version1MetadataVersion,
+            author: author ?? owner,
+            confidence: confidence,
+            riskLevel: riskLevel,
+            supportedMacOSVersions: supportedMacOSVersions ?? .all,
+            description: description ?? explanation,
+            priority: priority ?? RuleSchema.version1Priority
+        )
     }
 
     /// Converts a validated rule document into Owly's shared domain model.
@@ -87,7 +173,13 @@ public struct RuleFile: Codable, Equatable, Hashable, Identifiable, Sendable {
             confidence: confidence,
             safeToDelete: safeToDelete,
             pathPatterns: pathPatterns,
-            references: references
+            references: references,
+            displayName: metadata.displayName,
+            version: metadata.version,
+            author: metadata.author,
+            supportedMacOSVersions: metadata.supportedMacOSVersions,
+            description: metadata.description,
+            priority: metadata.priority
         )
     }
 
@@ -105,6 +197,12 @@ public struct RuleFile: Codable, Equatable, Hashable, Identifiable, Sendable {
         case safeToDelete
         case pathPatterns
         case references
+        case displayName
+        case version
+        case author
+        case supportedMacOSVersions
+        case description
+        case priority
     }
 
     /// Decodes a rule while preserving invalid enum values for typed loader errors.
@@ -139,6 +237,15 @@ public struct RuleFile: Codable, Equatable, Hashable, Identifiable, Sendable {
         safeToDelete = try container.decode(Bool.self, forKey: .safeToDelete)
         pathPatterns = try container.decode([String].self, forKey: .pathPatterns)
         references = try container.decodeIfPresent([String].self, forKey: .references)
+        displayName = try container.decodeIfPresent(String.self, forKey: .displayName)
+        version = try container.decodeIfPresent(String.self, forKey: .version)
+        author = try container.decodeIfPresent(String.self, forKey: .author)
+        supportedMacOSVersions = try container.decodeIfPresent(
+            SupportedMacOSVersions.self,
+            forKey: .supportedMacOSVersions
+        )
+        description = try container.decodeIfPresent(String.self, forKey: .description)
+        priority = try container.decodeIfPresent(Int.self, forKey: .priority)
     }
 
     /// Encodes the stable, flat JSON schema used by rule files.
@@ -158,6 +265,18 @@ public struct RuleFile: Codable, Equatable, Hashable, Identifiable, Sendable {
         try container.encode(safeToDelete, forKey: .safeToDelete)
         try container.encode(pathPatterns, forKey: .pathPatterns)
         try container.encodeIfPresent(references, forKey: .references)
+
+        if schemaVersion == .version2 {
+            try container.encodeIfPresent(displayName, forKey: .displayName)
+            try container.encodeIfPresent(version, forKey: .version)
+            try container.encodeIfPresent(author, forKey: .author)
+            try container.encodeIfPresent(
+                supportedMacOSVersions,
+                forKey: .supportedMacOSVersions
+            )
+            try container.encodeIfPresent(description, forKey: .description)
+            try container.encodeIfPresent(priority, forKey: .priority)
+        }
     }
 }
 
