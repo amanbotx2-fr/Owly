@@ -1,0 +1,29 @@
+{
+  "id": "parallels-configuration",
+  "schemaVersion": 2,
+  "displayName": "Parallels Desktop Configuration",
+  "application": "Parallels Desktop",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Parallels",
+  "category": "developer-tool",
+  "description": "Parallels Desktop preferences and App Store application-group configuration.",
+  "purpose": "Preserves hypervisor behavior, integration preferences, licensing context, and application settings.",
+  "explanation": "These locations contain Parallels Desktop preferences and sandboxed application configuration.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these files and change preferences through Parallels Desktop.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 200,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Preferences/com.parallels.Parallels Desktop.plist",
+    "~/Library/Group Containers/4C6364ACXT.com.parallels.desktop.appstore/"
+  ],
+  "references": [
+    "https://kb.parallels.com/en/117333",
+    "https://kb.parallels.com/122971"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "docker-engine-storage",
+  "schemaVersion": 2,
+  "displayName": "Docker Engine Data Root",
+  "application": "Docker Engine",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Docker",
+  "category": "application-data",
+  "description": "Docker Engine storage containing images, writable container layers, volumes, networks, metadata, and build state.",
+  "purpose": "Persists all data managed by a Docker daemon using the default data root.",
+  "explanation": "The Docker data root mixes removable cache with persistent containers and volumes, so direct deletion is unsafe.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Use docker system df and targeted Docker prune commands after reviewing running containers and persistent volumes.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/var/lib/docker/"
+  ],
+  "references": [
+    "https://docs.docker.com/engine/storage/drivers/",
+    "https://docs.docker.com/reference/cli/docker/system/prune/"
+  ]
+}

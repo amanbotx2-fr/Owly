@@ -1,0 +1,29 @@
+{
+  "id": "orbstack-storage",
+  "schemaVersion": 2,
+  "displayName": "OrbStack Virtualized Storage",
+  "application": "OrbStack",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "OrbStack",
+  "category": "application-data",
+  "description": "OrbStack data images containing Docker images, containers, volumes, and Linux virtual machines.",
+  "purpose": "Persists container workloads and Linux machine filesystems managed by OrbStack.",
+  "explanation": "OrbStack combines container and Linux-machine data in a sparse disk image that may contain persistent volumes and user data.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review containers, volumes, and machines in OrbStack and remove them through the application; never delete the data image directly.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.orbstack/data/",
+    "~/Library/Group Containers/HUAQ24HBR6.dev.orbstack/data/"
+  ],
+  "references": [
+    "https://docs.orbstack.dev/architecture",
+    "https://github.com/orgs/orbstack/discussions/1003"
+  ]
+}

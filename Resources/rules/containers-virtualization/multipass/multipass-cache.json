@@ -1,0 +1,28 @@
+{
+  "id": "multipass-cache",
+  "schemaVersion": 2,
+  "displayName": "Multipass Network Cache",
+  "application": "Multipass",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Canonical",
+  "category": "cache",
+  "description": "Downloaded network and image-discovery cache used by the Multipass daemon.",
+  "purpose": "Avoids repeating remote image and network metadata retrieval.",
+  "explanation": "Canonical documents this daemon cache as removable when resolving stale download or network state.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Stop the Multipass daemon before removal; required cache entries are downloaded again.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/var/root/Library/Caches/multipassd/network-cache/",
+    "/System/Volumes/Data/private/var/root/Library/Caches/multipassd/network-cache/"
+  ],
+  "references": [
+    "https://documentation.ubuntu.com/multipass/latest/how-to-guides/troubleshoot/troubleshoot-launch-start-issues/"
+  ]
+}

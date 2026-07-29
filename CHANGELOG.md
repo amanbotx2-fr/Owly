@@ -51,6 +51,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   explainability, schema-version compatibility, registry indexes, deterministic ordering,
   precedence, protected persistent state, mixed-repository review boundaries, project-local
   unknown safety, and end-to-end absolute-path analysis.
+- A 35-rule Containers & Virtualization knowledge pack covering Docker Desktop, Docker Engine,
+  Podman, Colima, Lima, Rancher Desktop, OrbStack, Multipass, UTM, VMware Fusion, and Parallels
+  Desktop.
+- Conservative classifications for dedicated caches and logs, combined container stores,
+  persistent images and volumes, managed VM disks, runtime configuration, credentials, and
+  hypervisor settings.
+- Containers & Virtualization regression tests covering every requested platform, complete
+  metadata, schema-version compatibility, registry indexes, deterministic loading, precedence,
+  persistent-data safety, unknown custom-disk safety, explanations, and end-to-end absolute-path
+  analysis.
 
 ### Improved
 
@@ -63,7 +73,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   paths without changing `PathMatcher` semantics or stored analysis paths.
 - Bundled rule documentation now explains Apple developer artifact coverage, review boundaries,
   protected data, and the exact/prefix-only safety policy for user-selected project locations.
-- Bundled rule documentation and performance baselines now cover 102 production rules and 247
+- Bundled rule documentation and performance baselines now cover 137 production rules and 316
   compiled path patterns without adding reparsing, rule-engine branches, or filesystem passes.
 
 ## [1.0.0] - 2026-07-29

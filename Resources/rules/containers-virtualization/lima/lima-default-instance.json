@@ -1,0 +1,28 @@
+{
+  "id": "lima-default-instance",
+  "schemaVersion": 2,
+  "displayName": "Lima Default Instance",
+  "application": "Lima",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Lima",
+  "category": "application-data",
+  "description": "The default Lima virtual machine, including its primary disk, runtime state, and instance metadata.",
+  "purpose": "Persists the Linux environment and data belonging to Lima's default instance.",
+  "explanation": "The default instance directory includes a virtual disk that may contain durable user, service, or database data.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Inspect and back up the instance, then use limactl delete only when the virtual machine is no longer needed.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.lima/default/"
+  ],
+  "references": [
+    "https://lima-vm.io/docs/dev/internals/",
+    "https://lima-vm.io/docs/usage/"
+  ]
+}

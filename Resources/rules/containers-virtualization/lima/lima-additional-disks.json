@@ -1,0 +1,28 @@
+{
+  "id": "lima-additional-disks",
+  "schemaVersion": 2,
+  "displayName": "Lima Additional Disks",
+  "application": "Lima",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Lima",
+  "category": "application-data",
+  "description": "Persistent block devices created by Lima and attachable to one or more virtual-machine instances.",
+  "purpose": "Stores filesystems and application data independently from a Lima instance's primary disk.",
+  "explanation": "Lima additional disks are durable virtual block devices and may contain user or database data.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Inspect attachment state with limactl disk list and back up needed data before removing a disk through Lima.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.lima/_disk/"
+  ],
+  "references": [
+    "https://lima-vm.io/docs/dev/internals/",
+    "https://lima-vm.io/docs/config/disk/"
+  ]
+}

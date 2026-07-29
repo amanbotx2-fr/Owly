@@ -80,7 +80,7 @@ and estimates. You remain responsible for the final decision.
 | --- | --- | --- |
 | ✓ | Storage intelligence | Structured analysis over files, folders, ownership, risk, and recovery |
 | ✓ | Explainable recommendations | Rule-backed descriptions without AI-generated claims |
-| ✓ | Developer knowledge packs | Conservative browser, Apple development, IDE, and package-manager classifications |
+| ✓ | Developer knowledge packs | Conservative browser, Apple development, IDE, package-manager, container, and VM classifications |
 | ✓ | Deterministic analysis | The same inputs and rules produce the same ordered result |
 | ✓ | Safe cleanup planning | Dry-run by default, strict eligibility, and apply-time revalidation |
 | ✓ | Storage health reports | A documented, repeatable health score and actionable warnings |
@@ -879,6 +879,30 @@ The pack never searches projects for dependency-folder names. Arbitrary
 project `.yarn`, and project `.cargo` paths remain unknown. This prevents project
 dependencies, source-adjacent state, and build products from becoming cleanup
 candidates based on a name alone.
+
+The bundled Containers & Virtualization pack recognizes stable storage owned by
+Docker Desktop, Docker Engine, Podman, Colima, Lima, Rancher Desktop, OrbStack,
+Multipass, UTM, VMware Fusion, and Parallels Desktop:
+
+| Container or virtualization storage | Owly classification |
+| --- | --- |
+| Dedicated runtime caches, temporary downloads, and application logs | Safe to clean |
+| Docker, Podman, Rancher Desktop, Colima, and Lima data disks | Review |
+| Container images, containers, persistent volumes, and networks | Review |
+| Multipass, UTM, OrbStack, VMware Fusion, and Parallels VM storage | Review |
+| Runtime configuration, credentials, preferences, and hypervisor settings | Keep |
+| User-created VM disks outside documented managed roots | Unknown |
+
+Container runtimes commonly colocate images, containers, persistent volumes, and
+build cache inside one managed virtual disk. Owly therefore treats the combined
+disk as Review rather than claiming its cache portions are independently safe to
+delete. Only dedicated, vendor-defined cache and log roots qualify for automatic
+cleanup planning.
+
+The pack uses protected application roots with more-specific Review and Safe
+children. This allows deterministic precedence to recognize known storage without
+making Docker credentials, VM configuration, licenses, or user-created virtual
+machines cleanup candidates.
 
 ## Performance
 

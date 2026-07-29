@@ -1,0 +1,28 @@
+{
+  "id": "colima-default-vm",
+  "schemaVersion": 2,
+  "displayName": "Colima Default Virtual Machine",
+  "application": "Colima",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Colima",
+  "category": "application-data",
+  "description": "The Lima instance backing Colima's default profile, including its virtual disk and container state.",
+  "purpose": "Stores images, containers, volumes, and the Linux environment used by the default Colima profile.",
+  "explanation": "Colima's default profile is backed by a Lima virtual machine whose disk may contain persistent containers and volumes.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review workloads and volumes, then use Colima or the container runtime's management commands instead of deleting the VM directory.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.colima/_lima/colima/"
+  ],
+  "references": [
+    "https://colima.run/docs/configuration/",
+    "https://colima.run/docs/faq/"
+  ]
+}

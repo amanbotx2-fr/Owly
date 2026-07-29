@@ -1,0 +1,31 @@
+{
+  "id": "rancher-desktop-logs",
+  "schemaVersion": 2,
+  "displayName": "Rancher Desktop Logs",
+  "application": "Rancher Desktop",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "SUSE",
+  "category": "logs",
+  "description": "Rancher Desktop application logs and diagnostic logs from its managed Lima virtual machine.",
+  "purpose": "Records application, host-agent, startup, networking, and virtual console diagnostics.",
+  "explanation": "These files are generated diagnostics and do not contain the virtual machine's persistent disk.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Rancher Desktop before removal; logs are recreated when the application and VM run again.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 600,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Logs/rancher-desktop/",
+    "~/Library/Application Support/rancher-desktop/lima/0/ha.stderr.log",
+    "~/Library/Application Support/rancher-desktop/lima/0/ha.stdout.log",
+    "~/Library/Application Support/rancher-desktop/lima/0/serial.log"
+  ],
+  "references": [
+    "https://docs.rancherdesktop.io/getting-started/installation/",
+    "https://github.com/rancher-sandbox/rancher-desktop/issues/1942"
+  ]
+}

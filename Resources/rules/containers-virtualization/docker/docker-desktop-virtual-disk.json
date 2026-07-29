@@ -1,0 +1,28 @@
+{
+  "id": "docker-desktop-virtual-disk",
+  "schemaVersion": 2,
+  "displayName": "Docker Desktop Virtual Disk",
+  "application": "Docker Desktop",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Docker",
+  "category": "application-data",
+  "description": "Docker Desktop's Linux virtual disk containing images, containers, volumes, networks, layers, and build cache.",
+  "purpose": "Provides persistent storage for the Docker Engine managed by Docker Desktop.",
+  "explanation": "Docker Desktop combines regenerable cache and potentially irreplaceable container or volume data inside one virtual disk.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Inspect usage with docker system df and use Docker prune commands selectively; never delete Docker.raw directly.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Containers/com.docker.docker/Data/vms/0/data/"
+  ],
+  "references": [
+    "https://docs.docker.com/desktop/troubleshoot-and-support/faqs/macfaqs/",
+    "https://docs.docker.com/desktop/settings-and-maintenance/backup-and-restore/"
+  ]
+}

@@ -391,6 +391,56 @@ Project paths remain outside this knowledge pack. Owly does not match arbitrary 
 `.cargo` directories. Exact and directory-prefix patterns cannot safely prove ownership for those
 names at arbitrary locations, so they remain unknown and cannot enter cleanup planning.
 
+## Containers & Virtualization Rule Pack
+
+The bundled Containers & Virtualization pack contains 35 schema-version-two rules covering:
+
+- Docker Desktop and Docker Engine
+- Podman
+- Colima and Lima
+- Rancher Desktop and OrbStack
+- Multipass and UTM
+- VMware Fusion and Parallels Desktop
+
+Only dedicated, vendor-defined storage roots are matched:
+
+| Platform | Recognized storage | Risk | Recommendation |
+| --- | --- | --- | --- |
+| Docker and BuildKit | Standalone builder cache and Docker Desktop logs | `safe` | Safe to clean |
+| Podman | Short-name cache | `safe` | Safe to clean |
+| Colima and Lima | Application caches and logs | `safe` | Safe to clean |
+| Rancher Desktop | Application caches and logs | `safe` | Safe to clean |
+| Multipass | Network cache and logs | `safe` | Safe to clean |
+| Docker Desktop and Docker Engine | Combined container storage | `review` | Review |
+| Podman and Rancher Desktop | Images, containers, volumes, or VM data | `review` | Review |
+| Colima and Lima | Managed VM disks and additional disks | `review` | Review |
+| OrbStack, Multipass, and UTM | Managed VM storage | `review` | Review |
+| VMware Fusion and Parallels Desktop | Default managed VM bundles | `review` | Review |
+
+Docker Desktop, Docker Engine, Podman, and Rancher Desktop can colocate build cache with images,
+containers, networks, and persistent volumes. Their combined stores are therefore Review even
+though a runtime command may be able to prune selected cache later. Owly never treats a mixed
+container data disk as a directly removable cache.
+
+Persistent state is protected:
+
+- Docker and Podman configuration, authentication files, and credentials
+- Colima and Lima profile configuration
+- Rancher Desktop and OrbStack preferences and settings
+- Multipass daemon configuration
+- UTM, VMware Fusion, and Parallels application configuration
+- licensing, hypervisor preferences, and user-managed VM settings
+
+The rules deliberately cover only documented default managed locations. User-selected VMware,
+Parallels, UTM, Lima, and other virtual disks can live anywhere, so arbitrary `.vmdk`, `.pvm`,
+`.utm`, `.qcow2`, and raw disk files remain unknown. Filename guessing would risk classifying a
+user's only VM or database volume as disposable.
+
+Protected application roots are broad Keep fallbacks. More-specific managed data roots resolve
+to Review, while dedicated cache or log children resolve to Safe through the existing
+component-depth precedence algorithm. This adds no wildcard behavior, filesystem traversal, or
+runtime-state inspection.
+
 ## Version 1 Raw Rule Resolution
 
 Validated rules are compiled before resolution. Compilation parses every path pattern once and

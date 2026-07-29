@@ -1,0 +1,31 @@
+{
+  "id": "colima-configuration",
+  "schemaVersion": 2,
+  "displayName": "Colima Configuration",
+  "application": "Colima",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Colima",
+  "category": "developer-tool",
+  "description": "Colima profile settings, templates, Lima overrides, and SSH client configuration.",
+  "purpose": "Preserves the user's runtime, resource, networking, mount, and provisioning choices.",
+  "explanation": "These files describe how Colima profiles and their underlying Lima virtual machines are configured.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these files; change settings through Colima rather than deleting configuration directly.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 700,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.colima/default/colima.yaml",
+    "~/.colima/_templates/",
+    "~/.colima/_lima/_config/",
+    "~/.colima/ssh_config"
+  ],
+  "references": [
+    "https://colima.run/docs/configuration/",
+    "https://colima.run/docs/faq/"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "vmware-fusion-configuration",
+  "schemaVersion": 2,
+  "displayName": "VMware Fusion Configuration",
+  "application": "VMware Fusion",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Broadcom",
+  "category": "developer-tool",
+  "description": "VMware Fusion application support, Boot Camp metadata, network configuration, preferences, and hypervisor settings.",
+  "purpose": "Preserves Fusion networking, VM registration, integration settings, and system-level configuration.",
+  "explanation": "These locations hold VMware Fusion configuration rather than disposable virtual-machine cache.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this configuration and change settings through VMware Fusion.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/VMware Fusion/",
+    "/Library/Preferences/VMware Fusion/"
+  ],
+  "references": [
+    "https://knowledge.broadcom.com/external/article/344570/locating-the-virtual-machine-bundle-in-v.html",
+    "https://knowledge.broadcom.com/external/article/343853/enabling-single-virtual-machine-mode-in.html"
+  ]
+}

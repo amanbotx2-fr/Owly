@@ -1,0 +1,28 @@
+{
+  "id": "utm-configuration",
+  "schemaVersion": 2,
+  "displayName": "UTM Configuration",
+  "application": "UTM",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "UTM",
+  "category": "developer-tool",
+  "description": "UTM preferences, host networking, trusted clients, application state, and sandbox configuration.",
+  "purpose": "Preserves hypervisor preferences, networking, security settings, and the virtual-machine library.",
+  "explanation": "UTM's sandbox contains application settings and security-sensitive configuration in addition to virtual machines.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this container and manage UTM settings through the application.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 200,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Containers/com.utmapp.UTM/"
+  ],
+  "references": [
+    "https://docs.getutm.app/preferences/macos/",
+    "https://docs.getutm.app/basics/actions/"
+  ]
+}

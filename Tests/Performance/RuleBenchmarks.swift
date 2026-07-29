@@ -110,8 +110,8 @@ final class RuleBenchmarks: XCTestCase {
             $0 + $1.patterns.count
         }
 
-        XCTAssertEqual(ruleCount, 102)
-        XCTAssertEqual(patternCount, 247)
+        XCTAssertEqual(ruleCount, 137)
+        XCTAssertEqual(patternCount, 316)
 
         let result = try BenchmarkHarness.measure(
             target: .ruleCompilation,
@@ -135,7 +135,7 @@ final class RuleBenchmarks: XCTestCase {
         let size = 100_000
         let registry = try RuleLoader().loadBundledRegistry()
 
-        XCTAssertEqual(registry.count, 102)
+        XCTAssertEqual(registry.count, 137)
 
         let tree = Tree(root: SyntheticBenchmarkDataset(nodeCount: size).root)
         let result = BenchmarkHarness.measure(

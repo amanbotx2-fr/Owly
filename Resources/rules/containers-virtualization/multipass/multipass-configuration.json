@@ -1,0 +1,29 @@
+{
+  "id": "multipass-configuration",
+  "schemaVersion": 2,
+  "displayName": "Multipass Managed Configuration",
+  "application": "Multipass",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Canonical",
+  "category": "developer-tool",
+  "description": "Multipass daemon state, authenticated certificates, instance records, settings, and installed support files.",
+  "purpose": "Preserves daemon configuration, authentication, instance registration, and the installed runtime.",
+  "explanation": "These roots contain Multipass settings and security material alongside daemon-managed metadata.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data and manage settings, authentication, and uninstallation through Multipass.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 200,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/var/root/Library/Application Support/multipassd/",
+    "/Library/Application Support/com.canonical.multipass/"
+  ],
+  "references": [
+    "https://documentation.ubuntu.com/multipass/latest/how-to-guides/customise-multipass/configure-where-multipass-stores-external-data/",
+    "https://documentation.ubuntu.com/multipass/latest/explanation/authentication/"
+  ]
+}

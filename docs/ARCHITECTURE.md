@@ -213,6 +213,19 @@ directories remain unknown. Adding this pack therefore changes only the registry
 resource data and indexes: it adds no filesystem traversal, pattern kind, reparsing, or precedence
 semantics.
 
+The bundled Containers & Virtualization pack applies the same immutable-data model to Docker
+Desktop, Docker Engine, Podman, Colima, Lima, Rancher Desktop, OrbStack, Multipass, UTM, VMware
+Fusion, and Parallels Desktop. Dedicated vendor cache and log roots are safe, but combined
+container stores, persistent volumes, VM images, and virtual disks require review. Configuration,
+credentials, application preferences, licensing, and hypervisor settings resolve to Keep.
+
+Container engines often place build cache beside irreplaceable volume data inside one virtual
+disk. The rules do not attempt to infer internal runtime state or split such a disk lexically.
+Instead, a protected application root acts as a Keep fallback, a documented persistent-data child
+overrides it as Review, and only a separately documented cache or log child can resolve as Safe.
+User-selected VM files outside documented managed roots remain unknown. The pack adds no filename
+heuristics, wildcard pattern, filesystem traversal, engine branch, or precedence change.
+
 Rules remain lexical and environment-independent. During bundled resolution, `StorageEngine` may
 derive a second `~/` candidate for a node inside the current user's home directory. This alias is
 used only for matching; `ScanNode`, `Tree`, `RuleMatch`, and public analysis paths retain their

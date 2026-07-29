@@ -1,0 +1,28 @@
+{
+  "id": "podman-container-storage",
+  "schemaVersion": 2,
+  "displayName": "Podman Container Storage",
+  "application": "Podman",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Podman",
+  "category": "application-data",
+  "description": "Podman's rootless or system container storage containing images, containers, volumes, networks, layers, and build state.",
+  "purpose": "Persists all data managed by a native Podman engine using its default graph root.",
+  "explanation": "Podman container storage mixes regenerable layers with persistent containers and volumes, so direct deletion is unsafe.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Inspect Podman usage and use podman system prune or targeted image, container, and volume commands.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.local/share/containers/storage/",
+    "/var/lib/containers/storage/"
+  ],
+  "references": [
+    "https://docs.podman.io/en/latest/markdown/podman.1.html"
+  ]
+}
