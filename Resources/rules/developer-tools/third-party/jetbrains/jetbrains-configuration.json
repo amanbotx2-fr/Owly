@@ -1,0 +1,27 @@
+{
+  "id": "jetbrains-configuration",
+  "schemaVersion": 2,
+  "displayName": "JetBrains IDE Configuration and Plugins",
+  "application": "JetBrains IDEs",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "JetBrains",
+  "category": "application-data",
+  "description": "Versioned settings, keymaps, templates, scratches, installed plugins, and persistent state for JetBrains IDEs.",
+  "purpose": "Preserves user configuration for IntelliJ IDEA, PyCharm, WebStorm, CLion, GoLand, PhpStorm, Rider, RubyMine, DataGrip, and Fleet.",
+  "explanation": "JetBrains configuration directories contain user-defined settings and installed plugins that must not be treated as disposable cache data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep configuration directories; manage settings and plugins through the owning JetBrains IDE.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/JetBrains/"
+  ],
+  "references": [
+    "https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html"
+  ]
+}

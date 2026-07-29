@@ -1,0 +1,31 @@
+{
+  "id": "windsurf-cache",
+  "schemaVersion": 2,
+  "displayName": "Windsurf Editor Caches",
+  "application": "Windsurf",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Windsurf",
+  "category": "cache",
+  "description": "Reproducible Electron and editor caches created by Windsurf.",
+  "purpose": "Accelerates editor startup, rendering, code loading, and service-worker content access.",
+  "explanation": "Windsurf stores temporary editor, GPU, code, and service-worker cache data in these directories.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Windsurf before removing these caches; Windsurf recreates required entries when it launches.",
+  "confidence": 0.92,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Windsurf/Cache/",
+    "~/Library/Application Support/Windsurf/CachedData/",
+    "~/Library/Application Support/Windsurf/Code Cache/",
+    "~/Library/Application Support/Windsurf/GPUCache/",
+    "~/Library/Application Support/Windsurf/Service Worker/CacheStorage/"
+  ],
+  "references": [
+    "https://docs.windsurf.com/troubleshooting/windsurf-common-issues"
+  ]
+}

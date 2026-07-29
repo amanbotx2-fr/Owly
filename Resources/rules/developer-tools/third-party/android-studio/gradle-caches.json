@@ -1,0 +1,28 @@
+{
+  "id": "gradle-caches",
+  "schemaVersion": 2,
+  "displayName": "Gradle Shared Caches",
+  "application": "Gradle",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Gradle",
+  "category": "build-artifact",
+  "description": "Downloaded dependencies, transformed artifacts, version-specific caches, and local build-cache entries managed by Gradle.",
+  "purpose": "Avoids repeated dependency downloads, transforms, and build work across Android Studio and other Gradle projects.",
+  "explanation": "Gradle stores reproducible downloaded and generated build data in its shared caches directory.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Stop active builds before removing cache entries; Gradle recreates or downloads required data during later builds.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.gradle/caches/"
+  ],
+  "references": [
+    "https://docs.gradle.org/current/userguide/directory_layout.html",
+    "https://docs.gradle.org/current/userguide/dependency_caching.html"
+  ]
+}

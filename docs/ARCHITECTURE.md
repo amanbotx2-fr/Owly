@@ -185,6 +185,20 @@ runtime is active. Provisioning profiles and keychains always resolve to Keep. A
 project, and workspace paths remain unknown instead of introducing suffix or wildcard behavior;
 unknown nodes cannot enter cleanup planning.
 
+The bundled third-party Developer Tools pack also relies on protected fallbacks and component
+depth. Narrow VS Code, Cursor, and Windsurf cache or log roots can resolve as safe while their
+settings, profiles, backups, extensions, authentication state, and configuration roots remain
+Keep. Android SDKs and virtual devices remain review-only; Gradle caches and daemon logs are
+narrower safe children of a protected Gradle user home.
+
+JetBrains product directories contain version suffixes, and their system directories co-locate
+reproducible caches with recoverable Local History. Rather than add wildcard matching or misclassify
+Local History, the stable JetBrains system root is review-only, its logs root is safe, and its
+configuration root is Keep. This one stable family policy covers IntelliJ IDEA, PyCharm, WebStorm,
+CLion, GoLand, PhpStorm, Rider, RubyMine, DataGrip, and Fleet. Eclipse workspaces and all project
+roots are user-selected, so arbitrary `.metadata`, `.idea`, `.vscode`, `.windsurf`, source, and
+workspace paths remain unknown.
+
 Rules remain lexical and environment-independent. During bundled resolution, `StorageEngine` may
 derive a second `~/` candidate for a node inside the current user's home directory. This alias is
 used only for matching; `ScanNode`, `Tree`, `RuleMatch`, and public analysis paths retain their

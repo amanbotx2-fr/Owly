@@ -104,7 +104,15 @@ final class RuleBenchmarks: XCTestCase {
     }
 
     func testBundledKnowledgeBaseRegistryLoading() throws {
-        let ruleCount = try RuleLoader().loadBundledRegistry().count
+        let initialRegistry = try RuleLoader().loadBundledRegistry()
+        let ruleCount = initialRegistry.count
+        let patternCount = initialRegistry.compiledRules.reduce(0) {
+            $0 + $1.patterns.count
+        }
+
+        XCTAssertEqual(ruleCount, 73)
+        XCTAssertEqual(patternCount, 187)
+
         let result = try BenchmarkHarness.measure(
             target: .ruleCompilation,
             datasetSize: ruleCount
@@ -126,6 +134,9 @@ final class RuleBenchmarks: XCTestCase {
     func testBundledKnowledgeBaseResolutionAtScale() throws {
         let size = 100_000
         let registry = try RuleLoader().loadBundledRegistry()
+
+        XCTAssertEqual(registry.count, 73)
+
         let tree = Tree(root: SyntheticBenchmarkDataset(nodeCount: size).root)
         let result = BenchmarkHarness.measure(
             target: .ruleResolution,

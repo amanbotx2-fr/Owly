@@ -80,7 +80,7 @@ and estimates. You remain responsible for the final decision.
 | --- | --- | --- |
 | ✓ | Storage intelligence | Structured analysis over files, folders, ownership, risk, and recovery |
 | ✓ | Explainable recommendations | Rule-backed descriptions without AI-generated claims |
-| ✓ | Developer knowledge packs | Conservative browser, Xcode, Simulator, and SwiftPM classifications |
+| ✓ | Developer knowledge packs | Conservative browser, Apple development, editor, Android, JetBrains, and Eclipse classifications |
 | ✓ | Deterministic analysis | The same inputs and rules produce the same ordered result |
 | ✓ | Safe cleanup planning | Dry-run by default, strict eligibility, and apply-time revalidation |
 | ✓ | Storage health reports | A documented, repeatable health score and actionable warnings |
@@ -836,6 +836,26 @@ for iOS, watchOS, tvOS, and visionOS. Its policy is deliberately conservative:
 Project locations are user-selected, so Owly does not guess using broad wildcard
 rules. Unrecognized source, `.xcodeproj`, and `.xcworkspace` paths remain unknown
 and cannot enter a cleanup plan.
+
+The bundled Developer Tools pack recognizes stable storage roots for Visual Studio
+Code, Cursor, Windsurf, Android Studio, Gradle, IntelliJ IDEA, PyCharm, WebStorm,
+CLion, GoLand, PhpStorm, Rider, RubyMine, DataGrip, Fleet, and Eclipse:
+
+| Developer-tool storage | Owly classification |
+| --- | --- |
+| VS Code, Cursor, and Windsurf editor, GPU, code, and service-worker caches | Safe to clean |
+| Editor logs, crash reports, Gradle caches, and Gradle daemon logs | Safe to clean |
+| Cached extension downloads | Review |
+| Android SDK components, system images, and virtual devices | Review |
+| JetBrains versioned system directories | Review |
+| Settings, profiles, backups, installed extensions, plugins, credentials, and licenses | Keep |
+| Eclipse configuration and p2 provisioning data | Keep |
+
+JetBrains system directories intentionally remain Review because JetBrains stores
+recoverable Local History beside cache and index data. Eclipse workspaces and all
+other project roots are user-selected; Owly does not guess their locations.
+Project-local `.vscode`, `.idea`, `.windsurf`, `.metadata`, source, and workspace
+paths therefore remain unknown and cannot become cleanup candidates.
 
 ## Performance
 

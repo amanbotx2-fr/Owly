@@ -1,0 +1,32 @@
+{
+  "id": "windsurf-user-data",
+  "schemaVersion": 2,
+  "displayName": "Windsurf User Data",
+  "application": "Windsurf",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Windsurf",
+  "category": "application-data",
+  "description": "Windsurf settings, profiles, extensions, workflows, skills, hooks, authentication state, and other persistent editor data.",
+  "purpose": "Preserves user and managed Windsurf configuration across launches and updates.",
+  "explanation": "These roots contain persistent user or organization configuration and must not be treated as disposable editor cache data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these locations; manage settings, profiles, extensions, workflows, skills, and hooks through Windsurf or organization policy.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/Library/Application Support/Windsurf/",
+    "~/.codeium/windsurf/",
+    "~/.windsurf/",
+    "~/Library/Application Support/Windsurf/"
+  ],
+  "references": [
+    "https://docs.windsurf.com/windsurf/cascade/workflows",
+    "https://docs.windsurf.com/windsurf/cascade/hooks",
+    "https://docs.windsurf.com/windsurf/cascade/skills"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "vscode-user-data",
+  "schemaVersion": 2,
+  "displayName": "Visual Studio Code User Data",
+  "application": "Visual Studio Code",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Microsoft",
+  "category": "application-data",
+  "description": "Visual Studio Code settings, profiles, snippets, backups, authentication state, and installed extensions.",
+  "purpose": "Preserves the user's editor environment, unsaved backups, and extension installation across launches.",
+  "explanation": "These roots contain durable editor configuration, profiles, backups, and installed extensions that must not be treated as cache data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these locations; manage settings, profiles, backups, and extensions through Visual Studio Code.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.vscode/",
+    "~/Library/Application Support/Code/"
+  ],
+  "references": [
+    "https://code.visualstudio.com/docs/setup/portable",
+    "https://code.visualstudio.com/docs/configure/settings",
+    "https://code.visualstudio.com/docs/configure/profiles",
+    "https://code.visualstudio.com/docs/editing/codebasics",
+    "https://code.visualstudio.com/docs/configure/extensions/extension-marketplace"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "windsurf-extension-download-cache",
+  "schemaVersion": 2,
+  "displayName": "Windsurf Extension Download Cache",
+  "application": "Windsurf",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Windsurf",
+  "category": "downloads",
+  "description": "Downloaded extension packages retained by Windsurf separately from installed extensions.",
+  "purpose": "Speeds extension installation and update operations.",
+  "explanation": "These directories contain cached extension downloads; installed extensions and persistent user data are protected separately.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review cached packages after quitting Windsurf; never remove installed extensions automatically.",
+  "confidence": 0.9,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Windsurf/CachedExtensions/",
+    "~/Library/Application Support/Windsurf/CachedExtensionVSIXs/"
+  ],
+  "references": [
+    "https://docs.windsurf.com/troubleshooting/windsurf-common-issues"
+  ]
+}

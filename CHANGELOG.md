@@ -34,6 +34,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Apple Development regression tests for metadata, every safety class, precedence, all supported
   simulator platforms, schema-version compatibility, unknown project safety, and end-to-end
   absolute-path analysis.
+- A 22-rule Developer Tools knowledge pack covering Visual Studio Code, Cursor, Windsurf, Android
+  Studio, Gradle, the JetBrains IDE family, Fleet, and Eclipse.
+- Conservative classifications for editor caches, logs, crash reports, extension download caches,
+  Android SDKs and virtual devices, Gradle caches, IDE configuration, plugins, profiles, and
+  authentication state.
+- Developer Tools regression tests covering all 15 requested applications, schema-version
+  compatibility, complete metadata, confidence and risk policy, precedence, deterministic loading,
+  protected user state, unknown project safety, registry indexes, and absolute-path analysis.
 
 ### Improved
 
@@ -46,6 +54,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   paths without changing `PathMatcher` semantics or stored analysis paths.
 - Bundled rule documentation now explains Apple developer artifact coverage, review boundaries,
   protected data, and the exact/prefix-only safety policy for user-selected project locations.
+- Bundled rule documentation and performance baselines now cover 73 production rules and 187
+  compiled path patterns without adding reparsing, rule-engine branches, or filesystem passes.
 
 ## [1.0.0] - 2026-07-29
 

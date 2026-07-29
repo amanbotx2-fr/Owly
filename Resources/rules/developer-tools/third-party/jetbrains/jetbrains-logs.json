@@ -1,0 +1,27 @@
+{
+  "id": "jetbrains-logs",
+  "schemaVersion": 2,
+  "displayName": "JetBrains IDE Logs",
+  "application": "JetBrains IDEs",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "JetBrains",
+  "category": "logs",
+  "description": "Versioned product logs and thread dumps written by JetBrains IDEs.",
+  "purpose": "Supports diagnosis of IDE failures, performance problems, and unexpected exits.",
+  "explanation": "The JetBrains logs root contains product diagnostics rather than projects, source code, settings, or installed plugins.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit JetBrains IDEs before removing obsolete log directories.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Logs/JetBrains/"
+  ],
+  "references": [
+    "https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html"
+  ]
+}

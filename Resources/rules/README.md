@@ -262,6 +262,72 @@ directories at arbitrary depths without wildcard matching. They therefore remain
 they are under an explicitly protected root. Unknown nodes are never cleanup-eligible. Owly does
 not broaden a cache rule or guess at a project location merely to increase recognition coverage.
 
+## Developer Tools Rule Pack
+
+The bundled third-party Developer Tools pack contains 22 schema-version-two rules covering:
+
+- Visual Studio Code
+- Cursor
+- Windsurf
+- Android Studio and the Android Emulator
+- Gradle
+- IntelliJ IDEA
+- PyCharm
+- WebStorm
+- CLion
+- GoLand
+- PhpStorm
+- Rider
+- RubyMine
+- DataGrip
+- Fleet
+- Eclipse
+
+The pack uses only stable application-owned roots and exact or directory-prefix patterns:
+
+| Storage class | Principal recognized roots | Risk | Recommendation |
+| --- | --- | --- | --- |
+| VS Code caches, logs, and crash reports | `~/Library/Application Support/Code/`, `~/Library/Caches/com.microsoft.VSCode/` | `safe` | Safe to clean |
+| Cursor caches, logs, and crash reports | `~/Library/Application Support/Cursor/` | `safe` | Safe to clean |
+| Windsurf caches, logs, and crash reports | `~/Library/Application Support/Windsurf/` | `safe` | Safe to clean |
+| Cached editor extension packages | Stable `CachedExtensions` and `CachedExtensionVSIXs` roots | `review` | Review |
+| Gradle shared caches and daemon logs | `~/.gradle/caches/`, `~/.gradle/daemon/` | `safe` | Safe to clean |
+| Android SDK and emulator artifacts | `~/Library/Android/sdk/`, `~/.android/avd/` | `review` | Review |
+| JetBrains IDE logs | `~/Library/Logs/JetBrains/` | `safe` | Safe to clean |
+| JetBrains system data | `~/Library/Caches/JetBrains/` | `review` | Review |
+| Editor and IDE configuration | Application Support, dot-directory, and provisioning roots | `critical` | Keep |
+| Eclipse installation and p2 state | `~/.eclipse/`, `~/.p2/` | `critical` | Keep |
+
+VS Code, Cursor, and Windsurf use protected user-data fallbacks. More-specific cache, log, crash,
+and download-cache rules win by component depth, while settings, keybindings, snippets, profiles,
+backups, installed extensions, authentication state, workflows, skills, and hooks remain Keep.
+Cached extension packages require review and are never planned for automatic cleanup.
+
+JetBrains uses product-and-version directory names beneath stable macOS roots. Its system
+directory contains caches and indexes, but it also contains Local History that can recover recent
+edits. Because the current exact/prefix pattern engine cannot safely select a versioned cache
+subtree while excluding its Local History sibling, the complete JetBrains system root is
+review-only. Configuration, plugins, scratches, and other persistent state remain Keep. This
+policy covers IntelliJ IDEA, PyCharm, WebStorm, CLion, GoLand, PhpStorm, Rider, RubyMine,
+DataGrip, and Fleet without guessing a product version.
+
+Android Virtual Devices contain writable device images, installed applications, snapshots, and
+test data. Android SDK roots contain tools, package licenses, platforms, and system images.
+Both remain review-only. Gradle's documented `caches` and daemon-log subdirectories are narrower
+safe classifications beneath a protected `~/.gradle/` fallback, which can contain properties,
+initialization scripts, credentials, and encryption material.
+
+Eclipse workspace paths are user-selected. Eclipse documents `.metadata` as internal workspace
+state and stores Local History beneath a workspace, so Owly does not search for or classify
+arbitrary `.metadata` directories. The stable Eclipse and p2 user roots are protected, while
+workspace projects, source, local history, indexes, and logs remain unknown unless a future
+version can express a safe application-owned location. Unknown nodes cannot enter cleanup
+planning.
+
+All references in the bundled documents point to vendor documentation. Confidence is declarative,
+deterministic, and intentionally below `1.0`; it reflects path certainty rather than a filesystem
+inspection.
+
 ## Version 1 Raw Rule Resolution
 
 Validated rules are compiled before resolution. Compilation parses every path pattern once and

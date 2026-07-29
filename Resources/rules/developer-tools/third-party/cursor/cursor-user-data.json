@@ -1,0 +1,29 @@
+{
+  "id": "cursor-user-data",
+  "schemaVersion": 2,
+  "displayName": "Cursor User Data",
+  "application": "Cursor",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Anysphere",
+  "category": "application-data",
+  "description": "Cursor settings, profiles, snippets, authentication state, installed extensions, backups, and other persistent editor data.",
+  "purpose": "Preserves the user's Cursor environment across updates and reinstalls.",
+  "explanation": "Cursor documents that clearing its app data removes extensions, themes, snippets, and installation-related state.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these locations unless the user is intentionally resetting Cursor after exporting required profiles and settings.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cursor/",
+    "~/.cursor.json",
+    "~/Library/Application Support/Cursor/"
+  ],
+  "references": [
+    "https://docs.cursor.com/en/troubleshooting/troubleshooting-guide"
+  ]
+}
