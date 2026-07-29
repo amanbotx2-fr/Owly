@@ -1,0 +1,53 @@
+# Changelog
+
+All notable changes to Owly are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-07-29
+
+### Added
+
+- Native Swift filesystem scanning with recursion, exclusions, hidden-file controls, progress,
+  cancellation, symlink handling, permission errors, and deterministic folder aggregation.
+- Immutable shared models and an indexed, read-only Tree Engine.
+- Declarative versioned rule loading, path compilation and matching, conflict resolution,
+  precedence, confidence propagation, and risk propagation.
+- Deterministic Intelligence Engine output with ownership, explanations, recommendations, and
+  recoverable-space estimates.
+- Functional `scan`, `doctor`, `explain`, `search`, `clean`, and `report` commands.
+- Registered `rules`, `config`, and `version` command surfaces.
+- Terminal and versioned JSON output, plus Markdown and RFC 4180 CSV reports.
+- Dry-run cleanup planning and explicit apply mode with mandatory reanalysis and per-item outcomes.
+- Homebrew installation, native architecture archives, a universal archive, checksums, and release
+  provenance automation.
+
+### Improved
+
+- Consistent terminal layouts, semantic colors, professional help, actionable typed errors,
+  structured logging, and rate-limited progress rendering.
+- Deterministic performance fixtures covering datasets from 10 to 100,000 nodes.
+- Public API documentation, output-schema documentation, CI, SwiftLint, and swift-format checks.
+
+### Performance
+
+- Added repeatable measurements for scanning, tree construction, rule compilation and resolution,
+  intelligence generation, command execution, cleanup planning, search, and report rendering.
+- Verified stable scaling at 100,000 synthetic nodes without changing observable behavior or adding
+  unsupported concurrency.
+
+### Security
+
+- Cleanup remains a dry run by default.
+- Applied cleanup revalidates every planned item and continues safely across stale or failed items.
+- Release archives include SHA-256 checksums and GitHub build-provenance attestations.
+
+### Breaking Changes
+
+- None. This is the first stable public release.
+
+[Unreleased]: https://github.com/amanbotx2-fr/Owly/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/amanbotx2-fr/Owly/releases/tag/v1.0.0

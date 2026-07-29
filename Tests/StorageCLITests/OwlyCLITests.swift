@@ -27,12 +27,28 @@ final class OwlyCLITests: XCTestCase {
             ])
         }
 
-        XCTAssertEqual(terminal, CLIExecution(exitCode: .success, output: "Owly 0.1.0"))
+        XCTAssertEqual(terminal, CLIExecution(exitCode: .success, output: "Owly 1.0.0"))
         XCTAssertEqual(json.exitCode, .success)
         XCTAssertEqual(
             json.output,
-            #"{"fields":{"command":"version","version":"0.1.0"},"message":"Owly 0.1.0","status":"success"}"#
+            #"{"fields":{"command":"version","version":"1.0.0"},"message":"Owly 1.0.0","status":"success"}"#
         )
+    }
+
+    func testVersionFlagExitsSuccessfullyAtRootAndSubcommandLevels() throws {
+        let cli = makeCLI()
+        let root = try waitForCLIResult {
+            await cli.run(arguments: ["--version"])
+        }
+        let subcommand = try waitForCLIResult {
+            await cli.run(arguments: ["scan", "--version"])
+        }
+
+        XCTAssertEqual(
+            root,
+            CLIExecution(exitCode: .success, output: "1.0.0")
+        )
+        XCTAssertEqual(subcommand, root)
     }
 
     func testEveryBehaviorFreeCommandExecutesThroughSharedContext() throws {

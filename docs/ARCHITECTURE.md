@@ -590,7 +590,4 @@ Completed
 - ✅ Reporting
 - ✅ Performance Validation
 - ✅ CLI Polish
-
-Planned
-
-- Release work
+- ✅ Release Engineering

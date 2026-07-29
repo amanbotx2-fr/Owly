@@ -53,8 +53,8 @@ extension ContextualCommand {
 /// Owns command parsing, dependency injection, output selection, and process error mapping.
 @main
 public struct OwlyCLI: Sendable {
-    /// The semantic version exposed by the Phase 7 command framework.
-    public static let version = "0.1.0"
+    /// The semantic version exposed by the executable.
+    public static let version = "1.0.0"
 
     private let context: CLIContext
 
@@ -65,6 +65,13 @@ public struct OwlyCLI: Sendable {
 
     /// Parses and executes command arguments without terminating the current process.
     public func run(arguments: [String]) async -> CLIExecution {
+        if arguments.contains("--version") {
+            return CLIExecution(
+                exitCode: .success,
+                output: Self.version
+            )
+        }
+
         do {
             let parsedCommand = try OwlyCommand.parseAsRoot(arguments)
 

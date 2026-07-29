@@ -3,7 +3,7 @@
 # Owly CLI Capabilities
 
 > Version: CLI v1
-> Status: Incremental implementation through Phase 15
+> Status: Stable v1.0.0 release
 
 ---
 

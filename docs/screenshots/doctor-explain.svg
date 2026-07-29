@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#141a2e"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#000814" flood-opacity=".5"/>
+    </filter>
+    <style>
+      .ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+      .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+      .muted { fill: #77839c; }
+      .label { fill: #97a4bd; }
+      .value { fill: #e8eef9; }
+      .blue { fill: #64a8ff; }
+      .green { fill: #67d391; }
+      .yellow { fill: #f4c66a; }
+      .red { fill: #ff7373; }
+    </style>
+  </defs>
+  <rect width="1440" height="900" fill="url(#background)"/>
+  <circle cx="1270" cy="820" r="210" fill="#f4c66a" opacity=".035"/>
+
+  <g filter="url(#shadow)">
+    <rect x="44" y="52" width="658" height="796" rx="24" fill="#111827" stroke="#28334a"/>
+    <path d="M44 76c0-13.25 10.75-24 24-24h610c13.25 0 24 10.75 24 24v46H44z" fill="#182135"/>
+    <circle cx="78" cy="84" r="7" fill="#ff6b68"/>
+    <circle cx="102" cy="84" r="7" fill="#f6c453"/>
+    <circle cx="126" cy="84" r="7" fill="#64cf7b"/>
+    <text x="373" y="91" text-anchor="middle" class="ui muted" font-size="15" font-weight="600">Owly Doctor</text>
+
+    <rect x="738" y="52" width="658" height="796" rx="24" fill="#111827" stroke="#28334a"/>
+    <path d="M738 76c0-13.25 10.75-24 24-24h610c13.25 0 24 10.75 24 24v46H738z" fill="#182135"/>
+    <circle cx="772" cy="84" r="7" fill="#ff6b68"/>
+    <circle cx="796" cy="84" r="7" fill="#f6c453"/>
+    <circle cx="820" cy="84" r="7" fill="#64cf7b"/>
+    <text x="1067" y="91" text-anchor="middle" class="ui muted" font-size="15" font-weight="600">Owly Explain</text>
+  </g>
+
+  <text x="78" y="159" class="mono green" font-size="17">❯</text>
+  <text x="106" y="159" class="mono value" font-size="17">owly doctor ~/Library</text>
+  <text x="78" y="212" class="mono blue" font-size="24" font-weight="700">Owly Doctor</text>
+  <text x="78" y="249" class="mono yellow" font-size="17">⚠ Needs Attention</text>
+
+  <text x="78" y="302" class="mono blue" font-size="17" font-weight="700">Health</text>
+  <text x="100" y="336" class="mono label" font-size="15">Overall</text>
+  <text x="292" y="336" class="mono yellow" font-size="15">Needs Attention</text>
+  <text x="100" y="366" class="mono label" font-size="15">Score</text>
+  <text x="292" y="366" class="mono value" font-size="15">72/100</text>
+
+  <text x="78" y="419" class="mono blue" font-size="17" font-weight="700">Storage</text>
+  <text x="100" y="453" class="mono label" font-size="15">Total</text>
+  <text x="292" y="453" class="mono value" font-size="15">96.4 GiB</text>
+  <text x="100" y="483" class="mono label" font-size="15">Recoverable</text>
+  <text x="292" y="483" class="mono green" font-size="15">8.8 GiB</text>
+  <text x="100" y="513" class="mono label" font-size="15">Recoverable percent</text>
+  <text x="292" y="513" class="mono value" font-size="15">9.13%</text>
+
+  <text x="78" y="566" class="mono blue" font-size="17" font-weight="700">Risk</text>
+  <text x="100" y="600" class="mono label" font-size="15">Critical</text>
+  <text x="292" y="600" class="mono red" font-size="15">0</text>
+  <text x="100" y="630" class="mono label" font-size="15">Review</text>
+  <text x="292" y="630" class="mono yellow" font-size="15">18</text>
+  <text x="100" y="660" class="mono label" font-size="15">Safe</text>
+  <text x="292" y="660" class="mono green" font-size="15">41</text>
+
+  <text x="78" y="713" class="mono blue" font-size="17" font-weight="700">Warnings</text>
+  <text x="100" y="749" class="mono yellow" font-size="14">⚠ 12 nodes have unknown ownership.</text>
+  <text x="100" y="780" class="mono yellow" font-size="14">⚠ Review 8.8 GiB of recoverable space.</text>
+
+  <text x="772" y="159" class="mono green" font-size="17">❯</text>
+  <text x="800" y="159" class="mono value" font-size="17">owly explain ~/Library/Developer</text>
+  <text x="772" y="212" class="mono blue" font-size="24" font-weight="700">Owly Explain</text>
+  <text x="772" y="249" class="mono green" font-size="17">✓ Classification available</text>
+
+  <text x="772" y="302" class="mono blue" font-size="17" font-weight="700">Classification</text>
+  <text x="794" y="336" class="mono label" font-size="15">Path</text>
+  <text x="970" y="336" class="mono value" font-size="15">~/Library/Developer</text>
+  <text x="794" y="366" class="mono label" font-size="15">Application</text>
+  <text x="970" y="366" class="mono value" font-size="15">Developer Tools</text>
+  <text x="794" y="396" class="mono label" font-size="15">Category</text>
+  <text x="970" y="396" class="mono value" font-size="15">Developer Tool</text>
+  <text x="794" y="426" class="mono label" font-size="15">Ownership</text>
+  <text x="970" y="426" class="mono value" font-size="15">User managed</text>
+  <text x="794" y="456" class="mono label" font-size="15">Deletion safety</text>
+  <text x="970" y="456" class="mono yellow" font-size="15">Requires review</text>
+
+  <text x="772" y="509" class="mono blue" font-size="17" font-weight="700">Explanation</text>
+  <text x="794" y="544" class="mono value" font-size="14">Stores data created by installed developer</text>
+  <text x="794" y="570" class="mono value" font-size="14">tools. Review individual folders before</text>
+  <text x="794" y="596" class="mono value" font-size="14">removing their contents.</text>
+
+  <text x="772" y="649" class="mono blue" font-size="17" font-weight="700">Assessment</text>
+  <text x="794" y="683" class="mono label" font-size="15">Confidence</text>
+  <text x="970" y="683" class="mono green" font-size="15">High</text>
+  <text x="794" y="713" class="mono label" font-size="15">Risk</text>
+  <text x="970" y="713" class="mono yellow" font-size="15">Review</text>
+  <text x="794" y="743" class="mono label" font-size="15">Recommendation</text>
+  <text x="970" y="743" class="mono yellow" font-size="15">Requires review</text>
+  <text x="794" y="773" class="mono label" font-size="15">Recoverable</text>
+  <text x="970" y="773" class="mono value" font-size="15">4.2 GiB</text>
+</svg>

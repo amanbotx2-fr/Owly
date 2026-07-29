@@ -21,9 +21,9 @@ final class OutputWriterTests: XCTestCase {
         let writer = JSONPrinter()
         let document = OutputDocument(
             status: .success,
-            message: "Owly 0.1.0",
+            message: "Owly 1.0.0",
             fields: [
-                "version": "0.1.0",
+                "version": "1.0.0",
                 "command": "version",
             ]
         )
@@ -35,7 +35,7 @@ final class OutputWriterTests: XCTestCase {
         XCTAssertEqual(first, second)
         XCTAssertEqual(
             first,
-            #"{"fields":{"command":"version","version":"0.1.0"},"message":"Owly 0.1.0","status":"success"}"#
+            #"{"fields":{"command":"version","version":"1.0.0"},"message":"Owly 1.0.0","status":"success"}"#
         )
     }
 

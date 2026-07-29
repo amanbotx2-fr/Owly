@@ -9,8 +9,16 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Build and test
-    runs-on: macos-26
+    name: Build and test (${{ matrix.architecture }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            architecture: arm64
+          - runner: macos-26-intel
+            architecture: x86_64
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Check out repository
@@ -18,6 +26,7 @@ jobs:
 
       - name: Show Swift tool versions
         run: |
+          test "$(uname -m)" = "${{ matrix.architecture }}"
           swift --version
           swift format --version
 

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#141a2e"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000814" flood-opacity=".52"/>
+    </filter>
+    <style>
+      .ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
+      .mono { font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+      .muted { fill: #77839c; }
+      .label { fill: #97a4bd; }
+      .value { fill: #e8eef9; }
+      .blue { fill: #64a8ff; }
+      .green { fill: #67d391; }
+      .yellow { fill: #f4c66a; }
+    </style>
+  </defs>
+  <rect width="1440" height="900" fill="url(#background)"/>
+  <circle cx="1280" cy="95" r="180" fill="#196cff" opacity=".06"/>
+  <circle cx="170" cy="820" r="220" fill="#39d98a" opacity=".04"/>
+
+  <g filter="url(#shadow)">
+    <rect x="48" y="46" width="1344" height="808" rx="24" fill="#111827" stroke="#28334a"/>
+    <path d="M48 70c0-13.25 10.75-24 24-24h1296c13.25 0 24 10.75 24 24v48H48z" fill="#182135"/>
+    <circle cx="82" cy="82" r="7" fill="#ff6b68"/>
+    <circle cx="106" cy="82" r="7" fill="#f6c453"/>
+    <circle cx="130" cy="82" r="7" fill="#64cf7b"/>
+    <text x="720" y="89" text-anchor="middle" class="ui muted" font-size="15" font-weight="600">Owly · Storage scan</text>
+  </g>
+
+  <line x1="884" y1="142" x2="884" y2="814" stroke="#28334a"/>
+  <text x="82" y="163" class="mono green" font-size="18">❯</text>
+  <text x="110" y="163" class="mono value" font-size="18">owly scan ~/Developer</text>
+
+  <text x="82" y="220" class="mono blue" font-size="25" font-weight="700">Owly Scan</text>
+  <text x="82" y="260" class="mono green" font-size="17">✓ Analysis complete</text>
+
+  <text x="82" y="314" class="mono blue" font-size="17" font-weight="700">Overview</text>
+  <text x="104" y="348" class="mono label" font-size="16">Path</text>
+  <text x="262" y="348" class="mono value" font-size="16">/Users/demo/Developer</text>
+  <text x="104" y="379" class="mono label" font-size="16">Duration</text>
+  <text x="262" y="379" class="mono value" font-size="16">3.24 s</text>
+
+  <text x="82" y="434" class="mono blue" font-size="17" font-weight="700">Storage</text>
+  <text x="104" y="468" class="mono label" font-size="16">Logical size</text>
+  <text x="262" y="468" class="mono value" font-size="16">18.7 GiB</text>
+  <text x="104" y="499" class="mono label" font-size="16">Recoverable</text>
+  <text x="262" y="499" class="mono green" font-size="16">4.2 GiB</text>
+
+  <text x="82" y="554" class="mono blue" font-size="17" font-weight="700">Nodes</text>
+  <text x="104" y="588" class="mono label" font-size="16">Total</text>
+  <text x="262" y="588" class="mono value" font-size="16">14,015</text>
+  <text x="104" y="619" class="mono label" font-size="16">Analyzed</text>
+  <text x="262" y="619" class="mono value" font-size="16">13,892</text>
+
+  <text x="82" y="674" class="mono blue" font-size="17" font-weight="700">Recommendations</text>
+  <text x="104" y="708" class="mono label" font-size="16">Keep</text>
+  <text x="310" y="708" class="mono value" font-size="16">10,441</text>
+  <text x="104" y="739" class="mono label" font-size="16">Review</text>
+  <text x="310" y="739" class="mono yellow" font-size="16">2,903</text>
+  <text x="104" y="770" class="mono label" font-size="16">Safe to clean</text>
+  <text x="310" y="770" class="mono green" font-size="16">548</text>
+
+  <text x="924" y="172" class="ui muted" font-size="14" font-weight="700" letter-spacing="1.5">LIVE PROGRESS</text>
+  <text x="924" y="228" class="mono value" font-size="20">Scanning...</text>
+  <rect x="924" y="258" width="408" height="16" rx="8" fill="#28334a"/>
+  <rect x="924" y="258" width="304" height="16" rx="8" fill="#4f9cff"/>
+  <text x="1332" y="300" text-anchor="end" class="mono blue" font-size="15">74%</text>
+
+  <rect x="924" y="338" width="408" height="210" rx="16" fill="#0d1424" stroke="#26324a"/>
+  <text x="952" y="382" class="mono label" font-size="16">Folders</text>
+  <text x="1304" y="382" text-anchor="end" class="mono value" font-size="16">523</text>
+  <text x="952" y="427" class="mono label" font-size="16">Files</text>
+  <text x="1304" y="427" text-anchor="end" class="mono value" font-size="16">13,492</text>
+  <text x="952" y="472" class="mono label" font-size="16">Size</text>
+  <text x="1304" y="472" text-anchor="end" class="mono value" font-size="16">13.8 GiB</text>
+  <text x="952" y="517" class="mono label" font-size="16">Elapsed</text>
+  <text x="1304" y="517" text-anchor="end" class="mono value" font-size="16">2.4 s</text>
+
+  <text x="924" y="611" class="mono blue" font-size="16">ℹ Native Swift filesystem discovery</text>
+  <text x="924" y="650" class="mono green" font-size="16">✓ Deterministic progress updates</text>
+  <text x="924" y="689" class="mono green" font-size="16">✓ No subprocesses or shell scanning</text>
+  <text x="924" y="750" class="ui muted" font-size="14">Progress is rate-limited, thread-safe,</text>
+  <text x="924" y="775" class="ui muted" font-size="14">and automatically hidden from JSON.</text>
+</svg>
