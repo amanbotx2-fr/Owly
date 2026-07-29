@@ -184,23 +184,28 @@ metadata. Recoverable space uses only indexed logical node size and deterministi
 
 ---
 
-## Cleanup Engine
+## Cleanup Planning and Execution
 
 Purpose:
 
-Generate and execute safe cleanup plans.
+Project existing storage intelligence into a conservative cleanup plan and execute it only after
+explicit authorization and revalidation.
 
 Responsibilities:
 
-- Dry-run cleanup
-- Interactive confirmation
-- Risk analysis
-- Cleanup execution
-- Reporting
+- Select only existing safe-to-clean intelligence
+- Produce deterministic, nonoverlapping dry-run plans
+- Re-run `StorageEngine.analyze(path:progress:)` before apply
+- Verify existence and renewed eligibility per planned item
+- Isolate deletion failures and continue remaining safe items
+- Return versioned terminal and JSON results
 
-Cleanup is always explicit and user-controlled.
+Cleanup planning is a command policy inside StorageCLI and consumes only immutable
+`StorageAnalysis`. It does not scan, match rules, calculate risk, or generate intelligence. Native
+filesystem mutation is isolated behind a minimal injected boundary that is reached only by
+`--apply`.
 
-Owly never deletes files automatically.
+Cleanup is always explicit and user-controlled. Owly never deletes files automatically.
 
 ---
 
@@ -218,7 +223,8 @@ Responsibilities:
 - Format output
 - Display errors
 
-StorageCLI must never contain business logic.
+StorageCLI must never contain storage discovery, classification, or intelligence business logic.
+It may own command-specific selection and presentation policies defined by the CLI contract.
 
 The CLI receives an immutable `CLIContext` containing presentation configuration, an
 `OutputWriter`, and a `StorageEngine`. Commands never construct scanners, tree indexes, rule
@@ -263,6 +269,128 @@ components. Terminal progress is serialized by a thread-safe transient writer, d
 and quiet output, and cleared before final output or an error is returned.
 
 The versioned JSON contract is documented in `docs/SCAN_OUTPUT_SCHEMA.md`.
+
+---
+
+## Doctor Command
+
+Purpose:
+
+Interpret one existing `StorageAnalysis` as an aggregate, deterministic storage-health report.
+
+Responsibilities:
+
+- Invoke `StorageEngine.analyze(path:progress:)` exactly once
+- Summarize existing storage, risk, recommendation, confidence, and ownership values
+- Apply the documented version-one health-score policy
+- Produce concise terminal output and a versioned JSON payload
+- Emit aggregate warnings without listing individual filesystem items
+
+Doctor is a StorageCLI presentation layer. It does not instantiate Scanner, Tree, Rule Engine, or
+Intelligence Engine components, and it does not introduce new filesystem or intelligence analysis.
+It reuses the existing path, timing, progress, output, and typed error infrastructure.
+
+The complete score policy and JSON contract are documented in
+`docs/DOCTOR_OUTPUT_SCHEMA.md`.
+
+---
+
+## Explain Command
+
+Purpose:
+
+Present the existing classification for exactly one requested path without adding analysis.
+
+Responsibilities:
+
+- Invoke `StorageEngine.analyze(path:progress:)` exactly once
+- Select only the requested scan root's existing `IntelligenceAnalysis`
+- Present rule-authored classification, explanation, confidence, risk, recommendations, and recovery
+- Represent a root with no matching analysis explicitly as unknown
+- Produce concise terminal output and a versioned JSON payload
+
+Explain is a StorageCLI presentation layer. It does not instantiate Scanner, Tree, Rule Engine, or
+Intelligence Engine components. It never substitutes descendant intelligence for an unknown root,
+and it does not reconstruct unavailable match metadata from raw rule patterns.
+
+The complete JSON contract is documented in `docs/EXPLAIN_OUTPUT_SCHEMA.md`.
+
+---
+
+## Search Command
+
+Purpose:
+
+Filter one existing `StorageAnalysis` by path, name, application, and category without performing
+independent discovery or classification.
+
+Responsibilities:
+
+- Invoke `StorageEngine.analyze(path:progress:)` exactly once for the current working directory
+- Join existing intelligence to immutable scan nodes by stable identifier
+- Apply case-insensitive query matching and optional metadata filters
+- Rank exact-name, prefix, and substring matches deterministically
+- Produce compact or verbose terminal output and a versioned JSON payload
+
+Search is a StorageCLI presentation and query layer. It does not instantiate Scanner, Tree, Rule
+Engine, or Intelligence Engine components. Its traversal reads only the `ScanNode` hierarchy
+already returned by `StorageEngine`, and it does not access the filesystem independently.
+
+The complete matching, ordering, filter, and JSON contract is documented in
+`docs/SEARCH_OUTPUT_SCHEMA.md`.
+
+---
+
+## Clean Command
+
+Purpose:
+
+Create a deterministic cleanup plan from one existing `StorageAnalysis`, then optionally apply that
+plan after a second analysis.
+
+Responsibilities:
+
+- Invoke `StorageEngine.analyze(path:progress:)` once for dry run and twice for apply
+- Select only unambiguously safe, owned, non-system intelligence
+- Avoid overlapping parent and descendant deletion entries
+- Require `--apply` before accessing the mutation boundary
+- Skip missing or newly disqualified items independently
+- Report successful, skipped, and failed items without exposing raw filesystem errors
+
+Clean does not instantiate Scanner, Tree, Rule Engine, or Intelligence Engine components. The
+planner operates only on the returned immutable hierarchy and intelligence. Apply verifies each
+planned item against refreshed intelligence and current existence, then attempts deletions in
+stable plan order.
+
+The complete planning, safety, execution, and JSON contract is documented in
+`docs/CLEAN_OUTPUT_SCHEMA.md`.
+
+---
+
+## Reporting
+
+Purpose:
+
+Project one completed `StorageAnalysis` and optional `CleanupPlan` into portable, read-only
+documents without repeating analysis.
+
+Responsibilities:
+
+- Invoke `StorageEngine.analyze(path:)` exactly once from `owly report`
+- Build one immutable, renderer-independent `ReportDocument`
+- Reuse the existing Doctor projection for storage, health, recommendation, risk, and confidence
+  aggregates
+- Copy optional cleanup totals without executing the plan
+- Render GitHub-compatible Markdown, versioned JSON, or RFC 4180 CSV
+- Write UTF-8 content to standard output or an injected atomic file boundary
+
+`ReportBuilder` is the only reporting component that creates summaries. Renderers consume the
+completed document unchanged and never scan, query the tree, evaluate rules, generate
+intelligence, plan cleanup, or execute cleanup. Per-node rows use only existing
+`IntelligenceAnalysis` values and have stable full-path ordering.
+
+The complete format, versioning, and ordering contracts are documented in
+`docs/REPORT_OUTPUT_SCHEMA.md`.
 
 ---
 
@@ -324,6 +452,10 @@ StorageEngine Result
 ↓
 
 Cleanup Plan
+
+↓
+
+Report Document
 
 ↓
 
@@ -406,11 +538,12 @@ Completed
 - ✅ Intelligence Engine
 - ✅ CLI Framework
 - ✅ Scan Command
+- ✅ Doctor Command
+- ✅ Explain Command
+- ✅ Search Command
+- ✅ Clean Command
+- ✅ Reporting
 
 Planned
 
-- Doctor Command
-- Explain Command
-- Search Command
-- Cleanup Engine
-- Reporting
+- Performance and release work

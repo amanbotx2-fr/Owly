@@ -3,7 +3,7 @@
 # Owly CLI Capabilities
 
 > Version: CLI v1
-> Status: Planning
+> Status: Incremental implementation through Phase 13
 
 ---
 
@@ -95,6 +95,32 @@ Example
 
 This should become Owly's flagship command.
 
+Options
+
+```bash
+owly doctor
+
+owly doctor ~/Library
+
+owly doctor --json
+
+owly doctor --pretty
+
+owly doctor --quiet
+
+owly doctor --verbose
+
+owly doctor --no-color
+```
+
+Outputs
+
+- Overall health and deterministic score
+- Logical and recoverable storage
+- File, folder, analyzed, and unknown counts
+- Risk and recommendation summaries
+- Aggregate warnings without individual file listings
+
 ---
 
 ## 3. Explain
@@ -107,7 +133,7 @@ owly explain <path>
 
 Purpose
 
-Explain any file or folder.
+Explain why Owly classified one existing file or folder.
 
 Should answer
 
@@ -122,7 +148,28 @@ Example
 
 ```bash
 owly explain ~/Library/Developer/Xcode/DerivedData
+
+owly explain ~/Library/Developer/Xcode/DerivedData --json
+
+owly explain ~/Library/Developer/Xcode/DerivedData --pretty
+
+owly explain ~/Library/Developer/Xcode/DerivedData --verbose
+
+owly explain ~/Library/Developer/Xcode/DerivedData --no-color
 ```
+
+Outputs
+
+- Requested path only
+- Application, category, ownership, and deletion-safety declaration
+- Rule-authored deterministic explanation
+- Existing confidence, risk, recommendation, and recoverable bytes
+- Matched rule identifier and public source when available
+- An explicit unknown result when no rule classified the requested path
+
+Explain calls `StorageEngine.analyze(path:)` once and never performs independent scanning, rule
+matching, or intelligence generation. Its version-one JSON contract is documented in
+`docs/EXPLAIN_OUTPUT_SCHEMA.md`.
 
 ---
 
@@ -131,28 +178,45 @@ owly explain ~/Library/Developer/Xcode/DerivedData
 Command
 
 ```bash
-owly search <keyword>
+owly search <query>
 ```
 
 Purpose
 
-Search known applications or technologies.
+Search paths and existing storage classifications within the current directory's
+`StorageAnalysis`.
 
 Example
 
 ```bash
 owly search docker
 
-owly search whatsapp
+owly search cache --category cache
 
-owly search cursor
+owly search xcode --risk review --recommendation requires-review
+
+owly search docker --owner "Docker Inc." --json
+
+owly search developer --pretty
+
+owly search build --verbose --no-color
 ```
 
 Returns
 
-- Matching folders
-- Storage usage
-- Safety information
+- Matching file and folder paths
+- Existing application, category, ownership, recommendation, and risk metadata
+- Existing recoverable-byte estimates
+- Existing explanation, confidence, and deletion-safety metadata in verbose output
+
+Matching is case-insensitive across path, name, application, and category. Results use stable
+exact-name, prefix, substring, then alphabetical-path ordering. The optional `--risk`,
+`--recommendation`, `--owner`, and `--category` filters are combined with AND semantics.
+
+Search calls `StorageEngine.analyze(path:)` once for the current directory and filters only the
+returned immutable `StorageAnalysis`. It never performs an independent filesystem search, rule
+evaluation, or intelligence generation. Its version-one JSON contract is documented in
+`docs/SEARCH_OUTPUT_SCHEMA.md`.
 
 ---
 
@@ -204,21 +268,19 @@ owly clean
 
 Purpose
 
-Safely recover storage.
+Create a deterministic safe-cleanup plan from the current directory's existing storage analysis.
+Deletion is performed only when explicitly requested.
 
 Features
 
-Interactive cleanup
-
-Dry run
-
-Confirmation
-
-Recovery estimate
-
-Cleanup report
-
-Safety checks
+- Dry run by default
+- Explicit `--apply` execution
+- Safe-to-clean recommendation filtering
+- Nonoverlapping deletion plans
+- Recovery estimates from existing intelligence
+- Second-analysis revalidation before deletion
+- Per-item deleted, skipped, and failed results
+- Terminal and versioned JSON output
 
 Options
 
@@ -227,12 +289,79 @@ owly clean
 
 owly clean --dry-run
 
-owly clean --interactive
+owly clean --apply
+
+owly clean --recommendation safe
+
+owly clean --json
+
+owly clean --pretty
+
+owly clean --quiet
+
+owly clean --verbose
+
+owly clean --no-color
 ```
+
+Only items already classified as safe to clean, safe to delete, safe risk, owned, and non-system
+are eligible. Keep, review, manual-verification, system-managed, unknown-owner, and critical-risk
+items are never planned automatically.
+
+Apply mode re-runs `StorageEngine.analyze(path:)`, verifies each planned path still exists and still
+qualifies, skips only stale items, and continues after individual deletion failures.
+
+The machine-readable contract and complete safety policy are documented in
+`docs/CLEAN_OUTPUT_SCHEMA.md`.
 
 ---
 
-## 7. Version
+## 7. Report
+
+Command
+
+```bash
+owly report
+```
+
+Purpose
+
+Export a read-only projection of the current directory's completed storage analysis.
+
+Formats
+
+- GitHub-compatible Markdown by default
+- Versioned deterministic JSON
+- RFC 4180 UTF-8 CSV with one row per analyzed node
+
+Options
+
+```bash
+owly report
+
+owly report --markdown
+
+owly report --json
+
+owly report --json --pretty
+
+owly report --csv
+
+owly report --output reports/storage.md
+
+owly report --markdown --verbose
+
+owly report --no-color
+```
+
+`ReportBuilder` creates one immutable `ReportDocument` from existing `StorageAnalysis` and
+optional `CleanupPlan` values. Renderers never rescan, match rules, regenerate intelligence, or
+execute cleanup. The version-one Markdown, JSON, and CSV contracts are documented in
+`docs/REPORT_OUTPUT_SCHEMA.md`.
+
+---
+
+## 8. Version
 
 ```bash
 owly version
@@ -246,7 +375,7 @@ Displays
 
 ---
 
-## 8. Config
+## 9. Config
 
 ```bash
 owly config
@@ -341,22 +470,6 @@ Largest caches
 Fastest growing folders
 
 Storage trends
-
----
-
-## Export
-
-```bash
-owly export
-```
-
-Export reports.
-
-JSON
-
-Markdown
-
-CSV
 
 ---
 

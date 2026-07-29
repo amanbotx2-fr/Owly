@@ -15,6 +15,7 @@ final class CommandRegistrationTests: XCTestCase {
                 "search",
                 "rules",
                 "clean",
+                "report",
                 "config",
                 "version",
             ]
@@ -50,7 +51,8 @@ final class CommandRegistrationTests: XCTestCase {
             try OwlyCommand.parseAsRoot([
                 "clean",
                 "--dry-run",
-                "--interactive",
+                "--recommendation",
+                "safe",
             ]) as? CleanCommand
         )
 
@@ -61,9 +63,123 @@ final class CommandRegistrationTests: XCTestCase {
         XCTAssertTrue(scan.globalOptions.verbose)
         assertResolvedScanConfiguration(scan.globalOptions)
         XCTAssertEqual(explain.path, "/tmp/item")
-        XCTAssertEqual(search.keyword, "docker")
+        XCTAssertEqual(search.query, "docker")
         XCTAssertTrue(clean.dryRun)
-        XCTAssertTrue(clean.interactive)
+        XCTAssertFalse(clean.apply)
+        XCTAssertEqual(clean.recommendation, .safe)
+    }
+
+    func testParsesDoctorPathAndPresentationOptions() throws {
+        let doctor = try XCTUnwrap(
+            try OwlyCommand.parseAsRoot([
+                "doctor",
+                "/tmp/diagnose",
+                "--json",
+                "--pretty",
+                "--no-color",
+                "--verbose",
+            ]) as? DoctorCommand
+        )
+
+        XCTAssertEqual(doctor.path, "/tmp/diagnose")
+        XCTAssertTrue(doctor.globalOptions.json)
+        XCTAssertTrue(doctor.globalOptions.pretty)
+        XCTAssertTrue(doctor.globalOptions.noColor)
+        XCTAssertTrue(doctor.globalOptions.verbose)
+    }
+
+    func testParsesExplainPathAndPresentationOptions() throws {
+        let explain = try XCTUnwrap(
+            try OwlyCommand.parseAsRoot([
+                "explain",
+                "/tmp/item",
+                "--json",
+                "--pretty",
+                "--no-color",
+                "--verbose",
+            ]) as? ExplainCommand
+        )
+
+        XCTAssertEqual(explain.path, "/tmp/item")
+        XCTAssertTrue(explain.globalOptions.json)
+        XCTAssertTrue(explain.globalOptions.pretty)
+        XCTAssertTrue(explain.globalOptions.noColor)
+        XCTAssertTrue(explain.globalOptions.verbose)
+    }
+
+    func testParsesSearchQueryFiltersAndPresentationOptions() throws {
+        let search = try XCTUnwrap(
+            try OwlyCommand.parseAsRoot([
+                "search",
+                "docker",
+                "--risk",
+                "safe",
+                "--recommendation",
+                "safe-to-clean",
+                "--owner",
+                "Docker",
+                "--category",
+                "cache",
+                "--json",
+                "--pretty",
+                "--no-color",
+                "--verbose",
+            ]) as? SearchCommand
+        )
+
+        XCTAssertEqual(search.query, "docker")
+        XCTAssertEqual(search.risk, .safe)
+        XCTAssertEqual(search.recommendation, .safeToClean)
+        XCTAssertEqual(search.owner, "Docker")
+        XCTAssertEqual(search.category, .cache)
+        XCTAssertTrue(search.globalOptions.json)
+        XCTAssertTrue(search.globalOptions.pretty)
+        XCTAssertTrue(search.globalOptions.noColor)
+        XCTAssertTrue(search.globalOptions.verbose)
+    }
+
+    func testParsesCleanApplyAndPresentationOptions() throws {
+        let clean = try XCTUnwrap(
+            try OwlyCommand.parseAsRoot([
+                "clean",
+                "--apply",
+                "--recommendation",
+                "safe",
+                "--json",
+                "--pretty",
+                "--quiet",
+                "--no-color",
+            ]) as? CleanCommand
+        )
+
+        XCTAssertFalse(clean.dryRun)
+        XCTAssertTrue(clean.apply)
+        XCTAssertEqual(clean.recommendation, .safe)
+        XCTAssertTrue(clean.globalOptions.json)
+        XCTAssertTrue(clean.globalOptions.pretty)
+        XCTAssertTrue(clean.globalOptions.quiet)
+        XCTAssertTrue(clean.globalOptions.noColor)
+    }
+
+    func testParsesReportFormatFileAndPresentationOptions() throws {
+        let report = try XCTUnwrap(
+            try OwlyCommand.parseAsRoot([
+                "report",
+                "--csv",
+                "--output",
+                "storage.csv",
+                "--verbose",
+                "--no-color",
+            ]) as? ReportCommand
+        )
+
+        XCTAssertTrue(report.csv)
+        XCTAssertFalse(report.json)
+        XCTAssertFalse(report.markdown)
+        XCTAssertEqual(report.outputPath, "storage.csv")
+        XCTAssertTrue(report.verbose)
+        XCTAssertTrue(report.noColor)
+        XCTAssertEqual(report.globalOptions.output, .terminal)
     }
 
     func testParsesLegacyScanPathAndNoColorOption() throws {

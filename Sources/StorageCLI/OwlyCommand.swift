@@ -13,6 +13,7 @@ struct OwlyCommand: ParsableCommand {
             SearchCommand.self,
             RulesCommand.self,
             CleanCommand.self,
+            ReportCommand.self,
             ConfigCommand.self,
             VersionCommand.self,
         ]
@@ -32,6 +33,8 @@ struct OwlyCommand: ParsableCommand {
             helpMessage(for: RulesCommand.self)
         case "clean":
             helpMessage(for: CleanCommand.self)
+        case "report":
+            helpMessage(for: ReportCommand.self)
         case "config":
             helpMessage(for: ConfigCommand.self)
         case "version":

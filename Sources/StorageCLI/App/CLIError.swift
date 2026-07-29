@@ -18,6 +18,9 @@ public enum CLIError: Error, Equatable, Sendable {
     /// A structured response could not be encoded.
     case outputEncodingFailed
 
+    /// Report presentation or file delivery failed.
+    case report(ReportError)
+
     /// An unknown implementation failure reached the application boundary.
     case internalFailure
 
@@ -30,7 +33,7 @@ public enum CLIError: Error, Equatable, Sendable {
             .unavailable
         case .engine(let error):
             Self.exitCode(for: error)
-        case .outputEncodingFailed, .internalFailure:
+        case .outputEncodingFailed, .report, .internalFailure:
             .software
         }
     }
@@ -61,6 +64,8 @@ extension CLIError: LocalizedError {
             error.errorDescription ?? "Storage analysis failed."
         case .outputEncodingFailed:
             "Owly could not encode the requested output."
+        case .report(let error):
+            error.errorDescription ?? "Owly could not produce the requested report."
         case .internalFailure:
             "Owly could not complete the command."
         }

@@ -18,6 +18,8 @@ public struct CLIContext: Sendable {
     /// A clock used for command-level timing.
     public let currentDate: @Sendable () -> Date
 
+    let cleanupFileSystem: any CleanupFileSystem
+    let reportFileWriter: any ReportFileWriter
     private let terminalProgressWriter: any ScanProgressWriter
 
     /// The progress writer selected for the current output format and verbosity.
@@ -47,6 +49,8 @@ public struct CLIContext: Sendable {
         outputWriter = Self.writer(for: configuration)
         self.currentDirectory = currentDirectory.standardizedFileURL
         self.currentDate = currentDate
+        cleanupFileSystem = NativeCleanupFileSystem()
+        reportFileWriter = NativeReportFileWriter()
         terminalProgressWriter = progressWriter
     }
 
@@ -67,6 +71,27 @@ public struct CLIContext: Sendable {
         self.outputWriter = outputWriter
         self.currentDirectory = currentDirectory.standardizedFileURL
         self.currentDate = currentDate
+        cleanupFileSystem = NativeCleanupFileSystem()
+        reportFileWriter = NativeReportFileWriter()
+        terminalProgressWriter = progressWriter
+    }
+
+    init(
+        configuration: CLIConfiguration,
+        engine: StorageEngine,
+        currentDirectory: URL,
+        currentDate: @escaping @Sendable () -> Date = { Date() },
+        progressWriter: any ScanProgressWriter = SilentScanProgressWriter(),
+        cleanupFileSystem: any CleanupFileSystem = NativeCleanupFileSystem(),
+        reportFileWriter: any ReportFileWriter = NativeReportFileWriter()
+    ) {
+        self.configuration = configuration
+        self.engine = engine
+        outputWriter = Self.writer(for: configuration)
+        self.currentDirectory = currentDirectory.standardizedFileURL
+        self.currentDate = currentDate
+        self.cleanupFileSystem = cleanupFileSystem
+        self.reportFileWriter = reportFileWriter
         terminalProgressWriter = progressWriter
     }
 
@@ -74,10 +99,11 @@ public struct CLIContext: Sendable {
         CLIContext(
             configuration: configuration,
             engine: engine,
-            outputWriter: Self.writer(for: configuration),
             currentDirectory: currentDirectory,
             currentDate: currentDate,
-            progressWriter: terminalProgressWriter
+            progressWriter: terminalProgressWriter,
+            cleanupFileSystem: cleanupFileSystem,
+            reportFileWriter: reportFileWriter
         )
     }
 

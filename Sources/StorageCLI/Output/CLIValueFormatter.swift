@@ -39,4 +39,12 @@ enum CLIValueFormatter {
             duration
         )
     }
+
+    static func percent(_ value: Double) -> String {
+        String(
+            format: "%.2f%%",
+            locale: locale,
+            min(100, max(0, value))
+        )
+    }
 }

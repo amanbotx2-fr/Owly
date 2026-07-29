@@ -67,6 +67,18 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
     /// The versioned output of `owly scan`.
     case scan(ScanCommandOutput)
 
+    /// The versioned output of `owly doctor`.
+    case doctor(DoctorCommandOutput)
+
+    /// The versioned output of `owly explain`.
+    case explain(ExplainCommandOutput)
+
+    /// The versioned output of `owly search`.
+    case search(SearchCommandOutput)
+
+    /// The versioned output of `owly clean`.
+    case clean(CleanCommandOutput)
+
     private enum CodingKeys: String, CodingKey {
         case command
     }
@@ -78,6 +90,14 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
         switch try container.decode(String.self, forKey: .command) {
         case "scan":
             self = .scan(try ScanCommandOutput(from: decoder))
+        case "doctor":
+            self = .doctor(try DoctorCommandOutput(from: decoder))
+        case "explain":
+            self = .explain(try ExplainCommandOutput(from: decoder))
+        case "search":
+            self = .search(try SearchCommandOutput(from: decoder))
+        case "clean":
+            self = .clean(try CleanCommandOutput(from: decoder))
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .command,
@@ -91,6 +111,14 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
     public func encode(to encoder: any Encoder) throws {
         switch self {
         case .scan(let output):
+            try output.encode(to: encoder)
+        case .doctor(let output):
+            try output.encode(to: encoder)
+        case .explain(let output):
+            try output.encode(to: encoder)
+        case .search(let output):
+            try output.encode(to: encoder)
+        case .clean(let output):
             try output.encode(to: encoder)
         }
     }
