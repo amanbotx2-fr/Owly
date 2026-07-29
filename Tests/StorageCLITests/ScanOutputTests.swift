@@ -51,12 +51,16 @@ final class ScanOutputTests: XCTestCase {
         let quiet = formatter.render(output, verbosity: .quiet)
         let verbose = formatter.render(output, verbosity: .verbose)
 
-        XCTAssertTrue(normal.hasPrefix("Owly Scan\nPath: /fixture"))
-        XCTAssertTrue(normal.contains("Highest risk: Review"))
+        XCTAssertTrue(normal.hasPrefix("Owly Scan\n✓ Analysis complete"))
+        XCTAssertTrue(normal.contains("Path"))
+        XCTAssertTrue(normal.contains("/fixture"))
+        XCTAssertTrue(normal.contains("Highest risk"))
+        XCTAssertTrue(normal.contains("Review"))
         XCTAssertFalse(quiet.contains("\n"))
         XCTAssertTrue(quiet.contains("highest-risk=review"))
         XCTAssertTrue(verbose.hasPrefix(normal))
-        XCTAssertTrue(verbose.contains("Volume free: 250 B"))
+        XCTAssertTrue(verbose.contains("Volume free"))
+        XCTAssertTrue(verbose.contains("250 B"))
         XCTAssertEqual(
             formatter.render(output, verbosity: .normal),
             normal
@@ -70,6 +74,8 @@ final class ScanOutputTests: XCTestCase {
         XCTAssertEqual(CLIValueFormatter.duration(0.75), "750 ms")
         XCTAssertEqual(CLIValueFormatter.duration(1.25), "1.25 s")
         XCTAssertEqual(CLIValueFormatter.duration(-1), "0 ms")
+        XCTAssertEqual(CLIValueFormatter.count(1_349_203), "1,349,203")
+        XCTAssertEqual(CLIValueFormatter.count(-1_000), "-1,000")
     }
 
     private func makeOutput() -> ScanCommandOutput {

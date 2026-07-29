@@ -1,0 +1,67 @@
+import Foundation
+import XCTest
+
+@testable import StorageCLI
+
+final class CLIHelpSnapshotTests: XCTestCase {
+    private let snapshots: [(command: String, checksum: UInt64)] = [
+        ("scan", 14_425_247_801_099_271_398),
+        ("doctor", 10_625_316_614_479_251_070),
+        ("explain", 3_028_529_523_989_758_837),
+        ("search", 4_968_025_464_134_044_601),
+        ("clean", 13_772_353_207_108_327_268),
+        ("report", 9_658_758_924_656_629_500),
+        ("rules", 2_738_546_949_779_853_636),
+        ("config", 5_798_158_670_603_486_639),
+        ("version", 3_610_463_740_454_394_891),
+    ]
+
+    func testEveryCommandHelpMatchesItsExactSnapshot() throws {
+        for snapshot in snapshots {
+            let help = try XCTUnwrap(
+                OwlyCommand.helpMessage(
+                    forCommandNamed: snapshot.command
+                )
+            ).trimmingCharacters(in: .newlines)
+
+            XCTAssertEqual(
+                stableChecksum(help),
+                snapshot.checksum,
+                "Help snapshot changed for '\(snapshot.command)'."
+            )
+        }
+    }
+
+    func testEveryCommandHelpContainsProfessionalSections() throws {
+        for snapshot in snapshots {
+            let help = try XCTUnwrap(
+                OwlyCommand.helpMessage(
+                    forCommandNamed: snapshot.command
+                )
+            )
+
+            for heading in [
+                "OVERVIEW:",
+                "DESCRIPTION:",
+                "EXAMPLES:",
+                "OUTPUT:",
+                "EXIT CODES:",
+                "USAGE:",
+                "OPTIONS:",
+            ] {
+                XCTAssertTrue(
+                    help.contains(heading),
+                    "\(snapshot.command) help is missing \(heading)"
+                )
+            }
+            XCTAssertTrue(help.contains("  0  Command completed successfully."))
+            XCTAssertTrue(help.contains("-h, --help"))
+        }
+    }
+
+    private func stableChecksum(_ value: String) -> UInt64 {
+        value.utf8.reduce(UInt64(14_695_981_039_346_656_037)) {
+            ($0 ^ UInt64($1)) &* 1_099_511_628_211
+        }
+    }
+}

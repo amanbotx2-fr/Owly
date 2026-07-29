@@ -4,7 +4,20 @@ import ArgumentParser
 struct RulesCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "rules",
-        abstract: "List supported storage knowledge rules."
+        abstract: "Inspect the registered storage-rule command surface.",
+        usage: "owly rules [options]",
+        discussion: CLIHelp.discussion(
+            description:
+                "Confirms that Owly's rule workflow is registered. Rule inspection behavior "
+                + "is intentionally outside the current command implementation.",
+            examples: [
+                "owly rules",
+                "owly rules --no-color",
+                "owly rules --json --pretty",
+            ],
+            output:
+                "Prints a deterministic command-registration confirmation."
+        )
     )
 
     @OptionGroup

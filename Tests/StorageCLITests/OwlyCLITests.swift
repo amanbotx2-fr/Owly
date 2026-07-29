@@ -48,7 +48,8 @@ final class OwlyCLITests: XCTestCase {
             }
 
             XCTAssertEqual(execution.exitCode, .success)
-            XCTAssertTrue(execution.output.hasSuffix("command is registered."))
+            XCTAssertTrue(execution.output.contains("ℹ Command available"))
+            XCTAssertTrue(execution.output.contains("Registered"))
         }
     }
 

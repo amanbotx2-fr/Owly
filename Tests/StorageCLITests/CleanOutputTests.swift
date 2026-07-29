@@ -54,15 +54,18 @@ final class CleanOutputTests: XCTestCase {
         let quiet = formatter.render(output, verbosity: .quiet)
         let verbose = formatter.render(output, verbosity: .verbose)
 
-        XCTAssertTrue(normal.hasPrefix("Owly Clean\nMode: Dry run"))
-        XCTAssertTrue(normal.contains("Planned deletions:"))
-        XCTAssertTrue(normal.hasSuffix("Dry run only. No items were deleted."))
+        XCTAssertTrue(normal.hasPrefix("Owly Clean\nℹ Dry run"))
+        XCTAssertTrue(normal.contains("Mode"))
+        XCTAssertTrue(normal.contains("Dry run"))
+        XCTAssertTrue(normal.contains("Execution"))
+        XCTAssertTrue(normal.hasSuffix("ℹ Dry run only. No items were deleted."))
         XCTAssertEqual(
             quiet,
             "mode=dry-run root=/workspace planned=1 recoverableBytes=100"
         )
         XCTAssertTrue(verbose.hasPrefix(normal))
-        XCTAssertTrue(verbose.contains("Reason: Reproducible cache."))
+        XCTAssertTrue(verbose.contains("Reason"))
+        XCTAssertTrue(verbose.contains("Reproducible cache."))
     }
 
     func testTerminalFormatterGroupsApplyResults() {
@@ -99,12 +102,13 @@ final class CleanOutputTests: XCTestCase {
             verbosity: .normal
         )
 
-        XCTAssertTrue(rendered.contains("Deleted: 1"))
-        XCTAssertTrue(rendered.contains("Skipped: 1"))
+        XCTAssertTrue(rendered.contains("Deleted"))
+        XCTAssertTrue(rendered.contains("Skipped"))
         XCTAssertTrue(rendered.contains("No longer qualifies"))
-        XCTAssertTrue(rendered.contains("Failed: 1"))
+        XCTAssertTrue(rendered.contains("Failed"))
         XCTAssertTrue(rendered.contains("Deletion failed"))
-        XCTAssertTrue(rendered.contains("Recovered: 100 B"))
+        XCTAssertTrue(rendered.contains("Recovered"))
+        XCTAssertTrue(rendered.contains("100 B"))
     }
 
     private func makeDryRunOutput() -> CleanCommandOutput {

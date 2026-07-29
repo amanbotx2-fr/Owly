@@ -203,14 +203,22 @@ final class DoctorCommandTests: XCTestCase {
 
         XCTAssertEqual(execution.exitCode, .success)
         XCTAssertTrue(execution.output.contains("Owly Doctor"))
-        XCTAssertTrue(execution.output.contains("Overall health: Needs Attention"))
-        XCTAssertTrue(execution.output.contains("Health score: 67/100"))
-        XCTAssertTrue(
-            execution.output.contains("Storage: total 1000 B · recoverable 400 B (40.00%)"))
-        XCTAssertTrue(
-            execution.output.contains("Nodes: files 3 · folders 1 · analyzed 2 · unknown 2"))
-        XCTAssertTrue(execution.output.contains("Risks: critical 0 · review 1 · safe 1"))
-        XCTAssertTrue(execution.output.contains("safe-to-clean 1"))
+        XCTAssertTrue(execution.output.contains("⚠ Needs Attention"))
+        XCTAssertTrue(execution.output.contains("Overall"))
+        XCTAssertTrue(execution.output.contains("Score"))
+        XCTAssertTrue(execution.output.contains("67/100"))
+        XCTAssertTrue(execution.output.contains("Total"))
+        XCTAssertTrue(execution.output.contains("1000 B"))
+        XCTAssertTrue(execution.output.contains("Recoverable"))
+        XCTAssertTrue(execution.output.contains("400 B"))
+        XCTAssertTrue(execution.output.contains("40.00%"))
+        XCTAssertTrue(execution.output.contains("Files"))
+        XCTAssertTrue(execution.output.contains("Folders"))
+        XCTAssertTrue(execution.output.contains("Analyzed"))
+        XCTAssertTrue(execution.output.contains("Unknown"))
+        XCTAssertTrue(execution.output.contains("Critical"))
+        XCTAssertTrue(execution.output.contains("Review"))
+        XCTAssertTrue(execution.output.contains("Safe to clean"))
         XCTAssertFalse(execution.output.contains("/developer/archive.bin"))
     }
 
@@ -233,16 +241,19 @@ final class DoctorCommandTests: XCTestCase {
         )
 
         XCTAssertEqual(execution.exitCode, .success)
-        XCTAssertTrue(execution.output.contains("Analysis duration: 1.25 s"))
-        XCTAssertTrue(execution.output.contains("Scan duration: 750 ms"))
-        XCTAssertTrue(
-            execution.output.contains("Confidence distribution: high 1 · medium 0 · low 1"))
-        XCTAssertTrue(execution.output.contains("Disk fullness: 75.00%"))
-        XCTAssertTrue(execution.output.contains("Unexplained nodes: 2"))
-        XCTAssertTrue(execution.output.contains("Recommendation breakdown:"))
+        XCTAssertTrue(execution.output.contains("Analysis duration"))
+        XCTAssertTrue(execution.output.contains("1.25 s"))
+        XCTAssertTrue(execution.output.contains("Scan duration"))
+        XCTAssertTrue(execution.output.contains("750 ms"))
+        XCTAssertTrue(execution.output.contains("Confidence"))
+        XCTAssertTrue(execution.output.contains("high 1 · medium 0 · low 1"))
+        XCTAssertTrue(execution.output.contains("Disk fullness"))
+        XCTAssertTrue(execution.output.contains("75.00%"))
+        XCTAssertTrue(execution.output.contains("Unexplained nodes"))
+        XCTAssertTrue(execution.output.contains("Recommendations"))
         XCTAssertTrue(
             execution.output.contains(
-                "Health score calculation: 100 - critical-risk 0 - review-required 3"
+                "Score calculation"
             )
         )
         XCTAssertTrue(execution.output.hasSuffix("= 67"))
@@ -265,7 +276,9 @@ extension DoctorCommandTests {
         )
 
         XCTAssertEqual(execution.exitCode, .noInput)
-        XCTAssertEqual(execution.output, "The filesystem item does not exist: /missing")
+        XCTAssertTrue(execution.output.contains("Error: Path not found"))
+        XCTAssertTrue(execution.output.contains("/missing"))
+        XCTAssertTrue(execution.output.contains("Suggestions:"))
         XCTAssertFalse(execution.output.contains("ScannerError"))
     }
 

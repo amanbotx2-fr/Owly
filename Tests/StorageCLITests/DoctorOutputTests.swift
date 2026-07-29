@@ -115,12 +115,14 @@ final class DoctorOutputTests: XCTestCase {
         let quiet = formatter.render(output, verbosity: .quiet)
         let verbose = formatter.render(output, verbosity: .verbose)
 
-        XCTAssertTrue(normal.hasPrefix("Owly Doctor\nPath: /developer"))
-        XCTAssertTrue(normal.contains("Overall health: Needs Attention"))
+        XCTAssertTrue(normal.hasPrefix("Owly Doctor\n⚠ Needs Attention"))
+        XCTAssertTrue(normal.contains("Path"))
+        XCTAssertTrue(normal.contains("/developer"))
+        XCTAssertTrue(normal.contains("Overall"))
         XCTAssertFalse(quiet.contains("\n"))
         XCTAssertTrue(quiet.contains("health=needs-attention score=67"))
         XCTAssertTrue(verbose.hasPrefix(normal))
-        XCTAssertTrue(verbose.contains("Health score calculation:"))
+        XCTAssertTrue(verbose.contains("Score calculation"))
         XCTAssertEqual(
             formatter.render(output, verbosity: .verbose),
             verbose

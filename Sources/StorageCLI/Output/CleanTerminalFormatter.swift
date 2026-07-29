@@ -15,22 +15,41 @@ struct CleanTerminalFormatter: Sendable {
     }
 
     private func normalOutput(_ output: CleanCommandOutput) -> String {
-        var lines = [
-            "Owly Clean",
-            "Mode: \(modeTitle(output.mode))",
-            "Root: \(output.path)",
-            "Recommendation: Safe to clean",
-            "Planned items: \(output.plan.itemCount)",
-            "Estimated recovery: \(CLIValueFormatter.bytes(output.plan.estimatedRecoverableBytes))",
+        var sections = [
+            TerminalLayout.section(
+                "Overview",
+                rows: [
+                    ("Mode", modeTitle(output.mode)),
+                    ("Root", output.path),
+                    ("Recommendation", "Safe to clean"),
+                ]
+            ),
+            TerminalLayout.section(
+                "Plan",
+                rows: [
+                    (
+                        "Planned items",
+                        CLIValueFormatter.count(output.plan.itemCount)
+                    ),
+                    (
+                        "Estimated recovery",
+                        CLIValueFormatter.bytes(output.plan.estimatedRecoverableBytes)
+                    ),
+                ]
+            ),
         ]
 
         switch output.mode {
         case .dryRun:
-            appendDryRun(output, to: &lines)
+            sections.append(dryRunSection(output))
         case .apply:
-            appendExecution(output.execution, to: &lines)
+            sections.append(executionSection(output.execution))
         }
-        return lines.joined(separator: "\n")
+        return TerminalLayout.document(
+            title: "Clean",
+            lead: lead(output),
+            sections: sections
+        )
     }
 
     private func quietOutput(_ output: CleanCommandOutput) -> String {
@@ -46,69 +65,94 @@ struct CleanTerminalFormatter: Sendable {
     }
 
     private func verboseOutput(_ output: CleanCommandOutput) -> String {
-        var lines = [normalOutput(output)]
         guard !output.plan.items.isEmpty else {
-            return lines[0]
+            return normalOutput(output)
         }
 
-        lines.append("Plan details:")
+        var lines: [String] = []
         for (index, item) in output.plan.items.enumerated() {
             lines.append("\(index + 1). \(item.path)")
-            lines.append("   Reason: \(item.reason)")
-            lines.append("   Risk: \(item.risk.rawValue.capitalized)")
+            lines.append("   Reason           \(item.reason)")
+            lines.append("   Risk             \(item.risk.rawValue.capitalized)")
             lines.append(
-                "   Estimated bytes: \(item.estimatedRecoverableBytes)"
+                "   Estimated bytes  \(item.estimatedRecoverableBytes)"
             )
         }
-        return lines.joined(separator: "\n")
+        return [
+            normalOutput(output),
+            TerminalLayout.section(
+                "Details",
+                lines: lines
+            ).joined(separator: "\n"),
+        ].joined(separator: "\n\n")
     }
 
-    private func appendDryRun(
-        _ output: CleanCommandOutput,
-        to lines: inout [String]
-    ) {
+    private func dryRunSection(_ output: CleanCommandOutput) -> [String] {
         guard !output.plan.items.isEmpty else {
-            lines.append("No safe cleanup items were found.")
-            lines.append("No items were deleted.")
-            return
-        }
-
-        lines.append("Planned deletions:")
-        for item in output.plan.items {
-            lines.append(
-                "- \(item.path) (\(CLIValueFormatter.bytes(item.estimatedRecoverableBytes)))"
+            return TerminalLayout.section(
+                "Execution",
+                lines: [
+                    "ℹ No safe cleanup items were found.",
+                    "Dry run only. No items were deleted.",
+                ]
             )
         }
-        lines.append("Dry run only. No items were deleted.")
+
+        var lines = output.plan.items.map {
+            TerminalLayout.bullet(
+                "\($0.path) (\(CLIValueFormatter.bytes($0.estimatedRecoverableBytes)))"
+            )
+        }
+        lines.append("ℹ Dry run only. No items were deleted.")
+        return TerminalLayout.section(
+            "Execution",
+            lines: lines
+        )
     }
 
-    private func appendExecution(
-        _ execution: CleanExecutionOutput?,
-        to lines: inout [String]
-    ) {
+    private func executionSection(
+        _ execution: CleanExecutionOutput?
+    ) -> [String] {
         guard let execution else {
-            return
+            return []
         }
-        lines.append("Deleted: \(execution.deletedCount)")
+
+        var lines = TerminalLayout.alignedRows([
+            ("Deleted", CLIValueFormatter.count(execution.deletedCount)),
+            ("Skipped", CLIValueFormatter.count(execution.skippedCount)),
+            ("Failed", CLIValueFormatter.count(execution.failedCount)),
+            (
+                "Recovered",
+                CLIValueFormatter.bytes(execution.recoveredBytes)
+            ),
+        ])
         appendDeleted(execution.deletedItems, to: &lines)
-        lines.append("Skipped: \(execution.skippedCount)")
         appendSkipped(execution.skippedItems, to: &lines)
-        lines.append("Failed: \(execution.failedCount)")
         appendFailed(execution.failedItems, to: &lines)
-        lines.append(
-            "Recovered: \(CLIValueFormatter.bytes(execution.recoveredBytes))"
-        )
+        return ["Execution"] + lines
+    }
+
+    private func lead(_ output: CleanCommandOutput) -> String {
+        guard let execution = output.execution else {
+            return output.plan.itemCount == 0
+                ? "ℹ Nothing safe to clean"
+                : "ℹ Dry run — no files will be removed"
+        }
+        if execution.failedCount > 0 {
+            return "⚠ Cleanup completed with failures"
+        }
+        return "✓ Cleanup completed"
     }
 
     private func appendDeleted(
         _ items: [CleanDeletedItemOutput],
         to lines: inout [String]
     ) {
-        for item in items {
-            lines.append(
-                "- \(item.path) (\(CLIValueFormatter.bytes(item.recoveredBytes)))"
-            )
-        }
+        lines.append(
+            contentsOf: items.map {
+                "✓ \($0.path) (\(CLIValueFormatter.bytes($0.recoveredBytes)))"
+            }
+        )
     }
 
     private func appendSkipped(
@@ -116,7 +160,7 @@ struct CleanTerminalFormatter: Sendable {
         to lines: inout [String]
     ) {
         for item in items {
-            lines.append("- \(item.path) (\(skipReason(item.reason)))")
+            lines.append("⚠ \(item.path) (\(skipReason(item.reason)))")
         }
     }
 
@@ -124,9 +168,11 @@ struct CleanTerminalFormatter: Sendable {
         _ items: [CleanFailedItemOutput],
         to lines: inout [String]
     ) {
-        for item in items {
-            lines.append("- \(item.path) (Deletion failed)")
-        }
+        lines.append(
+            contentsOf: items.map {
+                "✖ \($0.path) (Deletion failed; item was left unchanged)"
+            }
+        )
     }
 
     private func modeTitle(_ mode: CleanMode) -> String {

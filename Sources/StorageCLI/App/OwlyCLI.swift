@@ -26,10 +26,22 @@ protocol ContextualCommand: ParsableCommand {
 }
 
 extension ContextualCommand {
-    func execute(in context: CLIContext) async throws -> OutputDocument {
+    func execute(in _: CLIContext) async throws -> OutputDocument {
         OutputDocument(
             status: .success,
-            message: "The \(frameworkCommandName) command is registered.",
+            message: TerminalLayout.document(
+                title: frameworkCommandName.capitalized,
+                lead: "ℹ Command available",
+                sections: [
+                    TerminalLayout.section(
+                        "Details",
+                        rows: [
+                            ("Command", frameworkCommandName),
+                            ("Status", "Registered"),
+                        ]
+                    )
+                ]
+            ),
             fields: [
                 "command": frameworkCommandName,
                 "status": "registered",
@@ -64,6 +76,12 @@ public struct OwlyCLI: Sendable {
                 overriding: context.configuration
             )
             let commandContext = context.replacingConfiguration(configuration)
+            if let loggingError = commandContext.loggingConfigurationError {
+                return render(
+                    error: loggingError,
+                    context: commandContext
+                )
+            }
             return await execute(command, in: commandContext)
         } catch let cleanExit as CleanExit {
             return render(
@@ -123,7 +141,7 @@ public struct OwlyCLI: Sendable {
     }
 
     private func renderHelp(for arguments: [String]) -> CLIExecution {
-        render(
+        return render(
             OutputDocument(
                 status: .success,
                 message: helpMessage(
@@ -141,33 +159,89 @@ public struct OwlyCLI: Sendable {
         _ command: any ContextualCommand,
         in context: CLIContext
     ) async -> CLIExecution {
+        logCommand(.debug, event: "command.started", command: command, in: context)
+
         do {
-            return render(
-                try await command.execute(in: context),
+            let document = try await command.execute(in: context)
+            logCommand(
+                .trace,
+                event: "command.rendering",
+                command: command,
+                metadata: ["format": context.configuration.outputFormat.rawValue],
+                in: context
+            )
+            let execution = render(
+                document,
                 exitCode: .success,
                 context: context
             )
+            logCommand(
+                .info,
+                event: "command.completed",
+                command: command,
+                metadata: ["exitCode": String(execution.exitCode.rawValue)],
+                in: context
+            )
+            return execution
         } catch let error as CLIError {
-            return render(error: error, context: context)
+            return failedExecution(error, command: command, context: context)
         } catch let error as StorageEngineError {
-            return render(error: .engine(error), context: context)
+            return failedExecution(.engine(error), command: command, context: context)
         } catch {
-            return render(error: .internalFailure, context: context)
+            return failedExecution(.internalFailure, command: command, context: context)
         }
+    }
+
+    private func failedExecution(
+        _ error: CLIError,
+        command: any ContextualCommand,
+        context: CLIContext
+    ) -> CLIExecution {
+        logCommand(
+            .debug,
+            event: "command.failed",
+            command: command,
+            metadata: ["exitCode": String(error.exitCode.rawValue)],
+            in: context
+        )
+        return render(error: error, context: context)
+    }
+
+    private func logCommand(
+        _ level: LogLevel,
+        event: String,
+        command: any ContextualCommand,
+        metadata: [String: String] = [:],
+        in context: CLIContext
+    ) {
+        context.logger.log(
+            level,
+            event,
+            metadata: metadata.merging(
+                ["command": command.frameworkCommandName],
+                uniquingKeysWith: { current, _ in current }
+            )
+        )
     }
 
     private func render(
         error: CLIError,
         context: CLIContext? = nil
     ) -> CLIExecution {
-        render(
+        let renderingContext = context ?? self.context
+        let message =
+            renderingContext.configuration.outputFormat == .terminal
+            ? error.presentation.render()
+            : error.errorDescription ?? "Owly could not complete the command."
+
+        return render(
             OutputDocument(
                 status: .failure,
-                message: error.errorDescription ?? "Owly could not complete the command.",
+                message: message,
                 fields: ["exitCode": String(error.exitCode.rawValue)]
             ),
             exitCode: error.exitCode,
-            context: context ?? self.context
+            context: renderingContext
         )
     }
 

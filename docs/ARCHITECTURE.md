@@ -418,6 +418,27 @@ The complete methodology, initial baselines, and limitations are documented in
 
 ---
 
+## CLI Presentation
+
+Purpose:
+
+Provide one production-quality human interface over the completed command and engine layers.
+
+Responsibilities:
+
+- Convert typed CLI failures into actionable terminal explanations
+- Apply semantic ANSI styling only when the selected stream supports it
+- Generate complete, deterministic help for every registered command
+- Share aligned terminal sections and status symbols across command formatters
+- Display rate-limited, thread-safe transient scan progress
+- Emit optional deterministic structured diagnostics outside JSON responses
+
+Presentation remains entirely inside StorageCLI. It does not modify StorageCore, analysis
+orchestration, command names, exit codes, report renderers, cleanup policy, or versioned JSON
+schemas. The full UX contract is documented in `docs/CLI_UX.md`.
+
+---
+
 # Dependency Rules
 
 Allowed
@@ -568,7 +589,8 @@ Completed
 - ✅ Clean Command
 - ✅ Reporting
 - ✅ Performance Validation
+- ✅ CLI Polish
 
 Planned
 
-- Polish and release work
+- Release work

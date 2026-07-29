@@ -30,25 +30,50 @@ struct SearchTerminalFormatter: Sendable {
     }
 
     private func normalOutput(_ output: SearchCommandOutput) -> String {
-        var lines = [
-            "Owly Search",
-            "Root: \(output.rootPath)",
-            "Query: \(output.query)",
-            "Results: \(output.totalResults)",
+        var contextRows = [
+            ("Root", output.rootPath),
+            ("Query", output.query),
+            ("Results", CLIValueFormatter.count(output.totalResults)),
         ]
         if let filters = filterSummary(output.filters) {
-            lines.append("Filters: \(filters)")
-        }
-        guard !output.results.isEmpty else {
-            lines.append("No matching storage entries found.")
-            return lines.joined(separator: "\n")
+            contextRows.append(("Filters", filters))
         }
 
-        for (index, result) in output.results.enumerated() {
-            lines.append("\(index + 1). \(result.name) — \(result.path)")
-            lines.append("   \(metadataSummary(result))")
+        var sections = [
+            TerminalLayout.section(
+                "Overview",
+                rows: contextRows
+            )
+        ]
+        guard !output.results.isEmpty else {
+            sections.append(
+                TerminalLayout.section(
+                    "Results",
+                    lines: ["No matching storage entries found."]
+                )
+            )
+            return TerminalLayout.document(
+                title: "Search",
+                lead: "ℹ No matches",
+                sections: sections
+            )
         }
-        return lines.joined(separator: "\n")
+
+        var resultLines: [String] = []
+        for (index, result) in output.results.enumerated() {
+            resultLines.append("\(index + 1). \(result.name)")
+            resultLines.append("   Path: \(result.path)")
+            resultLines.append("   \(metadataSummary(result))")
+        }
+        sections.append(["Results"] + resultLines.map { "  \($0)" })
+
+        return TerminalLayout.document(
+            title: "Search",
+            lead:
+                "✓ \(CLIValueFormatter.count(output.totalResults)) "
+                + "result\(output.totalResults == 1 ? "" : "s")",
+            sections: sections
+        )
     }
 
     private func quietOutput(_ output: SearchCommandOutput) -> String {
@@ -56,16 +81,29 @@ struct SearchTerminalFormatter: Sendable {
     }
 
     private func verboseOutput(_ output: SearchCommandOutput) -> String {
-        var lines = [normalOutput(output)]
-        for (index, result) in output.results.enumerated() {
-            lines.append("Result \(index + 1) details:")
-            lines.append("   Explanation: \(result.explanation ?? "Unavailable")")
-            lines.append("   Confidence: \(confidenceSummary(result.confidence))")
-            lines.append("   Deletion safety: \(deletionSafetySummary(result.deletionSafety))")
-            lines.append(
-                "   Recoverable bytes: \(recoverableBytesSummary(result.recoverableBytes))")
+        guard !output.results.isEmpty else {
+            return normalOutput(output)
         }
-        return lines.joined(separator: "\n")
+
+        var lines: [String] = []
+        for (index, result) in output.results.enumerated() {
+            lines.append("Result \(index + 1)")
+            lines.append("  Explanation      \(result.explanation ?? "Unavailable")")
+            lines.append("  Confidence       \(confidenceSummary(result.confidence))")
+            lines.append(
+                "  Deletion safety  \(deletionSafetySummary(result.deletionSafety))"
+            )
+            lines.append(
+                "  Recoverable bytes \(recoverableBytesSummary(result.recoverableBytes))"
+            )
+        }
+        return [
+            normalOutput(output),
+            TerminalLayout.section(
+                "Details",
+                lines: lines
+            ).joined(separator: "\n"),
+        ].joined(separator: "\n\n")
     }
 
     private func metadataSummary(_ result: SearchResultOutput) -> String {

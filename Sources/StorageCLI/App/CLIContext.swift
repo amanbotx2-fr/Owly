@@ -12,6 +12,9 @@ public struct CLIContext: Sendable {
     /// The renderer selected for the configured output format.
     public let outputWriter: any OutputWriter
 
+    /// Optional structured diagnostics selected from verbosity and environment configuration.
+    public let logger: CLILogger
+
     /// The current working directory used when a command omits its path.
     public let currentDirectory: URL
 
@@ -21,6 +24,9 @@ public struct CLIContext: Sendable {
     let cleanupFileSystem: any CleanupFileSystem
     let reportFileWriter: any ReportFileWriter
     private let terminalProgressWriter: any ScanProgressWriter
+    private let loggingEnvironment: [String: String]
+    private let loggingSink: @Sendable (String) -> Void
+    let loggingConfigurationError: CLIError?
 
     /// The progress writer selected for the current output format and verbosity.
     public var progressWriter: any ScanProgressWriter {
@@ -47,6 +53,17 @@ public struct CLIContext: Sendable {
         self.configuration = configuration
         self.engine = engine
         outputWriter = Self.writer(for: configuration)
+        let loggingEnvironment = ProcessInfo.processInfo.environment
+        self.loggingEnvironment = loggingEnvironment
+        loggingSink = CLILogger.standardErrorSink
+        logger = CLILogger.configured(
+            for: configuration,
+            environment: loggingEnvironment,
+            sink: CLILogger.standardErrorSink
+        )
+        loggingConfigurationError = CLILogger.configurationError(
+            environment: loggingEnvironment
+        )
         self.currentDirectory = currentDirectory.standardizedFileURL
         self.currentDate = currentDate
         cleanupFileSystem = NativeCleanupFileSystem()
@@ -69,6 +86,17 @@ public struct CLIContext: Sendable {
         self.configuration = configuration
         self.engine = engine
         self.outputWriter = outputWriter
+        let loggingEnvironment = ProcessInfo.processInfo.environment
+        self.loggingEnvironment = loggingEnvironment
+        loggingSink = CLILogger.standardErrorSink
+        logger = CLILogger.configured(
+            for: configuration,
+            environment: loggingEnvironment,
+            sink: CLILogger.standardErrorSink
+        )
+        loggingConfigurationError = CLILogger.configurationError(
+            environment: loggingEnvironment
+        )
         self.currentDirectory = currentDirectory.standardizedFileURL
         self.currentDate = currentDate
         cleanupFileSystem = NativeCleanupFileSystem()
@@ -83,16 +111,28 @@ public struct CLIContext: Sendable {
         currentDate: @escaping @Sendable () -> Date = { Date() },
         progressWriter: any ScanProgressWriter = SilentScanProgressWriter(),
         cleanupFileSystem: any CleanupFileSystem = NativeCleanupFileSystem(),
-        reportFileWriter: any ReportFileWriter = NativeReportFileWriter()
+        reportFileWriter: any ReportFileWriter = NativeReportFileWriter(),
+        loggingEnvironment: [String: String] = [:],
+        loggingSink: @escaping @Sendable (String) -> Void = { _ in }
     ) {
         self.configuration = configuration
         self.engine = engine
         outputWriter = Self.writer(for: configuration)
+        logger = CLILogger.configured(
+            for: configuration,
+            environment: loggingEnvironment,
+            sink: loggingSink
+        )
+        loggingConfigurationError = CLILogger.configurationError(
+            environment: loggingEnvironment
+        )
         self.currentDirectory = currentDirectory.standardizedFileURL
         self.currentDate = currentDate
         self.cleanupFileSystem = cleanupFileSystem
         self.reportFileWriter = reportFileWriter
         terminalProgressWriter = progressWriter
+        self.loggingEnvironment = loggingEnvironment
+        self.loggingSink = loggingSink
     }
 
     func replacingConfiguration(_ configuration: CLIConfiguration) -> CLIContext {
@@ -103,7 +143,9 @@ public struct CLIContext: Sendable {
             currentDate: currentDate,
             progressWriter: terminalProgressWriter,
             cleanupFileSystem: cleanupFileSystem,
-            reportFileWriter: reportFileWriter
+            reportFileWriter: reportFileWriter,
+            loggingEnvironment: loggingEnvironment,
+            loggingSink: loggingSink
         )
     }
 

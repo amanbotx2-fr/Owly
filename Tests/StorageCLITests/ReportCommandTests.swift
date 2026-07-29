@@ -105,8 +105,10 @@ final class ReportCommandTests: XCTestCase {
             "/workspace/reports/storage.json"
         )
         XCTAssertTrue(writes[0].report.hasPrefix(#"{"analyses":"#))
-        XCTAssertTrue(execution.output.contains("Report written to"))
-        XCTAssertTrue(execution.output.contains("Format: JSON"))
+        XCTAssertTrue(execution.output.contains("✓ Report written"))
+        XCTAssertTrue(execution.output.contains(writes[0].url.path))
+        XCTAssertTrue(execution.output.contains("Format"))
+        XCTAssertTrue(execution.output.contains("JSON"))
         XCTAssertFalse(execution.output.contains(#""schemaVersion""#))
     }
 
@@ -205,10 +207,11 @@ final class ReportCommandTests: XCTestCase {
         )
 
         XCTAssertEqual(execution.exitCode, .software)
-        XCTAssertEqual(
-            execution.output,
-            "Owly could not write the report to '/workspace/failure.csv'."
+        XCTAssertTrue(
+            execution.output.contains("Error: Report could not be written")
         )
+        XCTAssertTrue(execution.output.contains("/workspace/failure.csv"))
+        XCTAssertTrue(execution.output.contains("Suggestions:"))
         XCTAssertFalse(execution.output.contains("ReportError"))
         XCTAssertFalse(execution.output.contains("Foundation"))
     }
@@ -225,7 +228,7 @@ final class ReportCommandTests: XCTestCase {
         )
 
         XCTAssertEqual(execution.exitCode, .noPermission)
-        XCTAssertTrue(execution.output.contains("Permission was denied"))
+        XCTAssertTrue(execution.output.contains("Permission denied"))
         XCTAssertFalse(execution.output.contains("ScannerError"))
     }
 

@@ -6,7 +6,22 @@ import StorageCore
 struct DoctorCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "doctor",
-        abstract: "Analyze storage health and recommendations."
+        abstract: "Summarize storage health using an existing Owly analysis.",
+        usage: "owly doctor [<path>] [options]",
+        discussion: CLIHelp.discussion(
+            description:
+                "Interprets a complete storage analysis as a deterministic health report. "
+                + "The current directory is used when no path is supplied.",
+            examples: [
+                "owly doctor",
+                "owly doctor ~",
+                "owly doctor ~/Library --verbose",
+                "owly doctor --json --pretty",
+            ],
+            output:
+                "Prints health status and score, storage and risk summaries, "
+                + "recommendation totals, and actionable warnings."
+        )
     )
 
     @OptionGroup

@@ -4,7 +4,25 @@ import StorageCore
 struct OwlyCommand: ParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "owly",
-        abstract: "\(OwlyCore.productName) is a macOS storage intelligence CLI.",
+        abstract:
+            "\(OwlyCore.productName) explains storage usage and identifies safe recovery opportunities.",
+        usage: "owly <subcommand> [options]",
+        discussion: CLIHelp.discussion(
+            description:
+                "Analyze macOS storage through deterministic, read-only intelligence. "
+                + "Cleanup remains a dry run unless '--apply' is supplied explicitly. "
+                + "Set OWLY_LOG_LEVEL to error, warning, info, debug, or trace for diagnostics.",
+            examples: [
+                "owly scan ~",
+                "owly doctor ~/Library",
+                "owly search xcode --risk review",
+                "owly clean --dry-run",
+                "owly report --markdown",
+            ],
+            output:
+                "Human-readable terminal output by default. Commands that support '--json' "
+                + "emit stable versioned JSON."
+        ),
         version: OwlyCLI.version,
         subcommands: [
             ScanCommand.self,

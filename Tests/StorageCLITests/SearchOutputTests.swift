@@ -61,12 +61,16 @@ final class SearchOutputTests: XCTestCase {
         let quiet = formatter.render(output, verbosity: .quiet)
         let verbose = formatter.render(output, verbosity: .verbose)
 
-        XCTAssertTrue(normal.hasPrefix("Owly Search\nRoot: /workspace"))
-        XCTAssertTrue(normal.contains("Filters: risk=safe"))
-        XCTAssertFalse(normal.contains("Result 1 details:"))
+        XCTAssertTrue(normal.hasPrefix("Owly Search\n✓ 1 result"))
+        XCTAssertTrue(normal.contains("Root"))
+        XCTAssertTrue(normal.contains("/workspace"))
+        XCTAssertTrue(normal.contains("Filters"))
+        XCTAssertTrue(normal.contains("risk=safe"))
+        XCTAssertFalse(normal.contains("Result 1\n"))
         XCTAssertEqual(quiet, "query=docker root=/workspace results=1")
         XCTAssertTrue(verbose.hasPrefix(normal))
-        XCTAssertTrue(verbose.contains("Confidence: High (95.00%)"))
+        XCTAssertTrue(verbose.contains("Confidence"))
+        XCTAssertTrue(verbose.contains("High (95.00%)"))
         XCTAssertEqual(formatter.render(output, verbosity: .verbose), verbose)
     }
 
@@ -81,7 +85,8 @@ final class SearchOutputTests: XCTestCase {
         let normal = SearchTerminalFormatter().render(output, verbosity: .normal)
         let verbose = SearchTerminalFormatter().render(output, verbosity: .verbose)
 
-        XCTAssertTrue(normal.contains("Results: 0"))
+        XCTAssertTrue(normal.contains("Results"))
+        XCTAssertTrue(normal.contains("0"))
         XCTAssertTrue(normal.hasSuffix("No matching storage entries found."))
         XCTAssertEqual(verbose, normal)
     }

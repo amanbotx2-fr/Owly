@@ -6,7 +6,21 @@ import StorageCore
 struct ExplainCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "explain",
-        abstract: "Explain how Owly classified a path."
+        abstract: "Explain why Owly classified one requested path.",
+        usage: "owly explain <path> [options]",
+        discussion: CLIHelp.discussion(
+            description:
+                "Analyzes the requested path and presents only its existing classification, "
+                + "ownership, safety, risk, recommendation, and rule provenance.",
+            examples: [
+                "owly explain ~/Library/Caches",
+                "owly explain ~/Library/Developer/Xcode --verbose",
+                "owly explain ~/Downloads --json --pretty",
+            ],
+            output:
+                "Prints a concise classification explanation. Unknown paths are explained "
+                + "without inventing ownership or cleanup guidance."
+        )
     )
 
     @OptionGroup

@@ -6,7 +6,22 @@ import StorageCore
 struct ReportCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "report",
-        abstract: "Export an immutable storage report."
+        abstract: "Render an immutable storage analysis as Markdown, JSON, or CSV.",
+        usage: "owly report [--markdown | --json | --csv] [--output <file>] [options]",
+        discussion: CLIHelp.discussion(
+            description:
+                "Builds one read-only report from the current directory's analysis. "
+                + "Markdown is selected when no format flag is supplied.",
+            examples: [
+                "owly report",
+                "owly report --markdown --output owly-report.md",
+                "owly report --json --pretty",
+                "owly report --csv --output owly-report.csv",
+            ],
+            output:
+                "Writes the selected report to standard output, or saves UTF-8 content "
+                + "atomically when '--output' is supplied."
+        )
     )
 
     @Flag(name: .long, help: "Render GitHub-compatible Markdown.")
@@ -18,7 +33,7 @@ struct ReportCommand: ContextualCommand {
     @Flag(name: .long, help: "Render RFC 4180 CSV.")
     var csv = false
 
-    @Option(name: .customLong("output"), help: "Write the report to a file.")
+    @Option(name: .customLong("output"), help: "Write the report to this file instead of stdout.")
     var outputPath: String?
 
     @Flag(name: .long, help: "Indent JSON output.")
@@ -27,7 +42,7 @@ struct ReportCommand: ContextualCommand {
     @Flag(name: .long, help: "Include analyzed-node details where supported.")
     var verbose = false
 
-    @Flag(name: .customLong("no-color"), help: "Disable terminal colors.")
+    @Flag(name: .customLong("no-color"), help: "Disable ANSI colors in confirmation output.")
     var noColor = false
 
     var globalOptions: GlobalOptions {
@@ -191,11 +206,24 @@ struct ReportCommand: ContextualCommand {
         _ url: URL,
         document: ReportDocument
     ) -> String {
-        var lines = ["Report written to \(url.path)"]
+        var rows = [
+            ("Path", url.path),
+            ("Format", selectedFormat.rawValue.uppercased()),
+        ]
         if verbose {
-            lines.append("Format: \(selectedFormat.rawValue.uppercased())")
-            lines.append("Analyzed nodes: \(document.statistics.analyzedNodes)")
+            rows.append(
+                ("Analyzed nodes", String(document.statistics.analyzedNodes))
+            )
         }
-        return lines.joined(separator: "\n")
+        return TerminalLayout.document(
+            title: "Report",
+            lead: "✓ Report written",
+            sections: [
+                TerminalLayout.section(
+                    "Details",
+                    rows: rows
+                )
+            ]
+        )
     }
 }

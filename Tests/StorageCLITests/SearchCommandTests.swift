@@ -96,16 +96,19 @@ final class SearchCommandTests: XCTestCase {
         ])
 
         XCTAssertEqual(execution.exitCode, .success)
-        XCTAssertTrue(execution.output.hasPrefix("Owly Search\nRoot: /workspace"))
-        XCTAssertTrue(execution.output.contains("Query: docker-data"))
-        XCTAssertTrue(execution.output.contains("Results: 1"))
+        XCTAssertTrue(execution.output.hasPrefix("Owly Search\n✓ 1 result"))
+        XCTAssertTrue(execution.output.contains("Query"))
+        XCTAssertTrue(execution.output.contains("docker-data"))
+        XCTAssertTrue(execution.output.contains("Results"))
+        XCTAssertTrue(execution.output.contains("1"))
         XCTAssertTrue(
-            execution.output.contains("1. docker-data — /workspace/docker-data")
+            execution.output.contains("1. docker-data")
         )
+        XCTAssertTrue(execution.output.contains("Path: /workspace/docker-data"))
         XCTAssertTrue(execution.output.contains("Docker Desktop · Cache · Docker Inc."))
         XCTAssertTrue(execution.output.contains("Safe to clean · Risk Safe"))
         XCTAssertTrue(execution.output.contains("400 B recoverable"))
-        XCTAssertFalse(execution.output.contains("Explanation:"))
+        XCTAssertFalse(execution.output.contains("Explanation"))
     }
 
     func testVerboseOutputIncludesExistingIntelligenceDetails() throws {
@@ -116,15 +119,18 @@ final class SearchCommandTests: XCTestCase {
         ])
 
         XCTAssertEqual(execution.exitCode, .success)
-        XCTAssertTrue(execution.output.contains("Result 1 details:"))
+        XCTAssertTrue(execution.output.contains("Result 1"))
         XCTAssertTrue(
             execution.output.contains(
-                "Explanation: Docker generated this reproducible cache data."
+                "Docker generated this reproducible cache data."
             )
         )
-        XCTAssertTrue(execution.output.contains("Confidence: High (95.00%)"))
-        XCTAssertTrue(execution.output.contains("Deletion safety: Safe to delete"))
-        XCTAssertTrue(execution.output.contains("Recoverable bytes: 400"))
+        XCTAssertTrue(execution.output.contains("Confidence"))
+        XCTAssertTrue(execution.output.contains("High (95.00%)"))
+        XCTAssertTrue(execution.output.contains("Deletion safety"))
+        XCTAssertTrue(execution.output.contains("Safe to delete"))
+        XCTAssertTrue(execution.output.contains("Recoverable bytes"))
+        XCTAssertTrue(execution.output.contains("400"))
     }
 
     func testEveryFilterUsesExistingMetadata() throws {

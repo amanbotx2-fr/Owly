@@ -110,14 +110,19 @@ final class ExplainCommandTests: XCTestCase {
         ])
 
         XCTAssertEqual(execution.exitCode, .success)
-        XCTAssertTrue(execution.output.hasPrefix("Owly Explain\nPath:"))
-        XCTAssertTrue(execution.output.contains("Application: Xcode"))
-        XCTAssertTrue(execution.output.contains("Category: Build Artifact"))
-        XCTAssertTrue(execution.output.contains("Ownership: Apple"))
-        XCTAssertTrue(execution.output.contains("Deletion safety: Safe to delete"))
-        XCTAssertTrue(execution.output.contains("Recommendation: Safe to clean"))
-        XCTAssertFalse(execution.output.contains("Confidence:"))
-        XCTAssertFalse(execution.output.contains("Matched rule:"))
+        XCTAssertTrue(execution.output.hasPrefix("Owly Explain\n✓ Classified as safe"))
+        XCTAssertTrue(execution.output.contains("Application"))
+        XCTAssertTrue(execution.output.contains("Xcode"))
+        XCTAssertTrue(execution.output.contains("Category"))
+        XCTAssertTrue(execution.output.contains("Build Artifact"))
+        XCTAssertTrue(execution.output.contains("Ownership"))
+        XCTAssertTrue(execution.output.contains("Apple"))
+        XCTAssertTrue(execution.output.contains("Deletion safety"))
+        XCTAssertTrue(execution.output.contains("Safe to delete"))
+        XCTAssertTrue(execution.output.contains("Recommendation"))
+        XCTAssertTrue(execution.output.contains("Safe to clean"))
+        XCTAssertFalse(execution.output.contains("Confidence"))
+        XCTAssertFalse(execution.output.contains("Matched rule"))
     }
 
     func testVerboseOutputIncludesRuleBackedDiagnostics() throws {
@@ -129,15 +134,22 @@ final class ExplainCommandTests: XCTestCase {
 
         XCTAssertEqual(execution.exitCode, .success)
         XCTAssertTrue(
-            execution.output.contains("Purpose: Stores reproducible Xcode build products.")
+            execution.output.contains("Stores reproducible Xcode build products.")
         )
-        XCTAssertTrue(execution.output.contains("Confidence: High (95.00%)"))
-        XCTAssertTrue(execution.output.contains("Risk: Safe"))
-        XCTAssertTrue(execution.output.contains("Recoverable storage: 4.0 KiB"))
-        XCTAssertTrue(execution.output.contains("Matched rule: xcode-derived-data"))
-        XCTAssertTrue(execution.output.contains("Rule source: Declarative rule"))
-        XCTAssertTrue(execution.output.contains("Match type: Unavailable"))
-        XCTAssertTrue(execution.output.contains("Explanation source: Rule metadata"))
+        XCTAssertTrue(execution.output.contains("Confidence"))
+        XCTAssertTrue(execution.output.contains("High (95.00%)"))
+        XCTAssertTrue(execution.output.contains("Risk"))
+        XCTAssertTrue(execution.output.contains("Safe"))
+        XCTAssertTrue(execution.output.contains("Recoverable storage"))
+        XCTAssertTrue(execution.output.contains("4.0 KiB"))
+        XCTAssertTrue(execution.output.contains("Matched rule"))
+        XCTAssertTrue(execution.output.contains("xcode-derived-data"))
+        XCTAssertTrue(execution.output.contains("Rule source"))
+        XCTAssertTrue(execution.output.contains("Declarative rule"))
+        XCTAssertTrue(execution.output.contains("Match type"))
+        XCTAssertTrue(execution.output.contains("Unavailable"))
+        XCTAssertTrue(execution.output.contains("Explanation source"))
+        XCTAssertTrue(execution.output.contains("Rule metadata"))
     }
 
     func testRelativePathResolvesThroughStorageEngineExactlyOnce() throws {
@@ -177,7 +189,9 @@ final class ExplainCommandTests: XCTestCase {
         let execution = try execute(cli, arguments: ["explain", "/missing"])
 
         XCTAssertEqual(execution.exitCode, .noInput)
-        XCTAssertEqual(execution.output, "The filesystem item does not exist: /missing")
+        XCTAssertTrue(execution.output.contains("Error: Path not found"))
+        XCTAssertTrue(execution.output.contains("/missing"))
+        XCTAssertTrue(execution.output.contains("Suggestions:"))
         XCTAssertFalse(execution.output.contains("ScannerError"))
     }
 

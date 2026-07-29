@@ -55,25 +55,25 @@ public struct CLIConfiguration: Codable, Equatable, Hashable, Sendable {
 }
 
 struct GlobalOptions: ParsableArguments {
-    @Option(name: .long, help: "Select terminal or JSON output.")
+    @Option(name: .long, help: "Select 'terminal' or 'json' output.")
     var output: OutputFormat?
 
-    @Flag(name: .long, help: "Use JSON output.")
+    @Flag(name: .long, help: "Emit versioned JSON without terminal styling or logs.")
     var json = false
 
-    @Flag(name: .long, help: "Indent machine-readable output.")
+    @Flag(name: .long, help: "Indent JSON output for human readability.")
     var pretty = false
 
-    @Option(name: .long, help: "Select automatic, always, or never color output.")
+    @Option(name: .long, help: "Select 'automatic', 'always', or 'never' terminal colors.")
     var color: ColorMode?
 
-    @Flag(name: .customLong("no-color"), help: "Disable terminal colors.")
+    @Flag(name: .customLong("no-color"), help: "Disable ANSI colors.")
     var noColor = false
 
-    @Flag(name: .long, help: "Include additional diagnostic output.")
+    @Flag(name: .long, help: "Include diagnostics and enable debug logging.")
     var verbose = false
 
-    @Flag(name: .long, help: "Suppress nonessential output.")
+    @Flag(name: .long, help: "Print only the compact command summary.")
     var quiet = false
 
     mutating func validate() throws {

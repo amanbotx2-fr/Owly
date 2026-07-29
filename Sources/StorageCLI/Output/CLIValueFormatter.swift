@@ -40,6 +40,29 @@ enum CLIValueFormatter {
         )
     }
 
+    static func shortDuration(_ seconds: TimeInterval) -> String {
+        String(
+            format: "%.1f s",
+            locale: locale,
+            max(0, seconds)
+        )
+    }
+
+    static func count<Value: BinaryInteger>(_ value: Value) -> String {
+        let digits = String(value.magnitude)
+        var reversedResult = ""
+
+        for (index, character) in digits.reversed().enumerated() {
+            if index > 0, index.isMultiple(of: 3) {
+                reversedResult.append(",")
+            }
+            reversedResult.append(character)
+        }
+
+        let sign = value < 0 ? "-" : ""
+        return sign + String(reversedResult.reversed())
+    }
+
     static func percent(_ value: Double) -> String {
         String(
             format: "%.2f%%",

@@ -248,7 +248,11 @@ final class CommandRegistrationTests: XCTestCase {
     func testHelpGenerationContainsEveryRegisteredCommand() {
         let help = OwlyCommand.helpMessage(columns: 100)
 
-        XCTAssertTrue(help.contains("OVERVIEW: Owly is a macOS storage intelligence CLI."))
+        XCTAssertTrue(
+            help.contains(
+                "OVERVIEW: Owly explains storage usage and identifies safe recovery"
+            )
+        )
         XCTAssertTrue(help.contains("USAGE: owly <subcommand>"))
 
         for command in OwlyCommand.configuration.subcommands.compactMap({

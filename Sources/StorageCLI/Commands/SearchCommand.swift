@@ -6,7 +6,22 @@ import StorageCore
 struct SearchCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "search",
-        abstract: "Search storage paths and existing classifications."
+        abstract: "Search paths and classifications in one completed storage analysis.",
+        usage: "owly search <query> [options]",
+        discussion: CLIHelp.discussion(
+            description:
+                "Searches analyzed paths, names, applications, and categories without "
+                + "performing a second filesystem search.",
+            examples: [
+                "owly search xcode",
+                "owly search cache --risk review",
+                "owly search docker --recommendation safe-to-clean",
+                "owly search downloads --json --pretty",
+            ],
+            output:
+                "Prints deterministically ranked matches with ownership, recommendation, "
+                + "risk, and recoverable storage."
+        )
     )
 
     @OptionGroup

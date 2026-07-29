@@ -18,26 +18,54 @@ struct ExplainTerminalFormatter: Sendable {
 
     private func normalOutput(_ output: ExplainCommandOutput) -> String {
         guard let classification = output.classification else {
-            return [
-                "Owly Explain",
-                "Path: \(output.path)",
-                "Classification: Unknown",
-                "Deletion safety: Unknown",
-                "Explanation: \(output.explanation.summary)",
-                "Recommendation: Unavailable",
-            ].joined(separator: "\n")
+            return TerminalLayout.document(
+                title: "Explain",
+                lead: "ℹ No matching classification",
+                sections: [
+                    TerminalLayout.section(
+                        "Classification",
+                        rows: [
+                            ("Path", output.path),
+                            ("Classification", "Unknown"),
+                            ("Deletion safety", "Unknown"),
+                            ("Recommendation", "Unavailable"),
+                        ]
+                    ),
+                    TerminalLayout.section(
+                        "Details",
+                        lines: [output.explanation.summary]
+                    ),
+                ]
+            )
         }
 
-        return [
-            "Owly Explain",
-            "Path: \(output.path)",
-            "Application: \(classification.application)",
-            "Category: \(title(for: classification.category))",
-            "Ownership: \(classification.ownership)",
-            "Deletion safety: \(title(for: classification.deletionSafety))",
-            "Explanation: \(output.explanation.summary)",
-            "Recommendation: \(recommendationSummary(output.recommendations))",
-        ].joined(separator: "\n")
+        return TerminalLayout.document(
+            title: "Explain",
+            lead: classificationLead(output),
+            sections: [
+                TerminalLayout.section(
+                    "Classification",
+                    rows: [
+                        ("Path", output.path),
+                        ("Application", classification.application),
+                        ("Category", title(for: classification.category)),
+                        ("Ownership", classification.ownership),
+                        (
+                            "Deletion safety",
+                            title(for: classification.deletionSafety)
+                        ),
+                        (
+                            "Recommendation",
+                            recommendationSummary(output.recommendations)
+                        ),
+                    ]
+                ),
+                TerminalLayout.section(
+                    "Details",
+                    lines: [output.explanation.summary]
+                ),
+            ]
+        )
     }
 
     private func quietOutput(_ output: ExplainCommandOutput) -> String {
@@ -55,39 +83,52 @@ struct ExplainTerminalFormatter: Sendable {
     }
 
     private func verboseOutput(_ output: ExplainCommandOutput) -> String {
-        var lines = [normalOutput(output)]
+        var rows: [(String, String)] = []
 
         if let purpose = output.explanation.purpose {
-            lines.append("Purpose: \(purpose)")
+            rows.append(("Purpose", purpose))
         }
         if let cleanupStrategy = output.explanation.cleanupStrategy {
-            lines.append("Cleanup strategy: \(cleanupStrategy)")
+            rows.append(("Cleanup strategy", cleanupStrategy))
         }
         if let confidence = output.confidence {
-            lines.append(
-                "Confidence: \(title(for: confidence.level)) "
-                    + "(\(CLIValueFormatter.percent(confidence.value * 100)))"
+            rows.append(
+                (
+                    "Confidence",
+                    "\(title(for: confidence.level)) "
+                        + "(\(CLIValueFormatter.percent(confidence.value * 100)))"
+                )
             )
         } else {
-            lines.append("Confidence: Unavailable")
+            rows.append(("Confidence", "Unavailable"))
         }
         if let risk = output.risk {
-            lines.append("Risk: \(title(for: risk))")
+            rows.append(("Risk", title(for: risk)))
         } else {
-            lines.append("Risk: Unavailable")
+            rows.append(("Risk", "Unavailable"))
         }
-        lines.append(recoverableStorage(output.recoverableStorage))
+        rows.append(
+            ("Recoverable storage", recoverableStorageValue(output.recoverableStorage))
+        )
 
         if let matchedRule = output.matchedRule {
-            lines.append("Matched rule: \(matchedRule.identifier)")
-            lines.append("Rule source: \(title(for: matchedRule.source))")
-            lines.append("Match type: \(matchedRule.matchType ?? "Unavailable")")
+            rows.append(("Matched rule", matchedRule.identifier))
+            rows.append(("Rule source", title(for: matchedRule.source)))
+            rows.append(("Match type", matchedRule.matchType ?? "Unavailable"))
         } else {
-            lines.append("Matched rule: None")
+            rows.append(("Matched rule", "None"))
         }
 
-        lines.append("Explanation source: \(title(for: output.explanation.source))")
-        return lines.joined(separator: "\n")
+        rows.append(
+            ("Explanation source", title(for: output.explanation.source))
+        )
+        return [
+            normalOutput(output),
+            TerminalLayout.section(
+                "Diagnostics",
+                rows: rows
+            ).joined(separator: "\n"),
+        ].joined(separator: "\n\n")
     }
 
     private func recommendationSummary(
@@ -108,16 +149,29 @@ struct ExplainTerminalFormatter: Sendable {
         return recommendations.map(\.kind.rawValue).joined(separator: ",")
     }
 
-    private func recoverableStorage(
+    private func recoverableStorageValue(
         _ recoverableStorage: ExplainRecoverableStorageOutput
     ) -> String {
         guard
             recoverableStorage.availability == .available,
             let bytes = recoverableStorage.bytes
         else {
-            return "Recoverable storage: Unavailable"
+            return "Unavailable"
         }
-        return "Recoverable storage: \(CLIValueFormatter.bytes(bytes))"
+        return CLIValueFormatter.bytes(bytes)
+    }
+
+    private func classificationLead(_ output: ExplainCommandOutput) -> String {
+        switch output.risk {
+        case .safe:
+            "✓ Classified as safe"
+        case .review:
+            "⚠ Review recommended"
+        case .critical:
+            "✖ Critical classification"
+        case nil:
+            "ℹ Classification available"
+        }
     }
 
     private func title(for category: RuleCategory) -> String {

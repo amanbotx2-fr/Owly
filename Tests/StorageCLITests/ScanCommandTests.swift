@@ -95,14 +95,19 @@ final class ScanCommandTests: XCTestCase {
 
         XCTAssertEqual(execution.exitCode, .success)
         XCTAssertTrue(execution.output.contains("Owly Scan"))
-        XCTAssertTrue(execution.output.contains("Path: /fixture"))
-        XCTAssertTrue(execution.output.contains("Analysis duration: 1.25 s"))
-        XCTAssertTrue(execution.output.contains("Logical size: 150 B"))
-        XCTAssertTrue(execution.output.contains("Total nodes: 4"))
-        XCTAssertTrue(execution.output.contains("Analyzed nodes: 1"))
-        XCTAssertTrue(execution.output.contains("Recoverable: 100 B"))
-        XCTAssertTrue(execution.output.contains("safe-to-clean 1"))
-        XCTAssertTrue(execution.output.contains("Highest risk: Safe"))
+        XCTAssertTrue(execution.output.contains("Path"))
+        XCTAssertTrue(execution.output.contains("/fixture"))
+        XCTAssertTrue(execution.output.contains("Duration"))
+        XCTAssertTrue(execution.output.contains("1.25 s"))
+        XCTAssertTrue(execution.output.contains("Logical size"))
+        XCTAssertTrue(execution.output.contains("150 B"))
+        XCTAssertTrue(execution.output.contains("Total"))
+        XCTAssertTrue(execution.output.contains("Analyzed"))
+        XCTAssertTrue(execution.output.contains("Recoverable"))
+        XCTAssertTrue(execution.output.contains("100 B"))
+        XCTAssertTrue(execution.output.contains("Safe to clean"))
+        XCTAssertTrue(execution.output.contains("Highest risk"))
+        XCTAssertTrue(execution.output.contains("Safe"))
     }
 
     func testProgressIsDisplayedAndClearedForTerminalMode() throws {
@@ -161,11 +166,14 @@ final class ScanCommandTests: XCTestCase {
         )
 
         XCTAssertEqual(execution.exitCode, .success)
-        XCTAssertTrue(execution.output.contains("Scan duration: 750 ms"))
-        XCTAssertTrue(execution.output.contains("Files: 2"))
-        XCTAssertTrue(execution.output.contains("Folders: 2"))
-        XCTAssertTrue(execution.output.contains("Unexplained nodes: 4"))
-        XCTAssertTrue(execution.output.contains("Volume capacity: 1000 B"))
+        XCTAssertTrue(execution.output.contains("Scan duration"))
+        XCTAssertTrue(execution.output.contains("750 ms"))
+        XCTAssertTrue(execution.output.contains("Files"))
+        XCTAssertTrue(execution.output.contains("Folders"))
+        XCTAssertTrue(execution.output.contains("Unexplained"))
+        XCTAssertTrue(execution.output.contains("4"))
+        XCTAssertTrue(execution.output.contains("Volume capacity"))
+        XCTAssertTrue(execution.output.contains("1000 B"))
     }
 }
 
@@ -186,10 +194,9 @@ extension ScanCommandTests {
         )
 
         XCTAssertEqual(execution.exitCode, .noInput)
-        XCTAssertEqual(
-            execution.output,
-            "The filesystem item does not exist: /missing"
-        )
+        XCTAssertTrue(execution.output.contains("Error: Path not found"))
+        XCTAssertTrue(execution.output.contains("/missing"))
+        XCTAssertTrue(execution.output.contains("Suggestions:"))
         XCTAssertFalse(execution.output.contains("ScannerError"))
         XCTAssertEqual(progressWriter.finishCount, 1)
     }

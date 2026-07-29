@@ -5,7 +5,22 @@ import StorageCore
 struct CleanCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "clean",
-        abstract: "Plan or explicitly apply deterministic safe cleanup."
+        abstract: "Plan safe cleanup or apply it after mandatory revalidation.",
+        usage: "owly clean [--dry-run | --apply] [options]",
+        discussion: CLIHelp.discussion(
+            description:
+                "Builds a cleanup plan containing only 'Safe to clean' recommendations. "
+                + "Dry-run is the default. '--apply' reanalyzes every item before deletion.",
+            examples: [
+                "owly clean",
+                "owly clean --dry-run",
+                "owly clean --json --pretty",
+                "owly clean --apply --verbose",
+            ],
+            output:
+                "Dry-run prints planned items and estimated recovery. Apply mode reports "
+                + "deleted, skipped, and failed items individually."
+        )
     )
 
     @OptionGroup

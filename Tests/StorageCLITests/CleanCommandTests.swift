@@ -195,16 +195,19 @@ final class CleanCommandTests: XCTestCase {
         let quiet = try execute(cli, arguments: ["clean", "--quiet"])
         let verbose = try execute(cli, arguments: ["clean", "--verbose"])
 
-        XCTAssertTrue(normal.output.hasPrefix("Owly Clean\nMode: Dry run"))
-        XCTAssertTrue(normal.output.contains("Planned items: 3"))
-        XCTAssertTrue(normal.output.contains("Estimated recovery: 900 B"))
-        XCTAssertFalse(normal.output.contains("Plan details:"))
+        XCTAssertTrue(normal.output.hasPrefix("Owly Clean\nℹ Dry run"))
+        XCTAssertTrue(normal.output.contains("Planned items"))
+        XCTAssertTrue(normal.output.contains("3"))
+        XCTAssertTrue(normal.output.contains("Estimated recovery"))
+        XCTAssertTrue(normal.output.contains("900 B"))
+        XCTAssertFalse(normal.output.contains("Details"))
         XCTAssertEqual(
             quiet.output,
             "mode=dry-run root=/workspace planned=3 recoverableBytes=900"
         )
-        XCTAssertTrue(verbose.output.contains("Plan details:"))
-        XCTAssertTrue(verbose.output.contains("Risk: Safe"))
+        XCTAssertTrue(verbose.output.contains("Details"))
+        XCTAssertTrue(verbose.output.contains("Risk"))
+        XCTAssertTrue(verbose.output.contains("Safe"))
     }
 
     func testConflictingModesAndUnknownRecommendationReturnUsage() throws {
@@ -252,6 +255,7 @@ final class CleanCommandTests: XCTestCase {
 
         XCTAssertEqual(execution.exitCode, .noPermission)
         XCTAssertTrue(execution.output.contains("Permission was denied"))
+        XCTAssertFalse(execution.output.contains("Suggestions:"))
         XCTAssertFalse(execution.output.contains("ScannerError"))
     }
 

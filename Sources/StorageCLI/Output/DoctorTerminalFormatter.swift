@@ -14,17 +14,25 @@ struct DoctorTerminalFormatter: Sendable {
     }
 
     private func normalOutput(_ output: DoctorCommandOutput) -> String {
-        [
-            "Owly Doctor",
-            "Path: \(output.path)",
-            "Overall health: \(output.overallHealth.title)",
-            "Health score: \(output.healthScore.value)/100",
-            storageSummary(output.storage),
-            nodeSummary(output.storage),
-            riskSummary(output.risks),
-            recommendationSummary(output.recommendations),
-            warningSummary(output.warnings),
-        ].joined(separator: "\n")
+        TerminalLayout.document(
+            title: "Doctor",
+            lead: healthLead(output.overallHealth),
+            sections: [
+                TerminalLayout.section(
+                    "Health",
+                    rows: [
+                        ("Path", output.path),
+                        ("Overall", output.overallHealth.title),
+                        ("Score", "\(output.healthScore.value)/100"),
+                    ]
+                ),
+                storageSection(output.storage),
+                nodeSection(output.storage),
+                riskSection(output.risks),
+                recommendationSection(output.recommendations),
+                warningSection(output.warnings),
+            ]
+        )
     }
 
     private func quietOutput(_ output: DoctorCommandOutput) -> String {
@@ -44,35 +52,111 @@ struct DoctorTerminalFormatter: Sendable {
     private func verboseOutput(_ output: DoctorCommandOutput) -> String {
         [
             normalOutput(output),
-            "Analysis duration: \(CLIValueFormatter.duration(output.durations.analysisSeconds))",
-            "Scan duration: \(CLIValueFormatter.duration(output.durations.scanSeconds))",
-            confidenceSummary(output.confidence),
-            diskFullnessSummary(output.storage.volumeUsedPercent),
-            "Unexplained nodes: \(output.storage.unknownNodes)",
-            "Recommendation breakdown: \(recommendationValues(output.recommendations))",
-            healthCalculation(output.healthScore),
-        ].joined(separator: "\n")
+            TerminalLayout.section(
+                "Diagnostics",
+                rows: [
+                    (
+                        "Analysis duration",
+                        CLIValueFormatter.duration(output.durations.analysisSeconds)
+                    ),
+                    (
+                        "Scan duration",
+                        CLIValueFormatter.duration(output.durations.scanSeconds)
+                    ),
+                    (
+                        "Confidence",
+                        confidenceValues(output.confidence)
+                    ),
+                    (
+                        "Disk fullness",
+                        diskFullnessValue(output.storage.volumeUsedPercent)
+                    ),
+                    (
+                        "Unexplained nodes",
+                        CLIValueFormatter.count(output.storage.unknownNodes)
+                    ),
+                    (
+                        "Recommendations",
+                        recommendationValues(output.recommendations)
+                    ),
+                    ("Score calculation", healthCalculation(output.healthScore)),
+                ]
+            ).joined(separator: "\n"),
+        ].joined(separator: "\n\n")
     }
 
-    private func storageSummary(_ storage: DoctorStorageOutput) -> String {
-        "Storage: total \(CLIValueFormatter.bytes(storage.logicalBytes)) · "
-            + "recoverable \(CLIValueFormatter.bytes(storage.recoverableBytes)) "
-            + "(\(CLIValueFormatter.percent(storage.recoverablePercent)))"
+    private func healthLead(_ health: DoctorHealthStatus) -> String {
+        switch health {
+        case .healthy:
+            "✓ Healthy"
+        case .needsAttention:
+            "⚠ Needs Attention"
+        case .critical:
+            "✖ Critical"
+        }
     }
 
-    private func nodeSummary(_ storage: DoctorStorageOutput) -> String {
-        "Nodes: files \(storage.fileCount) · folders \(storage.folderCount) · "
-            + "analyzed \(storage.analyzedNodes) · unknown \(storage.unknownNodes)"
+    private func storageSection(_ storage: DoctorStorageOutput) -> [String] {
+        TerminalLayout.section(
+            "Storage",
+            rows: [
+                ("Total", CLIValueFormatter.bytes(storage.logicalBytes)),
+                (
+                    "Recoverable",
+                    CLIValueFormatter.bytes(storage.recoverableBytes)
+                ),
+                (
+                    "Recoverable percent",
+                    CLIValueFormatter.percent(storage.recoverablePercent)
+                ),
+            ]
+        )
     }
 
-    private func riskSummary(_ risks: DoctorRiskSummaryOutput) -> String {
-        "Risks: critical \(risks.critical) · review \(risks.review) · safe \(risks.safe)"
+    private func nodeSection(_ storage: DoctorStorageOutput) -> [String] {
+        TerminalLayout.section(
+            "Nodes",
+            rows: [
+                ("Files", CLIValueFormatter.count(storage.fileCount)),
+                ("Folders", CLIValueFormatter.count(storage.folderCount)),
+                ("Analyzed", CLIValueFormatter.count(storage.analyzedNodes)),
+                ("Unknown", CLIValueFormatter.count(storage.unknownNodes)),
+            ]
+        )
     }
 
-    private func recommendationSummary(
+    private func riskSection(_ risks: DoctorRiskSummaryOutput) -> [String] {
+        TerminalLayout.section(
+            "Risk",
+            rows: [
+                ("Critical", CLIValueFormatter.count(risks.critical)),
+                ("Review", CLIValueFormatter.count(risks.review)),
+                ("Safe", CLIValueFormatter.count(risks.safe)),
+            ]
+        )
+    }
+
+    private func recommendationSection(
         _ recommendations: DoctorRecommendationSummaryOutput
-    ) -> String {
-        "Recommendations: \(recommendationValues(recommendations))"
+    ) -> [String] {
+        TerminalLayout.section(
+            "Recommendations",
+            rows: [
+                (
+                    "Safe to clean",
+                    CLIValueFormatter.count(recommendations.safeToClean)
+                ),
+                (
+                    "Requires review",
+                    CLIValueFormatter.count(recommendations.requiresReview)
+                ),
+                ("Keep", CLIValueFormatter.count(recommendations.keep)),
+                (
+                    "System managed",
+                    CLIValueFormatter.count(recommendations.systemManaged)
+                ),
+            ]
+        )
     }
 
     private func recommendationValues(
@@ -86,30 +170,36 @@ struct DoctorTerminalFormatter: Sendable {
         ].joined(separator: " · ")
     }
 
-    private func warningSummary(_ warnings: [DoctorWarningOutput]) -> String {
+    private func warningSection(_ warnings: [DoctorWarningOutput]) -> [String] {
         guard !warnings.isEmpty else {
-            return "Warnings: None"
+            return TerminalLayout.section(
+                "Warnings",
+                lines: ["None"]
+            )
         }
-        let messages = warnings.map(\.message).joined(separator: " | ")
-        return "Warnings: \(messages)"
+        return TerminalLayout.section(
+            "Warnings",
+            lines: warnings.map {
+                "⚠ \($0.message)"
+            }
+        )
     }
 
-    private func confidenceSummary(_ confidence: DoctorConfidenceSummaryOutput) -> String {
-        "Confidence distribution: high \(confidence.high) · medium \(confidence.medium) · "
-            + "low \(confidence.low)"
+    private func confidenceValues(_ confidence: DoctorConfidenceSummaryOutput) -> String {
+        "high \(confidence.high) · medium \(confidence.medium) · low \(confidence.low)"
     }
 
-    private func diskFullnessSummary(_ volumeUsedPercent: Double?) -> String {
+    private func diskFullnessValue(_ volumeUsedPercent: Double?) -> String {
         guard let volumeUsedPercent else {
-            return "Disk fullness: unavailable"
+            return "Unavailable"
         }
-        return "Disk fullness: \(CLIValueFormatter.percent(volumeUsedPercent))"
+        return CLIValueFormatter.percent(volumeUsedPercent)
     }
 
     private func healthCalculation(_ score: DoctorHealthScoreOutput) -> String {
         let penalties = score.penalties
         return
-            "Health score calculation: \(score.base)"
+            "\(score.base)"
             + " - critical-risk \(penalties.criticalRisk)"
             + " - review-required \(penalties.reviewRequired)"
             + " - unknown-ownership \(penalties.unknownOwnership)"

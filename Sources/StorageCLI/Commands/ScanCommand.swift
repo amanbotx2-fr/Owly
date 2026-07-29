@@ -6,7 +6,25 @@ import StorageCore
 struct ScanCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "scan",
-        abstract: "Inspect storage rooted at a path."
+        abstract: "Analyze storage usage, classifications, risks, and recovery opportunities.",
+        usage: """
+            owly scan [<path>] [options]
+            owly scan --path <path> [options]
+            """,
+        discussion: CLIHelp.discussion(
+            description:
+                "Runs Owly's complete deterministic analysis for a file or directory. "
+                + "The current directory is used when no path is supplied.",
+            examples: [
+                "owly scan ~",
+                "owly scan ~/Downloads",
+                "owly scan --json",
+                "owly scan ~/Library --verbose --no-color",
+            ],
+            output:
+                "Prints storage totals, analyzed nodes, recovery opportunities, "
+                + "recommendation counts, highest risk, and elapsed time."
+        )
     )
 
     @OptionGroup
@@ -15,7 +33,10 @@ struct ScanCommand: ContextualCommand {
     @Argument(help: "The file or directory to analyze. Defaults to the current directory.")
     var path: String?
 
-    @Option(name: .customLong("path"), help: "Select the analysis path.")
+    @Option(
+        name: .customLong("path"),
+        help: "Select the analysis path. Retained for compatibility with earlier releases."
+    )
     var pathOption: String?
 
     var frameworkCommandName: String {
