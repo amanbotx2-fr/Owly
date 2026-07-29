@@ -2,7 +2,6 @@ class Owly < Formula
   desc "Developer-first macOS storage intelligence CLI"
   homepage "https://github.com/amanbotx2-fr/Owly"
   url "https://github.com/amanbotx2-fr/Owly/releases/download/v1.0.0/owly-1.0.0-universal-apple-darwin.tar.gz"
-  version "1.0.0"
   sha256 "580b78ccd3c07e3770035352028906e45b2c42e2a76db41c453d750f568a8e04"
   license "MIT"
 
