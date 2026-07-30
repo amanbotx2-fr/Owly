@@ -226,6 +226,21 @@ overrides it as Review, and only a separately documented cache or log child can 
 User-selected VM files outside documented managed roots remain unknown. The pack adds no filename
 heuristics, wildcard pattern, filesystem traversal, engine branch, or precedence change.
 
+The bundled AI & Machine Learning pack is another immutable registry input. It covers documented
+storage for Ollama, LM Studio, ComfyUI Desktop, AUTOMATIC1111, InvokeAI, Hugging Face Hub,
+Transformers, PyTorch Hub, TensorFlow Hub, Whisper, and Open WebUI. Dedicated application caches
+and logs may resolve to Safe; downloaded models, checkpoints, LoRAs, embeddings, and modules
+resolve to Review; configuration, credentials, preferences, extensions, databases, and persistent
+Open WebUI data resolve to Keep.
+
+AI tools frequently allow user-selected model, project, and output roots. Those locations remain
+unknown. The modern Hugging Face Hub cache also combines model, dataset, and Space repositories
+beneath one prefix. Because the version-one path language supports only exact and directory-prefix
+patterns, the registry deliberately does not classify that mixed root. Dedicated Xet cache and
+authentication paths can still be recognized without guessing. This preserves the invariant that
+datasets, notebooks, training output, experiments, custom repositories, and arbitrary model
+folders cannot become cleanup candidates through lexical inference.
+
 Rules remain lexical and environment-independent. During bundled resolution, `StorageEngine` may
 derive a second `~/` candidate for a node inside the current user's home directory. This alias is
 used only for matching; `ScanNode`, `Tree`, `RuleMatch`, and public analysis paths retain their

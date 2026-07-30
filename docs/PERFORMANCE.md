@@ -127,21 +127,21 @@ The benchmark performs ten iterations at each size and validates a stable consum
 Absolute results remain hardware-specific; the approximately linear scaling is the relevant
 signal. Rule fixtures are created outside the measured interval.
 
-The production knowledge-base benchmark loads the actual 137 bundled JSON resources: 39 browser
+The production knowledge-base benchmark loads the actual 159 bundled JSON resources: 39 browser
 rules, 12 Apple Development rules, 22 third-party Developer Tools rules, 29 Package Managers
-rules, and 35 Containers & Virtualization rules. The Package Managers coverage also reuses three
-Gradle rules already counted in the Developer Tools pack. The benchmark validates complete
-metadata and 316 path patterns, compiles them, and constructs the registry indexes. The previous
-102-rule baseline averaged 8.096 ms over ten iterations (12,599 rules per second). The current
-release-mode run averaged 9.906 ms over ten iterations (13,830 rules per second). Registry
-throughput improved while the production knowledge base grew by 34.3%. This cost remains small
-compared with a real filesystem scan, and resolution reuses compiled patterns without parsing
-them per node.
+rules, 35 Containers & Virtualization rules, and 22 AI & Machine Learning rules. The Package
+Managers coverage also reuses three Gradle rules already counted in the Developer Tools pack.
+The benchmark validates complete metadata and 348 path patterns, compiles them, and constructs
+the registry indexes. The previous 137-rule baseline averaged 9.906 ms over ten iterations
+(13,830 rules per second). The July 30, 2026 release-mode run averaged 11.381 ms over ten
+iterations (13,971 rules per second). Registry throughput improved while the production knowledge
+base grew by 16.1%. This cost remains small compared with a real filesystem scan, and resolution
+reuses compiled patterns without parsing them per node.
 
-A second release-mode guard resolves all 137 rules against 100,000 synthetic nodes while emitting
-a match for every node. The previous 102-rule baseline averaged 1,292.605 ms (77,363 nodes per
-second). The current run averaged 1,704.194 ms (58,679 nodes per second). The 31.8% duration
-increase accompanies 27.9% more compiled path patterns. This intentionally match-heavy workload
+A second release-mode guard resolves all 159 rules against 100,000 synthetic nodes while emitting
+a match for every node. The previous 137-rule baseline averaged 1,704.194 ms (58,679 nodes per
+second). The current run averaged 1,896.534 ms (52,728 nodes per second). The 11.3% duration
+increase accompanies 10.1% more compiled path patterns. This intentionally match-heavy workload
 provides an upper-bound regression signal; adding the knowledge pack does not add a scan pass,
 JSON parse, compilation step, or filesystem access during resolution.
 

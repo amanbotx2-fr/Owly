@@ -1,0 +1,28 @@
+{
+  "id": "hugging-face-xet-cache",
+  "schemaVersion": 2,
+  "displayName": "Hugging Face Xet Cache",
+  "application": "Hugging Face Hub",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Hugging Face",
+  "category": "cache",
+  "description": "Reconstructable Xet chunk and shard cache used by Hugging Face Hub downloads.",
+  "purpose": "Speeds repeated downloads by retaining reusable byte ranges and metadata.",
+  "explanation": "Hugging Face documents this as the dedicated Xet cache beneath HF_HOME and describes it as removable cache data.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove the cache when space is needed; later Hub downloads recreate required chunks.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cache/huggingface/xet/"
+  ],
+  "references": [
+    "https://huggingface.co/docs/huggingface_hub/guides/manage-cache",
+    "https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables"
+  ]
+}

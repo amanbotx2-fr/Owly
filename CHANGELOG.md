@@ -61,6 +61,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   metadata, schema-version compatibility, registry indexes, deterministic loading, precedence,
   persistent-data safety, unknown custom-disk safety, explanations, and end-to-end absolute-path
   analysis.
+- A 22-rule AI & Machine Learning knowledge pack covering Ollama, LM Studio, ComfyUI,
+  AUTOMATIC1111, InvokeAI, Hugging Face Hub, Transformers, PyTorch Hub, TensorFlow Hub, Whisper,
+  and Open WebUI.
+- Conservative AI-tool classifications for dedicated application caches and logs, downloaded
+  model stores, checkpoints, LoRAs, embeddings, configuration, authentication, and persistent
+  user data.
+- AI & Machine Learning regression tests covering every requested tool, complete metadata,
+  schema-version compatibility, registry indexes, deterministic loading, precedence,
+  downloaded-model review boundaries, protected credentials and settings, mixed-cache safety,
+  unknown project and dataset safety, explanations, and end-to-end absolute-path analysis.
 
 ### Improved
 
@@ -73,7 +83,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   paths without changing `PathMatcher` semantics or stored analysis paths.
 - Bundled rule documentation now explains Apple developer artifact coverage, review boundaries,
   protected data, and the exact/prefix-only safety policy for user-selected project locations.
-- Bundled rule documentation and performance baselines now cover 137 production rules and 316
+- Bundled rule documentation and performance baselines now cover 159 production rules and 348
   compiled path patterns without adding reparsing, rule-engine branches, or filesystem passes.
 
 ## [1.0.0] - 2026-07-29

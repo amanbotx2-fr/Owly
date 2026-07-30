@@ -1,0 +1,27 @@
+{
+  "id": "lm-studio-configuration",
+  "schemaVersion": 2,
+  "displayName": "LM Studio Configuration",
+  "application": "LM Studio",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "LM Studio",
+  "category": "application-data",
+  "description": "LM Studio configuration, presets, and user-managed application data.",
+  "purpose": "Preserves model-location settings, presets, preferences, and other user configuration.",
+  "explanation": "LM Studio uses this home-directory root for user-managed application data and configuration.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory; remove individual downloaded models only after reviewing them.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.lmstudio/"
+  ],
+  "references": [
+    "https://lmstudio.ai/docs/app/presets"
+  ]
+}

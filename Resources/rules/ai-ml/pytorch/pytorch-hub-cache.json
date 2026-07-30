@@ -1,0 +1,27 @@
+{
+  "id": "pytorch-hub-cache",
+  "schemaVersion": 2,
+  "displayName": "PyTorch Hub Cache",
+  "application": "PyTorch Hub",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "PyTorch Foundation",
+  "category": "application-data",
+  "description": "Downloaded PyTorch Hub repositories, checkpoints, and trusted-repository state.",
+  "purpose": "Reuses model code and weights without downloading them for every Hub invocation.",
+  "explanation": "PyTorch documents this directory as the default Hub cache, which can contain model weights and trusted-repository state.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review the cache before removal because redownloading may be costly and trusted-repository state may be present.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cache/torch/hub/"
+  ],
+  "references": [
+    "https://docs.pytorch.org/docs/stable/hub.html"
+  ]
+}

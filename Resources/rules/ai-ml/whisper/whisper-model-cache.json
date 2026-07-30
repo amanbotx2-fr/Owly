@@ -1,0 +1,27 @@
+{
+  "id": "whisper-model-cache",
+  "schemaVersion": 2,
+  "displayName": "Whisper Model Cache",
+  "application": "Whisper",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "OpenAI",
+  "category": "application-data",
+  "description": "Downloaded Whisper model checkpoints in the command-line tool's default model directory.",
+  "purpose": "Makes speech-recognition model weights available without downloading them for each transcription.",
+  "explanation": "Whisper documents this directory as the default location used to save downloaded model files.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review model size and network availability before removal; missing checkpoints must be downloaded again.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cache/whisper/"
+  ],
+  "references": [
+    "https://github.com/openai/whisper/blob/main/whisper/transcribe.py"
+  ]
+}

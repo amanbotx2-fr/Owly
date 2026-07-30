@@ -1,0 +1,27 @@
+{
+  "id": "comfyui-desktop-configuration",
+  "schemaVersion": 2,
+  "displayName": "ComfyUI Desktop Configuration",
+  "application": "ComfyUI",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Comfy Org",
+  "category": "application-data",
+  "description": "ComfyUI Desktop configuration and model-location preferences on macOS.",
+  "purpose": "Preserves application settings and the user-selected paths used to locate models and custom nodes.",
+  "explanation": "ComfyUI documents this Application Support directory as the location of its macOS Desktop configuration.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory because removing it can discard application settings and model-location configuration.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/ComfyUI/"
+  ],
+  "references": [
+    "https://docs.comfy.org/installation/desktop/macos"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "ollama-models",
+  "schemaVersion": 2,
+  "displayName": "Ollama Model Store",
+  "application": "Ollama",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Ollama",
+  "category": "application-data",
+  "description": "Downloaded model manifests and blobs in Ollama's default macOS model store.",
+  "purpose": "Provides local model weights used by Ollama for inference.",
+  "explanation": "Ollama documents this directory as the default model location on macOS.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review installed models and prefer Ollama's model-removal command so only unwanted models are removed.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.ollama/models/"
+  ],
+  "references": [
+    "https://docs.ollama.com/faq"
+  ]
+}

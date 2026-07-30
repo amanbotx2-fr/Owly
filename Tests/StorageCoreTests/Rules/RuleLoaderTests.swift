@@ -208,8 +208,8 @@ final class RuleLoaderTests: XCTestCase {
     func testBundledRulesDirectoryLoadsWithoutTreatingReadmeAsRule() throws {
         let rules = try loader.loadBundledRules()
 
-        XCTAssertEqual(rules.count, 137)
-        XCTAssertEqual(rules.first?.id, "arc-authentication-data")
+        XCTAssertEqual(rules.count, 159)
+        XCTAssertEqual(rules.first?.id, "a1111-checkpoints")
         XCTAssertEqual(rules.last?.id, "yarn-user-data")
         XCTAssertTrue(rules.allSatisfy { $0.schemaVersion == .version2 })
     }

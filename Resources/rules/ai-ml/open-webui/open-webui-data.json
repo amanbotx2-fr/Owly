@@ -1,0 +1,27 @@
+{
+  "id": "open-webui-data",
+  "schemaVersion": 2,
+  "displayName": "Open WebUI Persistent Data",
+  "application": "Open WebUI",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Open WebUI",
+  "category": "user-data",
+  "description": "Open WebUI's default persistent data directory for a local Python installation.",
+  "purpose": "Stores chats, accounts, settings, uploaded files, databases, and related application state.",
+  "explanation": "Open WebUI warns that deleting this directory removes persistent user data, including chats and accounts.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory and use documented backup or migration procedures before making changes.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.open-webui/"
+  ],
+  "references": [
+    "https://docs.openwebui.com/getting-started/quick-start/"
+  ]
+}

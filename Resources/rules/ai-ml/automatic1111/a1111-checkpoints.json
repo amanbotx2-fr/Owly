@@ -1,0 +1,27 @@
+{
+  "id": "a1111-checkpoints",
+  "schemaVersion": 2,
+  "displayName": "AUTOMATIC1111 Checkpoints",
+  "application": "Stable Diffusion WebUI (AUTOMATIC1111)",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "AUTOMATIC1111",
+  "category": "application-data",
+  "description": "Stable Diffusion checkpoints stored by the standard home-directory WebUI checkout.",
+  "purpose": "Provides the model weights used to generate images.",
+  "explanation": "AUTOMATIC1111 documents this directory as the default checkpoint location inside its standard WebUI checkout.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review checkpoints individually and keep any model that would be expensive or impossible to download again.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/stable-diffusion-webui/models/Stable-diffusion/"
+  ],
+  "references": [
+    "https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/Change-model-folder-location"
+  ]
+}

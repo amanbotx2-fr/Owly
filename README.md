@@ -80,7 +80,7 @@ and estimates. You remain responsible for the final decision.
 | --- | --- | --- |
 | ✓ | Storage intelligence | Structured analysis over files, folders, ownership, risk, and recovery |
 | ✓ | Explainable recommendations | Rule-backed descriptions without AI-generated claims |
-| ✓ | Developer knowledge packs | Conservative browser, Apple development, IDE, package-manager, container, and VM classifications |
+| ✓ | Developer knowledge packs | Conservative browser, Apple development, IDE, package-manager, container, VM, and AI-tool classifications |
 | ✓ | Deterministic analysis | The same inputs and rules produce the same ordered result |
 | ✓ | Safe cleanup planning | Dry-run by default, strict eligibility, and apply-time revalidation |
 | ✓ | Storage health reports | A documented, repeatable health score and actionable warnings |
@@ -903,6 +903,40 @@ The pack uses protected application roots with more-specific Review and Safe
 children. This allows deterministic precedence to recognize known storage without
 making Docker credentials, VM configuration, licenses, or user-created virtual
 machines cleanup candidates.
+
+The bundled AI & Machine Learning pack recognizes documented storage for Ollama,
+LM Studio, ComfyUI Desktop, AUTOMATIC1111, InvokeAI, Hugging Face Hub,
+Transformers, PyTorch Hub, TensorFlow Hub, Whisper, and Open WebUI:
+
+| AI or machine-learning storage | Owly classification |
+| --- | --- |
+| Ollama application caches and logs | Safe to clean |
+| Hugging Face Xet chunk and shard cache | Safe to clean |
+| Ollama and LM Studio downloaded models | Review |
+| AUTOMATIC1111 checkpoints, LoRAs, and embeddings | Review |
+| InvokeAI model download cache | Safe to clean |
+| InvokeAI managed models | Review |
+| Transformers legacy models, PyTorch Hub checkpoints, TensorFlow Hub modules, and Whisper models | Review |
+| Configuration, credentials, preferences, extensions, databases, and Open WebUI data | Keep |
+| User-selected model roots, datasets, notebooks, experiments, training output, and projects | Unknown |
+
+Model storage is intentionally review-only. Model weights can be large, expensive
+to download, required for offline work, or uniquely trained by the user. Owly
+therefore never places downloaded checkpoints, LoRAs, embeddings, or Hub modules
+in an automatic cleanup plan.
+
+Some tools let users select arbitrary installation or model roots. ComfyUI Desktop
+stores its path configuration in a documented macOS Application Support directory,
+but the selected model root itself remains unknown. AUTOMATIC1111 and InvokeAI
+rules cover only their documented standard home-directory layouts. Custom checkouts
+and custom roots are not inferred.
+
+The modern Hugging Face Hub directory deliberately remains unknown because it
+colocates model, dataset, and Space repositories beneath one prefix. Owly's
+exact-and-prefix pattern contract cannot distinguish those repository kinds
+without wildcard or filename heuristics, so it protects the entire mixed root
+instead of misclassifying datasets. Dedicated Xet cache and authentication paths
+remain independently recognizable.
 
 ## Performance
 

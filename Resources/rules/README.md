@@ -441,6 +441,58 @@ to Review, while dedicated cache or log children resolve to Safe through the exi
 component-depth precedence algorithm. This adds no wildcard behavior, filesystem traversal, or
 runtime-state inspection.
 
+## AI & Machine Learning Rule Pack
+
+The bundled AI & Machine Learning pack contains 22 schema-version-two rules covering:
+
+- Ollama and LM Studio
+- ComfyUI Desktop and Stable Diffusion WebUI (AUTOMATIC1111)
+- InvokeAI
+- Hugging Face Hub and Transformers
+- PyTorch Hub and TensorFlow Hub
+- Whisper
+- Open WebUI
+
+Only documented defaults and stable application-owned locations are matched:
+
+| Tool | Recognized storage | Risk | Recommendation |
+| --- | --- | --- | --- |
+| Ollama | macOS application caches and diagnostic logs | `safe` | Safe to clean |
+| Hugging Face Hub | Dedicated Xet chunk and shard cache | `safe` | Safe to clean |
+| Ollama and LM Studio | Downloaded model stores | `review` | Review |
+| AUTOMATIC1111 | Checkpoints, LoRAs, and textual-inversion embeddings | `review` | Review |
+| InvokeAI | Dedicated model download cache | `safe` | Safe to clean |
+| InvokeAI | Managed models | `review` | Review |
+| Transformers | Legacy downloaded-model caches | `review` | Review |
+| PyTorch Hub and TensorFlow Hub | Downloaded repositories, checkpoints, and modules | `review` | Review |
+| Whisper | Downloaded speech-recognition checkpoints | `review` | Review |
+| All supported tools | Configuration, credentials, preferences, extensions, and databases | `critical` | Keep |
+| Open WebUI | Chats, accounts, settings, uploads, and persistent data | `critical` | Keep |
+
+Downloaded models always require review. They can be large, needed for offline work, expensive to
+retrieve again, or created by the user. No model, checkpoint, LoRA, embedding, or module rule sets
+`safeToDelete` to `true`.
+
+The pack intentionally leaves configurable and mixed locations unknown:
+
+- ComfyUI Desktop lets the user choose model and custom-node roots. Owly recognizes the documented
+  macOS configuration root but does not follow or guess the configured paths.
+- AUTOMATIC1111 and InvokeAI rules cover only their documented standard home-directory layouts.
+  Custom checkouts, relocated data directories, and custom model roots remain unknown.
+- The modern Hugging Face Hub root stores `models--`, `datasets--`, and `spaces--` repositories
+  together. Exact and directory-prefix patterns cannot distinguish those kinds without filename
+  heuristics or wildcards, so the mixed `hub` root remains unknown. Dedicated Xet cache and token
+  files remain independently recognizable.
+- Open WebUI's data directory combines chats, accounts, uploads, databases, settings, and cache.
+  The documented default is therefore a protected Keep root, not a cache cleanup target.
+- notebooks, datasets, training outputs, experiments, Python projects, arbitrary model
+  directories, custom repositories, and research data remain unknown.
+
+Protected Ollama and LM Studio roots are broad Keep fallbacks. Their more-specific documented
+model children resolve to Review, and Ollama's dedicated cache and log children resolve to Safe
+through the unchanged component-depth precedence algorithm. The pack adds no filesystem pass,
+wildcard, regular expression, filename heuristic, runtime parsing, or precedence branch.
+
 ## Version 1 Raw Rule Resolution
 
 Validated rules are compiled before resolution. Compilation parses every path pattern once and
