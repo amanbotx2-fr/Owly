@@ -1,0 +1,27 @@
+{
+  "id": "chromium-profile-data",
+  "schemaVersion": 2,
+  "displayName": "Chromium User Profiles",
+  "application": "Chromium",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Chromium project",
+  "category": "application-data",
+  "description": "Persistent Chromium profiles containing preferences, extensions, bookmarks, history, and site data.",
+  "purpose": "Stores the durable state that makes up one or more Chromium user profiles.",
+  "explanation": "This directory contains persistent browser profiles and may include bookmarks, history, extensions, preferences, and credentials.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory. Remove unwanted profiles from Chromium profile settings instead of deleting files manually.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Chromium/"
+  ],
+  "references": [
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+  ]
+}

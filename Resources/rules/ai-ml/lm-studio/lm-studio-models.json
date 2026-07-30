@@ -1,0 +1,27 @@
+{
+  "id": "lm-studio-models",
+  "schemaVersion": 2,
+  "displayName": "LM Studio Model Store",
+  "application": "LM Studio",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "LM Studio",
+  "category": "application-data",
+  "description": "Downloaded language models in LM Studio's default model directory.",
+  "purpose": "Makes local language models available for inference in LM Studio.",
+  "explanation": "LM Studio documents this directory as its default model-storage location.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review models individually and remove them through LM Studio when they are no longer needed.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.lmstudio/models/"
+  ],
+  "references": [
+    "https://lmstudio.ai/docs/app/advanced/import-model"
+  ]
+}

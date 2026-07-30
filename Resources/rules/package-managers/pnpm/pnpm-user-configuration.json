@@ -1,0 +1,29 @@
+{
+  "id": "pnpm-user-configuration",
+  "schemaVersion": 2,
+  "displayName": "pnpm User Configuration",
+  "application": "pnpm",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "pnpm",
+  "category": "application-data",
+  "description": "pnpm's global configuration and persistent update-check state.",
+  "purpose": "Configures package-manager behavior and preserves user-level pnpm state.",
+  "explanation": "pnpm stores global configuration separately from its replaceable cache and package store.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data; edit package-manager settings through pnpm config.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.config/pnpm/",
+    "~/.pnpm-state/"
+  ],
+  "references": [
+    "https://pnpm.io/settings",
+    "https://pnpm.io/settings#statedir"
+  ]
+}

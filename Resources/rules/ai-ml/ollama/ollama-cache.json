@@ -1,0 +1,28 @@
+{
+  "id": "ollama-cache",
+  "schemaVersion": 2,
+  "displayName": "Ollama Application Cache",
+  "application": "Ollama",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Ollama",
+  "category": "cache",
+  "description": "Reconstructable cache data used by the Ollama macOS application.",
+  "purpose": "Speeds application startup and repeated access to downloaded support data.",
+  "explanation": "Ollama identifies these macOS Library directories as application caches during its documented uninstall procedure.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Ollama before removal; the application recreates required cache data.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/com.electron.ollama/",
+    "~/Library/Caches/ollama/"
+  ],
+  "references": [
+    "https://docs.ollama.com/macos"
+  ]
+}

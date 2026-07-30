@@ -50,4 +50,38 @@ public struct RuleCompiler: Sendable {
     public func compile(_ rules: [Rule]) throws -> [CompiledRule] {
         try rules.map(compile)
     }
+
+    func compile(
+        _ rule: Rule,
+        parsedPatterns: [PathPattern]
+    ) throws -> CompiledRule {
+        guard !rule.pathPatterns.isEmpty else {
+            throw RuleResolverError.missingPathPatterns(ruleID: rule.id)
+        }
+        guard parsedPatterns.count == rule.pathPatterns.count else {
+            throw RuleResolverError.missingPathPatterns(ruleID: rule.id)
+        }
+
+        var indexedPatterns: [CompiledRule.IndexedPattern] = []
+        indexedPatterns.reserveCapacity(parsedPatterns.count)
+
+        for (index, pattern) in parsedPatterns.enumerated() {
+            guard pattern.original == rule.pathPatterns[index] else {
+                throw RuleResolverError.invalidPathPattern(
+                    ruleID: rule.id,
+                    patternIndex: index,
+                    pattern: rule.pathPatterns[index],
+                    reason: .malformedPrefix(pattern: rule.pathPatterns[index])
+                )
+            }
+            indexedPatterns.append(
+                CompiledRule.IndexedPattern(
+                    index: index,
+                    pattern: pattern
+                )
+            )
+        }
+
+        return CompiledRule(rule: rule, patterns: indexedPatterns)
+    }
 }

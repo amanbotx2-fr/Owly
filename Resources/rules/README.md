@@ -10,26 +10,25 @@ Each rule describes a known application, tool, or system component so Owly can e
 Resources/
 └── rules/
     ├── README.md
-    ├── xcode.json
-    ├── docker.json
-    ├── node.json
-    ├── flutter.json
-    ├── cursor.json
+    ├── browsers/
+    ├── developer-tools/
+    ├── package-managers/
+    ├── media/
     └── ...
 ```
 
-## One Rule File Per Application
+## One Rule File Per Classification
 
-Each application or technology should have its own JSON file.
+Each independently classified storage location should have its own JSON file. Keeping cache,
+session, authentication, and profile data separate lets precedence select the most specific safe
+classification while a protected profile-root rule remains as a conservative fallback.
 
 Examples:
 
-- xcode.json
-- docker.json
-- node.json
-- flutter.json
-- whatsapp.json
-- spotify.json
+- chrome-cache.json
+- chrome-session-storage.json
+- chrome-authentication-data.json
+- chrome-profile-data.json
 
 ## Rule Principles
 
@@ -45,45 +44,88 @@ Rules never scan the disk.
 
 They only describe known paths and their meaning.
 
-## Schema Version
+## Schema Versions
 
 Every rule file must contain:
 
 ```json
 {
-  "schemaVersion": 1
+  "schemaVersion": 2
 }
 ```
 
-Future schema changes must increment this version.
+Schema version 2 is current. Schema version 1 remains fully supported and is adapted to complete
+metadata in memory, so existing rule files do not need to change immediately.
 
-## Version 1 Schema
+## Version 2 Schema
 
-Version 1 uses one flat JSON document per rule:
+Version 2 adds explicit knowledge-base metadata while retaining the version-one matching fields:
 
 ```json
 {
-  "id": "xcode-derived-data",
-  "schemaVersion": 1,
-  "application": "Xcode",
-  "owner": "Apple",
-  "category": "build-artifact",
-  "purpose": "Stores intermediate build products.",
-  "explanation": "Xcode recreates Derived Data while building projects.",
+  "id": "example-developer-cache",
+  "schemaVersion": 2,
+  "displayName": "Example Developer Cache",
+  "application": "Example Developer Tool",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Example Developer Tool",
+  "category": "cache",
+  "description": "Reproducible cache data created by an example developer tool.",
+  "purpose": "Stores reusable development cache entries.",
+  "explanation": "The owning tool recreates this cache when required.",
   "riskLevel": "safe",
-  "cleanupStrategy": "Remove selected Derived Data directories.",
+  "cleanupStrategy": "Remove selected cache entries.",
   "confidence": 0.98,
   "safeToDelete": true,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0",
+    "maximum": null
+  },
   "pathPatterns": [
-    "~/Library/Developer/Xcode/DerivedData/"
-  ],
-  "references": [
-    "https://developer.apple.com/documentation/xcode"
+    "~/Library/Caches/com.example.developer-tool/"
   ]
 }
 ```
 
-`references` is optional. Every other version 1 field is required.
+`references` remains optional. All other version-two fields are required.
+
+Metadata semantics:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stable rule identifier, unique across the complete registry |
+| `displayName` | Human-readable rule name |
+| `application` | Application or technology represented by the rule |
+| `version` | Independent content version of the rule |
+| `author` | Person or organization maintaining the rule |
+| `category` | Stable Owly storage category |
+| `description` | Concise description for rule inspection |
+| `confidence` | Deterministic author declaration from `0...1` |
+| `riskLevel` | `safe`, `review`, or `critical` |
+| `supportedMacOSVersions` | Optional lower and upper compatibility boundaries |
+| `priority` | Metadata priority from `0...1000`; it does not change v2 precedence |
+
+macOS version boundaries use one to three numeric components, for example `13`, `14.4`, or
+`15.0.1`. A `null` boundary is open-ended.
+
+## Version 1 Compatibility
+
+Version-one documents retain their original flat schema and encoded representation. When loaded,
+Owly exposes complete metadata using deterministic compatibility values:
+
+| Metadata | Version-one adaptation |
+| --- | --- |
+| Display name | `application` |
+| Rule version | `1.0.0` |
+| Author | `owner` |
+| Supported macOS versions | Open-ended |
+| Description | `explanation` |
+| Priority | `0` |
+
+Version-one files continue to decode, validate, compile, match, and resolve with their original
+behavior. New rules should use schema version 2.
 
 Supported categories:
 
@@ -108,9 +150,9 @@ Supported risk levels:
 
 `cleanupStrategy` is descriptive metadata only. It does not execute cleanup.
 
-## Version 1 Path Patterns
+## Supported Path Patterns
 
-Version 1 supports two pattern kinds:
+Both supported schemas use the same two pattern kinds:
 
 - Exact paths, such as `~/Library/Application Support/Docker`
 - Directory prefixes, such as `~/Library/Developer/Xcode/`
@@ -121,11 +163,11 @@ exact path.
 Patterns must begin with `/` or `~/`. They cannot contain duplicated separators, `.` or `..` path
 components, control characters, or syntax reserved for future matching features.
 
-Version 1 does not support wildcards, glob syntax, regular expressions, or exclusions. It also does
-not normalize paths, expand `~`, resolve symbolic links, or access the filesystem. Rule-matching
-semantics belong to a later milestone.
+The current pattern engine does not support wildcards, glob syntax, regular expressions, or
+exclusions. It also does not normalize paths, expand `~`, resolve symbolic links, or access the
+filesystem. Rule-matching remains purely lexical.
 
-## Version 1 Path Matching
+## Path Matching
 
 Path matching is case-sensitive and purely lexical.
 
@@ -136,6 +178,320 @@ Path matching is case-sensitive and purely lexical.
 
 The matcher does not validate or modify candidate paths. It does not normalize paths, expand `~`,
 resolve symbolic links, change separators, use regular expressions, or access the filesystem.
+
+Bundled resolution may additionally compare a scanned absolute path with a lexical `~/` alias when
+the path is inside the current user's home directory. The standalone pattern parser and matcher
+remain environment-independent: they neither query the home directory nor expand a pattern.
+
+## Browser Rule Pack
+
+The bundled browser pack contains 39 schema-version-two rules covering:
+
+- Google Chrome
+- Chromium
+- Microsoft Edge
+- Brave
+- Firefox
+- Safari
+- Arc
+
+The pack uses stable macOS storage roots and exact or directory-prefix patterns only:
+
+| Browser | Principal recognized roots |
+| --- | --- |
+| Chrome | `~/Library/Application Support/Google/Chrome/`, `~/Library/Caches/Google/Chrome/` |
+| Chromium | `~/Library/Application Support/Chromium/`, `~/Library/Caches/Chromium/` |
+| Edge | `~/Library/Application Support/Microsoft Edge/`, `~/Library/Caches/Microsoft Edge/` |
+| Brave | `~/Library/Application Support/BraveSoftware/Brave-Browser/`, `~/Library/Caches/BraveSoftware/Brave-Browser/` |
+| Firefox | `~/Library/Application Support/Firefox/`, `~/Library/Caches/Firefox/` |
+| Safari | `~/Library/Safari/`, `~/Library/Containers/com.apple.Safari/` |
+| Arc | `~/Library/Application Support/Arc/User Data/`, `~/Library/Caches/company.thebrowser.Browser/` |
+
+Safety is deliberately conservative:
+
+| Storage class | Risk | Cleanup recommendation |
+| --- | --- | --- |
+| Reproducible cache, GPU cache, and browser crash data | `safe` | Safe to clean |
+| Session data and `~/Downloads/` | `review` | Requires review |
+| Cookies, authentication databases, profiles, preferences, extensions, bookmarks, and history | `critical` | Keep |
+
+Chromium-family profile names and Firefox profile directory names can be user-generated. Version
+one path patterns intentionally do not use wildcards, so broad profile roots are protected as
+`Keep`; only stable, more-specific cache, session, authentication, and crash paths receive a
+narrower classification. The shared Downloads rule cannot prove which browser created a file and
+therefore never recommends automatic cleanup.
+
+## Apple Development Rule Pack
+
+The bundled Apple Development pack contains 12 schema-version-two rules covering:
+
+- Xcode
+- iOS, watchOS, tvOS, and visionOS Simulator
+- Swift Package Manager
+- Xcode Archives
+- Device and platform support
+- Developer documentation caches
+- Provisioning profiles and signing assets
+
+The pack uses stable macOS developer-tool roots and the same exact or directory-prefix patterns as
+the browser pack:
+
+| Storage class | Principal recognized roots | Risk | Recommendation |
+| --- | --- | --- | --- |
+| Xcode DerivedData | `~/Library/Developer/Xcode/DerivedData/` | `safe` | Safe to clean |
+| SwiftPM shared cache | `~/Library/Caches/org.swift.swiftpm/`, `~/.swiftpm/cache/` | `safe` | Safe to clean |
+| Xcode documentation cache and index | Xcode and shared developer-documentation cache roots | `safe` | Safe to clean |
+| Xcode Archives | `~/Library/Developer/Xcode/Archives/` | `review` | Review |
+| Device and platform support | Xcode DeviceSupport and `~/Library/Developer/Packages/` | `review` | Review |
+| Simulator devices, runtimes, caches, and logs | CoreSimulator device, runtime, cache, and log roots | `review` | Review |
+| Other Xcode-managed data | `~/Library/Developer/Xcode/` | `critical` | Keep |
+| Provisioning profiles and keychains | Current and legacy profile roots and keychain roots | `critical` | Keep |
+
+The Xcode-managed-data rule is an intentionally broad protected fallback. More-specific rules win
+under the existing component-depth precedence policy, so DerivedData can be classified as safe
+without making Xcode settings, templates, account state, or unknown developer data removable.
+Archives and device support always require review.
+
+Simulator device state remains review-only even when it contains cache or temporary data. Owly
+cannot determine whether a simulator is active from immutable path metadata, so cleanup is never
+authorized automatically. Apple supports iOS, watchOS, tvOS, and visionOS runtimes through the
+same CoreSimulator storage roots.
+
+Project and workspace locations are user-selected. The current exact/prefix pattern contract
+cannot safely identify `.xcodeproj`, `.xcworkspace`, source files, or project-local `.build`
+directories at arbitrary depths without wildcard matching. They therefore remain unknown unless
+they are under an explicitly protected root. Unknown nodes are never cleanup-eligible. Owly does
+not broaden a cache rule or guess at a project location merely to increase recognition coverage.
+
+## Developer Tools Rule Pack
+
+The bundled third-party Developer Tools pack contains 22 schema-version-two rules covering:
+
+- Visual Studio Code
+- Cursor
+- Windsurf
+- Android Studio and the Android Emulator
+- Gradle
+- IntelliJ IDEA
+- PyCharm
+- WebStorm
+- CLion
+- GoLand
+- PhpStorm
+- Rider
+- RubyMine
+- DataGrip
+- Fleet
+- Eclipse
+
+The pack uses only stable application-owned roots and exact or directory-prefix patterns:
+
+| Storage class | Principal recognized roots | Risk | Recommendation |
+| --- | --- | --- | --- |
+| VS Code caches, logs, and crash reports | `~/Library/Application Support/Code/`, `~/Library/Caches/com.microsoft.VSCode/` | `safe` | Safe to clean |
+| Cursor caches, logs, and crash reports | `~/Library/Application Support/Cursor/` | `safe` | Safe to clean |
+| Windsurf caches, logs, and crash reports | `~/Library/Application Support/Windsurf/` | `safe` | Safe to clean |
+| Cached editor extension packages | Stable `CachedExtensions` and `CachedExtensionVSIXs` roots | `review` | Review |
+| Gradle shared caches and daemon logs | `~/.gradle/caches/`, `~/.gradle/daemon/` | `safe` | Safe to clean |
+| Android SDK and emulator artifacts | `~/Library/Android/sdk/`, `~/.android/avd/` | `review` | Review |
+| JetBrains IDE logs | `~/Library/Logs/JetBrains/` | `safe` | Safe to clean |
+| JetBrains system data | `~/Library/Caches/JetBrains/` | `review` | Review |
+| Editor and IDE configuration | Application Support, dot-directory, and provisioning roots | `critical` | Keep |
+| Eclipse installation and p2 state | `~/.eclipse/`, `~/.p2/` | `critical` | Keep |
+
+VS Code, Cursor, and Windsurf use protected user-data fallbacks. More-specific cache, log, crash,
+and download-cache rules win by component depth, while settings, keybindings, snippets, profiles,
+backups, installed extensions, authentication state, workflows, skills, and hooks remain Keep.
+Cached extension packages require review and are never planned for automatic cleanup.
+
+JetBrains uses product-and-version directory names beneath stable macOS roots. Its system
+directory contains caches and indexes, but it also contains Local History that can recover recent
+edits. Because the current exact/prefix pattern engine cannot safely select a versioned cache
+subtree while excluding its Local History sibling, the complete JetBrains system root is
+review-only. Configuration, plugins, scratches, and other persistent state remain Keep. This
+policy covers IntelliJ IDEA, PyCharm, WebStorm, CLion, GoLand, PhpStorm, Rider, RubyMine,
+DataGrip, and Fleet without guessing a product version.
+
+Android Virtual Devices contain writable device images, installed applications, snapshots, and
+test data. Android SDK roots contain tools, package licenses, platforms, and system images.
+Both remain review-only. Gradle's documented `caches` and daemon-log subdirectories are narrower
+safe classifications beneath a protected `~/.gradle/` fallback, which can contain properties,
+initialization scripts, credentials, and encryption material.
+
+Eclipse workspace paths are user-selected. Eclipse documents `.metadata` as internal workspace
+state and stores Local History beneath a workspace, so Owly does not search for or classify
+arbitrary `.metadata` directories. The stable Eclipse and p2 user roots are protected, while
+workspace projects, source, local history, indexes, and logs remain unknown unless a future
+version can express a safe application-owned location. Unknown nodes cannot enter cleanup
+planning.
+
+All references in the bundled documents point to vendor documentation. Confidence is declarative,
+deterministic, and intentionally below `1.0`; it reflects path certainty rather than a filesystem
+inspection.
+
+## Package Managers Rule Pack
+
+The bundled Package Managers pack adds 29 schema-version-two rules and reuses the three existing
+Gradle rules. It covers:
+
+- Homebrew
+- npm
+- pnpm
+- Yarn
+- Bun
+- pip
+- uv
+- Poetry
+- Conda
+- Cargo
+- Maven
+- Gradle
+
+Only dedicated, vendor-defined storage roots are matched:
+
+| Package manager | Recognized storage | Risk | Recommendation |
+| --- | --- | --- | --- |
+| Homebrew | `~/Library/Caches/Homebrew/` and `~/Library/Logs/Homebrew/` | `safe` | Safe to clean |
+| npm | `~/.npm/` | `safe` | Safe to clean |
+| pnpm | `~/Library/Caches/pnpm/` and `~/Library/pnpm/store/` | `safe` | Safe to clean |
+| Yarn | Classic and modern home-level global caches | `safe` | Safe to clean |
+| Bun | `~/.bun/install/cache/` | `safe` | Safe to clean |
+| pip | `~/Library/Caches/pip/` | `safe` | Safe to clean |
+| uv | `~/.cache/uv/` | `safe` | Safe to clean |
+| Poetry | `~/Library/Caches/pypoetry/`, excluding virtual environments | `safe` | Safe to clean |
+| Cargo | Registry archives, extracted sources, and Git dependency caches | `safe` | Safe to clean |
+| Gradle | Shared caches and daemon logs | `safe` | Safe to clean |
+| Conda | Package caches shared with environments | `review` | Review |
+| Cargo | Registry metadata index | `review` | Review |
+| Maven | Mixed local repository | `review` | Review |
+
+Review is intentional for shared or mixed repositories. Conda can hard-link package-cache content
+into environments. Maven's local repository contains both remote downloads and locally built or
+installed artifacts. Cargo's registry index is recoverable, but removing it can disrupt offline
+or private-registry workflows. None of these locations is automatically eligible for cleanup.
+
+Persistent state is protected:
+
+- Homebrew Cellar, Caskroom, installation metadata, and user bundle configuration
+- globally installed npm, pnpm, Yarn, and Bun packages or executables
+- npm-compatible registry configuration and authentication tokens
+- pip, uv, Poetry, Cargo, Maven, Gradle, and Conda configuration or credentials
+- uv-managed Python installations and tools
+- Poetry virtual environments
+- Conda installations, environments, and toolchains
+- Cargo-installed binaries
+
+The Poetry cache root is a safe fallback, but its documented `virtualenvs` child has a deeper Keep
+rule and therefore wins precedence. The same protected-fallback model allows Bun, Cargo, Maven,
+Yarn, Conda, and Gradle to classify only narrower known cache or repository children without
+making their persistent user roots removable.
+
+Project paths remain outside this knowledge pack. Owly does not match arbitrary `node_modules`,
+`vendor`, `Pods`, `.build`, `target`, `dist`, `build`, `.venv`, project `.yarn`, or project
+`.cargo` directories. Exact and directory-prefix patterns cannot safely prove ownership for those
+names at arbitrary locations, so they remain unknown and cannot enter cleanup planning.
+
+## Containers & Virtualization Rule Pack
+
+The bundled Containers & Virtualization pack contains 35 schema-version-two rules covering:
+
+- Docker Desktop and Docker Engine
+- Podman
+- Colima and Lima
+- Rancher Desktop and OrbStack
+- Multipass and UTM
+- VMware Fusion and Parallels Desktop
+
+Only dedicated, vendor-defined storage roots are matched:
+
+| Platform | Recognized storage | Risk | Recommendation |
+| --- | --- | --- | --- |
+| Docker and BuildKit | Standalone builder cache and Docker Desktop logs | `safe` | Safe to clean |
+| Podman | Short-name cache | `safe` | Safe to clean |
+| Colima and Lima | Application caches and logs | `safe` | Safe to clean |
+| Rancher Desktop | Application caches and logs | `safe` | Safe to clean |
+| Multipass | Network cache and logs | `safe` | Safe to clean |
+| Docker Desktop and Docker Engine | Combined container storage | `review` | Review |
+| Podman and Rancher Desktop | Images, containers, volumes, or VM data | `review` | Review |
+| Colima and Lima | Managed VM disks and additional disks | `review` | Review |
+| OrbStack, Multipass, and UTM | Managed VM storage | `review` | Review |
+| VMware Fusion and Parallels Desktop | Default managed VM bundles | `review` | Review |
+
+Docker Desktop, Docker Engine, Podman, and Rancher Desktop can colocate build cache with images,
+containers, networks, and persistent volumes. Their combined stores are therefore Review even
+though a runtime command may be able to prune selected cache later. Owly never treats a mixed
+container data disk as a directly removable cache.
+
+Persistent state is protected:
+
+- Docker and Podman configuration, authentication files, and credentials
+- Colima and Lima profile configuration
+- Rancher Desktop and OrbStack preferences and settings
+- Multipass daemon configuration
+- UTM, VMware Fusion, and Parallels application configuration
+- licensing, hypervisor preferences, and user-managed VM settings
+
+The rules deliberately cover only documented default managed locations. User-selected VMware,
+Parallels, UTM, Lima, and other virtual disks can live anywhere, so arbitrary `.vmdk`, `.pvm`,
+`.utm`, `.qcow2`, and raw disk files remain unknown. Filename guessing would risk classifying a
+user's only VM or database volume as disposable.
+
+Protected application roots are broad Keep fallbacks. More-specific managed data roots resolve
+to Review, while dedicated cache or log children resolve to Safe through the existing
+component-depth precedence algorithm. This adds no wildcard behavior, filesystem traversal, or
+runtime-state inspection.
+
+## AI & Machine Learning Rule Pack
+
+The bundled AI & Machine Learning pack contains 22 schema-version-two rules covering:
+
+- Ollama and LM Studio
+- ComfyUI Desktop and Stable Diffusion WebUI (AUTOMATIC1111)
+- InvokeAI
+- Hugging Face Hub and Transformers
+- PyTorch Hub and TensorFlow Hub
+- Whisper
+- Open WebUI
+
+Only documented defaults and stable application-owned locations are matched:
+
+| Tool | Recognized storage | Risk | Recommendation |
+| --- | --- | --- | --- |
+| Ollama | macOS application caches and diagnostic logs | `safe` | Safe to clean |
+| Hugging Face Hub | Dedicated Xet chunk and shard cache | `safe` | Safe to clean |
+| Ollama and LM Studio | Downloaded model stores | `review` | Review |
+| AUTOMATIC1111 | Checkpoints, LoRAs, and textual-inversion embeddings | `review` | Review |
+| InvokeAI | Dedicated model download cache | `safe` | Safe to clean |
+| InvokeAI | Managed models | `review` | Review |
+| Transformers | Legacy downloaded-model caches | `review` | Review |
+| PyTorch Hub and TensorFlow Hub | Downloaded repositories, checkpoints, and modules | `review` | Review |
+| Whisper | Downloaded speech-recognition checkpoints | `review` | Review |
+| All supported tools | Configuration, credentials, preferences, extensions, and databases | `critical` | Keep |
+| Open WebUI | Chats, accounts, settings, uploads, and persistent data | `critical` | Keep |
+
+Downloaded models always require review. They can be large, needed for offline work, expensive to
+retrieve again, or created by the user. No model, checkpoint, LoRA, embedding, or module rule sets
+`safeToDelete` to `true`.
+
+The pack intentionally leaves configurable and mixed locations unknown:
+
+- ComfyUI Desktop lets the user choose model and custom-node roots. Owly recognizes the documented
+  macOS configuration root but does not follow or guess the configured paths.
+- AUTOMATIC1111 and InvokeAI rules cover only their documented standard home-directory layouts.
+  Custom checkouts, relocated data directories, and custom model roots remain unknown.
+- The modern Hugging Face Hub root stores `models--`, `datasets--`, and `spaces--` repositories
+  together. Exact and directory-prefix patterns cannot distinguish those kinds without filename
+  heuristics or wildcards, so the mixed `hub` root remains unknown. Dedicated Xet cache and token
+  files remain independently recognizable.
+- Open WebUI's data directory combines chats, accounts, uploads, databases, settings, and cache.
+  The documented default is therefore a protected Keep root, not a cache cleanup target.
+- notebooks, datasets, training outputs, experiments, Python projects, arbitrary model
+  directories, custom repositories, and research data remain unknown.
+
+Protected Ollama and LM Studio roots are broad Keep fallbacks. Their more-specific documented
+model children resolve to Review, and Ollama's dedicated cache and log children resolve to Safe
+through the unchanged component-depth precedence algorithm. The pack adds no filesystem pass,
+wildcard, regular expression, filename heuristic, runtime parsing, or precedence branch.
 
 ## Version 1 Raw Rule Resolution
 
@@ -182,6 +538,35 @@ Examples:
 
 Avoid spaces.
 
+Rule files may be organized in nested category directories. Discovery is recursive and returns
+regular `.json` files in standardized full-path order. Hidden entries, symbolic links, and
+non-JSON files are ignored.
+
+## Registry and Indexing
+
+`RuleLoader.loadRegistry(in:)` performs one atomic pipeline:
+
+1. Recursively discover rule files
+2. Decode each JSON document
+3. Validate schema, metadata, patterns, and collection-wide uniqueness
+4. Reuse validated parsed patterns during compilation
+5. Build immutable indexes
+
+The registry retains both domain rules and compiled rules in discovery order. It provides
+constant-time identifier lookup and prebuilt indexes for application, author, category, and raw
+path pattern. Each rule receives a stable typed index based on deterministic registry order.
+
+Patterns are parsed once while a registry is loaded and are retained for repeated resolution.
+
+## Diagnostics
+
+The fail-fast loading APIs continue to throw strongly typed `RuleError` values for backward
+compatibility. Validation tooling can instead request a `RuleValidationReport`, which collects
+ordered per-file diagnostics without crashing or exposing raw decoder failures.
+
+Diagnostics include a stable code, source resource, rule identifier when available, typed error,
+and deterministic message.
+
 ## Ownership
 
 Rules are bundled with Owly.
@@ -196,11 +581,15 @@ Validation includes:
 
 - Supported schema version
 - Required fields
+- Complete version-two metadata
 - Unique rule IDs
 - Valid enum values
 - Nonempty path patterns
 - Duplicate path patterns
+- Malformed or unsupported path syntax
 - Confidence range
+- Priority range
+- macOS version syntax and range ordering
 
 ## Design Goal
 

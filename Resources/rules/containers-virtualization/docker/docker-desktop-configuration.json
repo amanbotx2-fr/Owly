@@ -1,0 +1,31 @@
+{
+  "id": "docker-desktop-configuration",
+  "schemaVersion": 2,
+  "displayName": "Docker Desktop Configuration",
+  "application": "Docker Desktop",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Docker",
+  "category": "developer-tool",
+  "description": "Docker CLI credentials, contexts, Desktop settings, managed policy, and application-container configuration.",
+  "purpose": "Preserves registry authentication, Docker contexts, organizational policy, and Docker Desktop preferences.",
+  "explanation": "These locations contain Docker Desktop and Docker CLI configuration, which can include credentials and managed settings.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data; use Docker Desktop settings or Docker CLI commands to change configuration safely.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 200,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.docker/",
+    "~/Library/Group Containers/group.com.docker/",
+    "/Library/Application Support/com.docker.docker/",
+    "~/Library/Containers/com.docker.docker/"
+  ],
+  "references": [
+    "https://docs.docker.com/desktop/settings-and-maintenance/settings/",
+    "https://docs.docker.com/desktop/uninstall/"
+  ]
+}

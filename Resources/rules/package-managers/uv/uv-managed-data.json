@@ -1,0 +1,29 @@
+{
+  "id": "uv-managed-data",
+  "schemaVersion": 2,
+  "displayName": "uv Configuration and Managed Tools",
+  "application": "uv",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "uv",
+  "category": "application-data",
+  "description": "uv configuration, managed Python installations, command-line tools, and persistent application state.",
+  "purpose": "Preserves package-manager settings, installed Python toolchains, and tools installed with uv.",
+  "explanation": "uv stores managed Python versions and installed tools as persistent data separate from its replaceable cache.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these directories and use uv's management commands to remove tools or Python installations intentionally.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.config/uv/",
+    "~/.local/share/uv/"
+  ],
+  "references": [
+    "https://docs.astral.sh/uv/reference/storage/",
+    "https://docs.astral.sh/uv/configuration/files/"
+  ]
+}

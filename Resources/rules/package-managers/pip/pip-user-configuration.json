@@ -1,0 +1,29 @@
+{
+  "id": "pip-user-configuration",
+  "schemaVersion": 2,
+  "displayName": "pip User Configuration",
+  "application": "pip",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "pip",
+  "category": "application-data",
+  "description": "Current and legacy per-user pip configuration directories.",
+  "purpose": "Configures package indexes, trusted hosts, proxies, certificates, and authentication.",
+  "explanation": "pip configuration can contain private index URLs and credentials and should be preserved.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data and edit configuration through pip config when changes are required.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.config/pip/",
+    "~/.pip/",
+    "~/Library/Application Support/pip/"
+  ],
+  "references": [
+    "https://pip.pypa.io/en/stable/topics/configuration/"
+  ]
+}

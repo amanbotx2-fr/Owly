@@ -1,0 +1,27 @@
+{
+  "id": "a1111-loras",
+  "schemaVersion": 2,
+  "displayName": "AUTOMATIC1111 LoRA Models",
+  "application": "Stable Diffusion WebUI (AUTOMATIC1111)",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "AUTOMATIC1111",
+  "category": "application-data",
+  "description": "LoRA model files stored by the standard home-directory WebUI checkout.",
+  "purpose": "Applies reusable low-rank model adaptations during image generation.",
+  "explanation": "AUTOMATIC1111 documents this directory as the default location for LoRA networks.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review LoRAs individually because they may be downloaded assets or unique user-trained work.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/stable-diffusion-webui/models/Lora/"
+  ],
+  "references": [
+    "https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/Features"
+  ]
+}

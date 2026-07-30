@@ -1,0 +1,28 @@
+{
+  "id": "cursor-logs",
+  "schemaVersion": 2,
+  "displayName": "Cursor Logs and Crash Reports",
+  "application": "Cursor",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Anysphere",
+  "category": "logs",
+  "description": "Operational logs and crash reports produced by Cursor.",
+  "purpose": "Supports troubleshooting of editor failures and unexpected exits.",
+  "explanation": "Cursor writes diagnostic logs and crash reports that are not user projects, settings, profiles, or installed extensions.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Cursor before removing old logs or submitted crash reports.",
+  "confidence": 0.94,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Cursor/Crashpad/",
+    "~/Library/Application Support/Cursor/logs/"
+  ],
+  "references": [
+    "https://docs.cursor.com/en/troubleshooting/troubleshooting-guide"
+  ]
+}

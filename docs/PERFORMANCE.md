@@ -57,6 +57,7 @@ synthetic `ScanResult`. This isolates the façade and command layers from variab
 - Scanner orchestration
 - Tree construction and indexing
 - Rule compilation
+- Rule-resource discovery, decoding, validation, compilation, and registry indexing
 - Rule resolution
 - Intelligence generation
 - `StorageEngine.analyze()`
@@ -108,6 +109,42 @@ The 100,000-unit results remain consistent with the expected scaling of each imp
 Report generation is intentionally more expensive because one sample renders all three supported
 formats and verbose per-node Markdown.
 
+## Rule Registry Loading Baseline
+
+The scalable rule-loader benchmark creates deterministic schema-version-two files before timing,
+then measures the complete `RuleLoader.loadRegistry(in:)` path. The measurement includes recursive
+discovery, file reads, JSON decoding, metadata and pattern validation, compilation, and immutable
+index construction.
+
+Collected July 29, 2026 on the same Apple Silicon development host using a release build:
+
+| Rule files | Average registry load | Rules per second |
+| ---: | ---: | ---: |
+| 100 | 4.564 ms | 21,911 |
+| 500 | 22.725 ms | 22,003 |
+
+The benchmark performs ten iterations at each size and validates a stable consumed checksum.
+Absolute results remain hardware-specific; the approximately linear scaling is the relevant
+signal. Rule fixtures are created outside the measured interval.
+
+The production knowledge-base benchmark loads the actual 159 bundled JSON resources: 39 browser
+rules, 12 Apple Development rules, 22 third-party Developer Tools rules, 29 Package Managers
+rules, 35 Containers & Virtualization rules, and 22 AI & Machine Learning rules. The Package
+Managers coverage also reuses three Gradle rules already counted in the Developer Tools pack.
+The benchmark validates complete metadata and 348 path patterns, compiles them, and constructs
+the registry indexes. The previous 137-rule baseline averaged 9.906 ms over ten iterations
+(13,830 rules per second). The July 30, 2026 release-mode run averaged 11.381 ms over ten
+iterations (13,971 rules per second). Registry throughput improved while the production knowledge
+base grew by 16.1%. This cost remains small compared with a real filesystem scan, and resolution
+reuses compiled patterns without parsing them per node.
+
+A second release-mode guard resolves all 159 rules against 100,000 synthetic nodes while emitting
+a match for every node. The previous 137-rule baseline averaged 1,704.194 ms (58,679 nodes per
+second). The current run averaged 1,896.534 ms (52,728 nodes per second). The 11.3% duration
+increase accompanies 10.1% more compiled path patterns. This intentionally match-heavy workload
+provides an upper-bound regression signal; adding the knowledge pack does not add a scan pass,
+JSON parse, compilation step, or filesystem access during resolution.
+
 ## Regression Protection
 
 Performance tests provide four safeguards:
@@ -156,6 +193,12 @@ The initial results showed stable, approximately linear scaling and no benchmark
 to add concurrency, caching, alternate ordering, or new allocation complexity. The only
 StorageCore change is an internal test injection seam for `FileEnumerator`; its production
 FileManager path and observable behavior are unchanged.
+
+The rule-system foundation adds one benchmark-supported allocation and parsing improvement:
+registry loading retains patterns parsed during validation and passes them directly into compiled
+rules. It does not validate and then reparse the same raw strings. Identifier, application, author,
+category, and path-pattern indexes are constructed once and remain immutable. No concurrency or
+cache invalidation behavior was introduced.
 
 Future optimization proposals must include:
 

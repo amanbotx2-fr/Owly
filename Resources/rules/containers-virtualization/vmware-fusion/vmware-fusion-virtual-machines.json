@@ -1,0 +1,28 @@
+{
+  "id": "vmware-fusion-virtual-machines",
+  "schemaVersion": 2,
+  "displayName": "VMware Fusion Virtual Machines",
+  "application": "VMware Fusion",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Broadcom",
+  "category": "application-data",
+  "description": "VMware Fusion virtual-machine bundles stored in the documented default macOS folders.",
+  "purpose": "Persists guest operating systems, virtual disks, snapshots, configuration, and user data.",
+  "explanation": "VMware .vmwarevm bundles contain both virtual disks and settings and should be treated as user data.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Shut down and back up the VM, then remove it from Fusion only when it is no longer needed.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Documents/Virtual Machines/",
+    "~/Documents/Virtual Machines.localized/"
+  ],
+  "references": [
+    "https://knowledge.broadcom.com/external/article/344570/locating-the-virtual-machine-bundle-in-v.html"
+  ]
+}

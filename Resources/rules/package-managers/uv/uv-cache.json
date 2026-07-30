@@ -1,0 +1,28 @@
+{
+  "id": "uv-cache",
+  "schemaVersion": 2,
+  "displayName": "uv Package Cache",
+  "application": "uv",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "uv",
+  "category": "cache",
+  "description": "Downloaded distributions, built wheels, repository checkouts, and other reproducible package data cached by uv.",
+  "purpose": "Shares package data across uv operations and avoids repeated downloads and builds.",
+  "explanation": "uv follows the XDG cache location on macOS and stores replaceable package data there.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Use uv cache clean or remove the cache; uv reconstructs or downloads required data.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cache/uv/"
+  ],
+  "references": [
+    "https://docs.astral.sh/uv/concepts/cache/",
+    "https://docs.astral.sh/uv/reference/storage/"
+  ]
+}

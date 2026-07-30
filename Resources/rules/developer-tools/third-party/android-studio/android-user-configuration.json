@@ -1,0 +1,27 @@
+{
+  "id": "android-user-configuration",
+  "schemaVersion": 2,
+  "displayName": "Android Tool Configuration",
+  "application": "Android Studio",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Google",
+  "category": "application-data",
+  "description": "User preferences and configuration shared by Android SDK tools.",
+  "purpose": "Stores Android tool preferences and the definitions used to locate user-specific emulator state.",
+  "explanation": "This directory contains Android development configuration and may contain data required by installed tools.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory unless the user is intentionally resetting Android development tooling.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.android/"
+  ],
+  "references": [
+    "https://developer.android.com/tools/variables"
+  ]
+}

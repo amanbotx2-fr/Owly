@@ -150,12 +150,101 @@ Identify known applications and storage patterns.
 Responsibilities:
 
 - Load rule definitions
+- Discover nested rule resources deterministically
 - Validate rule files
+- Adapt schema version one and require complete schema version two metadata
+- Compile patterns once into an immutable indexed registry
 - Match filesystem paths
 - Assign categories
 - Calculate confidence
 
 The Rule Engine does not access the filesystem directly.
+
+Rule-resource access is isolated to `RuleDiscovery` and `RuleLoader`. Discovery recursively returns
+regular JSON resources in stable standardized-path order. `RuleValidator` enforces field,
+metadata, pattern, and collection-wide uniqueness constraints before `RuleRegistry` publishes
+identifier, application, author, category, and path-pattern indexes. Registry loading reuses the
+patterns parsed during validation, so repeated lookups and resolution do not reparse raw rule
+strings.
+
+Schema version one remains supported through deterministic metadata defaults. Schema version two
+requires explicit display name, rule version, author, macOS compatibility, description, and
+priority metadata. Priority is indexed for future rule-pack policies and does not alter the stable
+version-one precedence algorithm.
+
+The bundled browser knowledge pack applies the existing precedence model conservatively. Stable
+cache, GPU-cache, and crash-data locations are safe; session and download locations require review;
+authentication and profile roots are protected. A protected root remains the fallback for dynamic
+profile names, while a more-specific stable subpath can win without wildcard matching.
+
+The bundled Apple Development knowledge pack uses the same model. The Xcode developer-data root is
+a protected fallback, while deeper DerivedData and documentation-cache patterns can resolve as
+safe and Archives or DeviceSupport resolve as review-only. CoreSimulator devices, runtimes,
+caches, and logs remain review-only because path metadata cannot establish whether a device or
+runtime is active. Provisioning profiles and keychains always resolve to Keep. Arbitrary source,
+project, and workspace paths remain unknown instead of introducing suffix or wildcard behavior;
+unknown nodes cannot enter cleanup planning.
+
+The bundled third-party Developer Tools pack also relies on protected fallbacks and component
+depth. Narrow VS Code, Cursor, and Windsurf cache or log roots can resolve as safe while their
+settings, profiles, backups, extensions, authentication state, and configuration roots remain
+Keep. Android SDKs and virtual devices remain review-only; Gradle caches and daemon logs are
+narrower safe children of a protected Gradle user home.
+
+JetBrains product directories contain version suffixes, and their system directories co-locate
+reproducible caches with recoverable Local History. Rather than add wildcard matching or misclassify
+Local History, the stable JetBrains system root is review-only, its logs root is safe, and its
+configuration root is Keep. This one stable family policy covers IntelliJ IDEA, PyCharm, WebStorm,
+CLion, GoLand, PhpStorm, Rider, RubyMine, DataGrip, and Fleet. Eclipse workspaces and all project
+roots are user-selected, so arbitrary `.metadata`, `.idea`, `.vscode`, `.windsurf`, source, and
+workspace paths remain unknown.
+
+The bundled Package Managers pack follows the same conservative model without adding a new engine
+branch. Dedicated caches for Homebrew, npm, pnpm, Yarn, Bun, pip, uv, Poetry, Cargo, and Gradle are
+safe. Conda package caches, Cargo's registry index, and Maven's mixed local repository require
+review because they can be shared, important to offline workflows, or contain locally produced
+artifacts. Configuration, credentials, installed toolchains, global packages, Poetry virtual
+environments, Homebrew Cellar and Caskroom data, and broad package-manager-owned roots resolve to
+Keep. More-specific children retain precedence over protected or safe fallbacks.
+
+Package-manager rules never search for project-local names. Arbitrary `node_modules`, `vendor`,
+`Pods`, `.build`, `target`, `dist`, `build`, `.venv`, project `.yarn`, and project `.cargo`
+directories remain unknown. Adding this pack therefore changes only the registry's immutable
+resource data and indexes: it adds no filesystem traversal, pattern kind, reparsing, or precedence
+semantics.
+
+The bundled Containers & Virtualization pack applies the same immutable-data model to Docker
+Desktop, Docker Engine, Podman, Colima, Lima, Rancher Desktop, OrbStack, Multipass, UTM, VMware
+Fusion, and Parallels Desktop. Dedicated vendor cache and log roots are safe, but combined
+container stores, persistent volumes, VM images, and virtual disks require review. Configuration,
+credentials, application preferences, licensing, and hypervisor settings resolve to Keep.
+
+Container engines often place build cache beside irreplaceable volume data inside one virtual
+disk. The rules do not attempt to infer internal runtime state or split such a disk lexically.
+Instead, a protected application root acts as a Keep fallback, a documented persistent-data child
+overrides it as Review, and only a separately documented cache or log child can resolve as Safe.
+User-selected VM files outside documented managed roots remain unknown. The pack adds no filename
+heuristics, wildcard pattern, filesystem traversal, engine branch, or precedence change.
+
+The bundled AI & Machine Learning pack is another immutable registry input. It covers documented
+storage for Ollama, LM Studio, ComfyUI Desktop, AUTOMATIC1111, InvokeAI, Hugging Face Hub,
+Transformers, PyTorch Hub, TensorFlow Hub, Whisper, and Open WebUI. Dedicated application caches
+and logs may resolve to Safe; downloaded models, checkpoints, LoRAs, embeddings, and modules
+resolve to Review; configuration, credentials, preferences, extensions, databases, and persistent
+Open WebUI data resolve to Keep.
+
+AI tools frequently allow user-selected model, project, and output roots. Those locations remain
+unknown. The modern Hugging Face Hub cache also combines model, dataset, and Space repositories
+beneath one prefix. Because the version-one path language supports only exact and directory-prefix
+patterns, the registry deliberately does not classify that mixed root. Dedicated Xet cache and
+authentication paths can still be recognized without guessing. This preserves the invariant that
+datasets, notebooks, training output, experiments, custom repositories, and arbitrary model
+folders cannot become cleanup candidates through lexical inference.
+
+Rules remain lexical and environment-independent. During bundled resolution, `StorageEngine` may
+derive a second `~/` candidate for a node inside the current user's home directory. This alias is
+used only for matching; `ScanNode`, `Tree`, `RuleMatch`, and public analysis paths retain their
+original absolute values.
 
 ---
 
@@ -247,6 +336,10 @@ Responsibilities:
 
 The façade does not implement presentation, command behavior, cleanup, reporting, or new scanning
 logic. Frontends should not coordinate its underlying components directly.
+
+Bundled rule orchestration loads the immutable `RuleRegistry` once per analysis and passes its
+precompiled rules directly to resolution. Supplied in-memory rules retain the existing
+validate-and-compile path. No rule is reparsed during node matching.
 
 ---
 

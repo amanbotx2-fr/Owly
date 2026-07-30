@@ -1,0 +1,31 @@
+{
+  "id": "edge-crash-reports",
+  "schemaVersion": 2,
+  "displayName": "Microsoft Edge Crash Reports and Logs",
+  "application": "Microsoft Edge",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Microsoft",
+  "category": "logs",
+  "description": "Crashpad reports and diagnostic log files produced by Microsoft Edge.",
+  "purpose": "Records browser failures and operational diagnostics for troubleshooting.",
+  "explanation": "These files contain Microsoft Edge crash diagnostics or transient logs and are not required for normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Retain reports needed for an active support case; otherwise quit Edge and remove them.",
+  "confidence": 0.95,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Microsoft Edge/Crashpad/",
+    "~/Library/Application Support/Microsoft Edge/Default/LOG",
+    "~/Library/Application Support/Microsoft Edge/Default/LOG.old",
+    "~/Library/Application Support/Microsoft Edge/edge_debug.log"
+  ],
+  "references": [
+    "https://learn.microsoft.com/deployedge/microsoft-edge-policies/userdatadir",
+    "https://chromium.googlesource.com/crashpad/crashpad/+/main/doc/overview_design.md"
+  ]
+}

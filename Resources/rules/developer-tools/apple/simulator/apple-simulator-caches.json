@@ -1,0 +1,29 @@
+{
+  "id": "apple-simulator-caches",
+  "schemaVersion": 2,
+  "displayName": "Apple Simulator Caches",
+  "application": "Apple Simulator",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "cache",
+  "description": "Caches maintained by CoreSimulator for Apple platform simulators.",
+  "purpose": "Supports simulated iOS, watchOS, tvOS, and visionOS devices with reusable runtime data.",
+  "explanation": "CoreSimulator stores reusable data in these cache directories while preparing and running simulated Apple devices.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Quit Xcode and Simulator, then review installed devices and runtimes in Xcode before removing simulator cache data.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Developer/CoreSimulator/Caches/",
+    "~/Library/Caches/com.apple.CoreSimulator/"
+  ],
+  "references": [
+    "https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices",
+    "https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components"
+  ]
+}

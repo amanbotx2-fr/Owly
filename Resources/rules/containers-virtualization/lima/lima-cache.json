@@ -1,0 +1,27 @@
+{
+  "id": "lima-cache",
+  "schemaVersion": 2,
+  "displayName": "Lima Download Cache",
+  "application": "Lima",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Lima",
+  "category": "cache",
+  "description": "Downloaded and converted base images cached by Lima on macOS.",
+  "purpose": "Avoids downloading and converting the same virtual-machine base image repeatedly.",
+  "explanation": "Lima documents this dedicated macOS cache as storage for reproducible downloaded VM images and conversions.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Stop dependent Lima instances before removal; missing images are downloaded and converted again when needed.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/lima/"
+  ],
+  "references": [
+    "https://lima-vm.io/docs/dev/internals/"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "eclipse-user-data",
+  "schemaVersion": 2,
+  "displayName": "Eclipse User and Installation Data",
+  "application": "Eclipse",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Eclipse Foundation",
+  "category": "application-data",
+  "description": "Eclipse user configuration and p2 provisioning data used by installed IDEs and plug-ins.",
+  "purpose": "Persists Eclipse configuration, installed bundles, provisioning state, and shared plug-in artifacts.",
+  "explanation": "These locations can contain installed plug-ins and configuration required by Eclipse installations.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these directories and use Eclipse or its installer to manage installations and plug-ins.",
+  "confidence": 0.9,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.eclipse/",
+    "~/.p2/"
+  ],
+  "references": [
+    "https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.isv/guide/resInt_filesystem.htm",
+    "https://help.eclipse.org/latest/topic/org.eclipse.platform.doc.user/reference/ref-error_log_view.htm"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "chromium-crash-reports",
+  "schemaVersion": 2,
+  "displayName": "Chromium Crash Reports and Logs",
+  "application": "Chromium",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Chromium project",
+  "category": "logs",
+  "description": "Crashpad reports and diagnostic log files produced by Chromium.",
+  "purpose": "Records browser failures and operational diagnostics for troubleshooting.",
+  "explanation": "These files contain Chromium crash diagnostics or transient logs and are not required for normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Retain reports needed for an active support case; otherwise quit Chromium and remove them.",
+  "confidence": 0.96,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Chromium/Crashpad/",
+    "~/Library/Application Support/Chromium/Default/LOG",
+    "~/Library/Application Support/Chromium/Default/LOG.old",
+    "~/Library/Application Support/Chromium/chrome_debug.log"
+  ],
+  "references": [
+    "https://chromium.googlesource.com/crashpad/crashpad/+/main/doc/overview_design.md"
+  ]
+}

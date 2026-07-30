@@ -1,0 +1,27 @@
+{
+  "id": "a1111-embeddings",
+  "schemaVersion": 2,
+  "displayName": "AUTOMATIC1111 Embeddings",
+  "application": "Stable Diffusion WebUI (AUTOMATIC1111)",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "AUTOMATIC1111",
+  "category": "application-data",
+  "description": "Textual-inversion embeddings stored by the standard home-directory WebUI checkout.",
+  "purpose": "Extends image generation with downloaded or user-trained textual-inversion concepts.",
+  "explanation": "AUTOMATIC1111 documents this directory as the default location for textual-inversion embeddings.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review embeddings individually because they may be downloaded assets or unique user-trained work.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/stable-diffusion-webui/embeddings/"
+  ],
+  "references": [
+    "https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/Features"
+  ]
+}

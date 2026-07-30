@@ -1,0 +1,27 @@
+{
+  "id": "podman-short-name-cache",
+  "schemaVersion": 2,
+  "displayName": "Podman Registry Alias Cache",
+  "application": "Podman",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Podman",
+  "category": "cache",
+  "description": "Rootless container registry short-name choices cached by Podman and related container tools.",
+  "purpose": "Avoids prompting for the same unqualified container-image registry selection repeatedly.",
+  "explanation": "Podman documents this as a cache of registry aliases rather than authentication or container data.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove only when Podman is stopped; future short-name pulls may ask for the registry again.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cache/containers/"
+  ],
+  "references": [
+    "https://docs.podman.io/en/stable/markdown/podman-pull.1.html"
+  ]
+}

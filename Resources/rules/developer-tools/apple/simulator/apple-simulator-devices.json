@@ -1,0 +1,27 @@
+{
+  "id": "apple-simulator-devices",
+  "schemaVersion": 2,
+  "displayName": "Apple Simulator Device Data",
+  "application": "Apple Simulator",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "application-data",
+  "description": "Persistent device state for locally configured Apple platform simulators.",
+  "purpose": "Stores installed apps, settings, content, and temporary state for simulated devices.",
+  "explanation": "This directory contains the state of configured iOS, watchOS, tvOS, and visionOS simulators, including devices that may still be active.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Use Xcode's Devices and Simulators interface to identify and remove only simulator devices you no longer need.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Developer/CoreSimulator/Devices/"
+  ],
+  "references": [
+    "https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices"
+  ]
+}

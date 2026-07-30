@@ -1,0 +1,28 @@
+{
+  "id": "arc-session-storage",
+  "schemaVersion": 2,
+  "displayName": "Arc Session Storage",
+  "application": "Arc Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "The Browser Company",
+  "category": "application-data",
+  "description": "State used to restore Arc tabs, windows, and per-session website data.",
+  "purpose": "Preserves active and recently closed browsing sessions across browser restarts.",
+  "explanation": "Arc uses these files to restore Chromium profile sessions and temporary website session state.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review open and recently closed tabs before removing session data; removal can prevent session restoration.",
+  "confidence": 0.92,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Arc/User Data/Default/Session Storage/",
+    "~/Library/Application Support/Arc/User Data/Default/Sessions/"
+  ],
+  "references": [
+    "https://resources.arc.net/hc/en-us/articles/19227964556183-Profiles-Separate-Work-Personal-Browsing"
+  ]
+}

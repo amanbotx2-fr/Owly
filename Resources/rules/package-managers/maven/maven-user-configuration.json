@@ -1,0 +1,28 @@
+{
+  "id": "maven-user-configuration",
+  "schemaVersion": 2,
+  "displayName": "Maven User Configuration",
+  "application": "Maven",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Maven",
+  "category": "application-data",
+  "description": "Maven settings, encrypted credentials, toolchain definitions, and other persistent user state.",
+  "purpose": "Configures repositories, mirrors, authentication, proxies, build profiles, and Java toolchains.",
+  "explanation": "The Maven user directory can contain credentials and machine-specific configuration in addition to the local repository.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep the Maven user directory; review the narrower local repository separately.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.m2/"
+  ],
+  "references": [
+    "https://maven.apache.org/settings",
+    "https://maven.apache.org/guides/mini/guide-encryption.html"
+  ]
+}

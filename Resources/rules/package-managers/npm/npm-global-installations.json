@@ -1,0 +1,29 @@
+{
+  "id": "npm-global-installations",
+  "schemaVersion": 2,
+  "displayName": "npm Global Installations",
+  "application": "npm",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "npm",
+  "category": "application-data",
+  "description": "Node packages installed globally under common Homebrew and system prefixes.",
+  "purpose": "Provides command-line tools and libraries installed for use outside an individual project.",
+  "explanation": "Global node_modules directories contain installed tools, not disposable package downloads.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these directories and use npm uninstall --global to remove tools intentionally.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/opt/homebrew/lib/node_modules/",
+    "/usr/local/lib/node_modules/"
+  ],
+  "references": [
+    "https://docs.npmjs.com/cli/npm-prefix/",
+    "https://docs.npmjs.com/cli/v8/configuring-npm/folders/"
+  ]
+}

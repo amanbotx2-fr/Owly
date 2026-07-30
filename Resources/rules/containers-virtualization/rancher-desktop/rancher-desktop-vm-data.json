@@ -1,0 +1,29 @@
+{
+  "id": "rancher-desktop-vm-data",
+  "schemaVersion": 2,
+  "displayName": "Rancher Desktop Virtual Machine Data",
+  "application": "Rancher Desktop",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "SUSE",
+  "category": "application-data",
+  "description": "Rancher Desktop's Lima virtual machine and snapshots containing container images, workloads, volumes, and Kubernetes state.",
+  "purpose": "Persists the Linux environment and storage used by Rancher Desktop's container runtime and Kubernetes cluster.",
+  "explanation": "The Rancher Desktop VM disk and snapshots may contain persistent volumes, container data, and cluster state.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review workloads and snapshots, then use Rancher Desktop's reset, snapshot, or container-management controls.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/rancher-desktop/lima/0/",
+    "~/Library/Application Support/rancher-desktop/snapshots/"
+  ],
+  "references": [
+    "https://docs.rancherdesktop.io/ui/snapshots/",
+    "https://github.com/rancher-sandbox/rancher-desktop/issues/1942"
+  ]
+}

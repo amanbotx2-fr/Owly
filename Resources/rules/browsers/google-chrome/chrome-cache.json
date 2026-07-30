@@ -1,0 +1,27 @@
+{
+  "id": "chrome-cache",
+  "schemaVersion": 2,
+  "displayName": "Google Chrome Browser Cache",
+  "application": "Google Chrome",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Google",
+  "category": "cache",
+  "description": "Regenerable HTTP, media, and disk cache data maintained by Google Chrome.",
+  "purpose": "Speeds up browsing by retaining temporary copies of previously fetched web resources.",
+  "explanation": "Google Chrome stores temporary web resources in this cache directory and recreates them during normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Google Chrome, then remove the cache; Chrome recreates required entries when sites are visited again.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/Google/Chrome/"
+  ],
+  "references": [
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+  ]
+}

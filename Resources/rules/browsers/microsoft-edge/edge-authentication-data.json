@@ -1,0 +1,30 @@
+{
+  "id": "edge-authentication-data",
+  "schemaVersion": 2,
+  "displayName": "Microsoft Edge Cookies and Authentication Data",
+  "application": "Microsoft Edge",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Microsoft",
+  "category": "application-data",
+  "description": "Cookies, login databases, and authentication state for the default Edge profile.",
+  "purpose": "Keeps website sessions, saved sign-ins, and extension authentication available.",
+  "explanation": "These databases can contain active login sessions and saved credentials; deleting them may sign you out or remove saved sign-in data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these files. Use Edge privacy or password settings to remove selected data intentionally.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 700,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Microsoft Edge/Default/Cookies",
+    "~/Library/Application Support/Microsoft Edge/Default/Extension Cookies",
+    "~/Library/Application Support/Microsoft Edge/Default/Login Data",
+    "~/Library/Application Support/Microsoft Edge/Default/Login Data For Account"
+  ],
+  "references": [
+    "https://learn.microsoft.com/deployedge/microsoft-edge-policies/userdatadir"
+  ]
+}

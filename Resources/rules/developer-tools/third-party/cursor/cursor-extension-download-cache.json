@@ -1,0 +1,28 @@
+{
+  "id": "cursor-extension-download-cache",
+  "schemaVersion": 2,
+  "displayName": "Cursor Extension Download Cache",
+  "application": "Cursor",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Anysphere",
+  "category": "downloads",
+  "description": "Downloaded extension packages retained by Cursor separately from installed extensions.",
+  "purpose": "Speeds extension installation and update operations.",
+  "explanation": "These directories contain cached extension downloads; installed extensions and their persistent data are stored separately.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review cached packages after quitting Cursor; never remove the installed extension or profile directories automatically.",
+  "confidence": 0.91,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Cursor/CachedExtensions/",
+    "~/Library/Application Support/Cursor/CachedExtensionVSIXs/"
+  ],
+  "references": [
+    "https://docs.cursor.com/en/troubleshooting/troubleshooting-guide"
+  ]
+}

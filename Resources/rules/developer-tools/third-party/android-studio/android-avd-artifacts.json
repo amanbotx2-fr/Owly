@@ -1,0 +1,28 @@
+{
+  "id": "android-avd-artifacts",
+  "schemaVersion": 2,
+  "displayName": "Android Virtual Devices",
+  "application": "Android Studio",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Google",
+  "category": "developer-tool",
+  "description": "Android Virtual Device definitions, writable device images, snapshots, and emulator state.",
+  "purpose": "Provides local Android device environments used by Android Studio and the Android Emulator.",
+  "explanation": "Android Virtual Devices can contain installed apps, test data, snapshots, and other device-specific state.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review and remove unused devices through Android Studio Device Manager; never delete active or needed device state automatically.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.android/avd/"
+  ],
+  "references": [
+    "https://developer.android.com/studio/run/emulator-commandline",
+    "https://developer.android.com/tools/variables"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "lima-logs",
+  "schemaVersion": 2,
+  "displayName": "Lima Default Instance Logs",
+  "application": "Lima",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Lima",
+  "category": "logs",
+  "description": "Host-agent and serial diagnostic logs for Lima's default instance.",
+  "purpose": "Records virtual-machine startup, console output, and host-agent diagnostics.",
+  "explanation": "These files are regenerable diagnostic output produced while Lima's default instance runs.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Stop the instance before removal; Lima recreates diagnostic logs when the instance runs again.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.lima/default/ha.stderr.log",
+    "~/.lima/default/ha.stdout.log",
+    "~/.lima/default/serial.log"
+  ],
+  "references": [
+    "https://lima-vm.io/docs/dev/internals/",
+    "https://lima-vm.io/docs/faq/"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "arc-profile-data",
+  "schemaVersion": 2,
+  "displayName": "Arc User Profiles and Sidebar Data",
+  "application": "Arc Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "The Browser Company",
+  "category": "application-data",
+  "description": "Persistent Arc profiles, spaces, pinned tabs, settings, history, extensions, and site data.",
+  "purpose": "Stores Arc's durable sidebar state and the Chromium profiles associated with Arc spaces.",
+  "explanation": "This directory contains persistent Arc data and may include spaces, pinned tabs, profiles, history, extensions, preferences, and credentials.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory. Remove unwanted profiles through Arc settings and preserve sidebar data.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Arc/"
+  ],
+  "references": [
+    "https://resources.arc.net/hc/en-us/articles/19227964556183-Profiles-Separate-Work-Personal-Browsing",
+    "https://resources.arc.net/hc/en-us/articles/25583851606039-How-Do-I-Export-my-Pinned-and-Favorite-Tabs-in-Arc-to-Another-Browser"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "tensorflow-hub-cache",
+  "schemaVersion": 2,
+  "displayName": "TensorFlow Hub Module Cache",
+  "application": "TensorFlow Hub",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "TensorFlow",
+  "category": "application-data",
+  "description": "Downloaded TensorFlow Hub modules in documented default or persistent cache locations.",
+  "purpose": "Avoids downloading and decompressing model modules for each program run.",
+  "explanation": "TensorFlow Hub documents these locations for downloaded modules; they may be large and expensive to retrieve again.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review cached modules and network availability before removal; missing modules must be downloaded again.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/tmp/tfhub_modules/",
+    "~/.cache/tfhub_modules/"
+  ],
+  "references": [
+    "https://www.tensorflow.org/hub/caching"
+  ]
+}

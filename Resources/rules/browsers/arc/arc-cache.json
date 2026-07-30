@@ -1,0 +1,30 @@
+{
+  "id": "arc-cache",
+  "schemaVersion": 2,
+  "displayName": "Arc Browser Cache",
+  "application": "Arc Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "The Browser Company",
+  "category": "cache",
+  "description": "Regenerable HTTP, media, CloudKit, and disk cache data maintained by Arc.",
+  "purpose": "Speeds up browsing and local Arc services by retaining temporary reusable data.",
+  "explanation": "Arc stores temporary resources in these cache directories and recreates them during normal use.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Arc before removing these caches; Arc recreates required entries after it starts again.",
+  "confidence": 0.9,
+  "safeToDelete": true,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/Arc/",
+    "~/Library/Caches/company.thebrowser.Browser/",
+    "~/Library/Caches/CloudKit/company.thebrowser.Browser/",
+    "~/Library/Application Support/Arc/User Data/Default/Cache/"
+  ],
+  "references": [
+    "https://resources.arc.net/hc/en-us/articles/25614376281751-How-Do-You-Clear-Your-Cache-Cookies-and-or-History-on-Arc-for-Desktop"
+  ]
+}

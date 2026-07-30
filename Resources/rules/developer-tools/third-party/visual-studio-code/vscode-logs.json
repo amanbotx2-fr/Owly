@@ -1,0 +1,28 @@
+{
+  "id": "vscode-logs",
+  "schemaVersion": 2,
+  "displayName": "Visual Studio Code Logs and Crash Reports",
+  "application": "Visual Studio Code",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Microsoft",
+  "category": "logs",
+  "description": "Operational logs and crash reports produced by Visual Studio Code.",
+  "purpose": "Supports troubleshooting of editor failures and unexpected exits.",
+  "explanation": "These locations contain Visual Studio Code diagnostics rather than user settings, backups, profiles, or installed extensions.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Visual Studio Code before removing old logs or submitted crash reports.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Code/Crashpad/",
+    "~/Library/Application Support/Code/logs/"
+  ],
+  "references": [
+    "https://code.visualstudio.com/docs/getstarted/overview"
+  ]
+}

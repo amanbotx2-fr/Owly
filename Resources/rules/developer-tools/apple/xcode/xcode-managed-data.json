@@ -1,0 +1,27 @@
+{
+  "id": "xcode-managed-data",
+  "schemaVersion": 2,
+  "displayName": "Xcode Managed Data",
+  "application": "Xcode",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "developer-tool",
+  "description": "Xcode-managed developer data not covered by a more specific Owly rule.",
+  "purpose": "Stores Xcode settings, templates, account state, project support, and other durable developer-tool data.",
+  "explanation": "This path is inside Xcode's managed developer-data root, but Owly cannot prove that it is a regenerable artifact.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data unless a more specific Owly rule or an Xcode management interface identifies it as removable.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Developer/Xcode/"
+  ],
+  "references": [
+    "https://developer.apple.com/documentation/xcode"
+  ]
+}

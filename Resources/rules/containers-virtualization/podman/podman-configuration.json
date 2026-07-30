@@ -1,0 +1,28 @@
+{
+  "id": "podman-configuration",
+  "schemaVersion": 2,
+  "displayName": "Podman Configuration",
+  "application": "Podman",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Podman",
+  "category": "developer-tool",
+  "description": "Podman machine definitions, registry authentication, storage settings, connections, and container configuration.",
+  "purpose": "Preserves credentials, virtual-machine resources, registry policy, storage roots, and remote connections.",
+  "explanation": "Podman stores machine definitions and security-sensitive container configuration under this XDG configuration root.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory and use Podman commands to update machines, authentication, and connections.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.config/containers/"
+  ],
+  "references": [
+    "https://docs.podman.io/en/latest/markdown/podman-machine.1.html",
+    "https://docs.podman.io/en/stable/markdown/podman-pull.1.html"
+  ]
+}

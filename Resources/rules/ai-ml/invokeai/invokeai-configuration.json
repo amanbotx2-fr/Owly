@@ -1,0 +1,28 @@
+{
+  "id": "invokeai-configuration",
+  "schemaVersion": 2,
+  "displayName": "InvokeAI Configuration",
+  "application": "InvokeAI",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Invoke",
+  "category": "application-data",
+  "description": "InvokeAI application configuration under the standard home-directory root.",
+  "purpose": "Preserves application behavior, model-location settings, and user preferences.",
+  "explanation": "These files describe the InvokeAI installation and user-selected behavior rather than disposable cache data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this configuration unless the user intentionally wants to reset the installation and has a backup.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 600,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/invokeai/invokeai.yaml",
+    "~/invokeai/configs/"
+  ],
+  "references": [
+    "https://invoke.ai/configuration/invokeai-yaml/"
+  ]
+}

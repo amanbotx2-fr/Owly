@@ -1,0 +1,27 @@
+{
+  "id": "pnpm-cache",
+  "schemaVersion": 2,
+  "displayName": "pnpm Metadata and Download Cache",
+  "application": "pnpm",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "pnpm",
+  "category": "cache",
+  "description": "Package metadata, dlx downloads, and install-verification results cached by pnpm.",
+  "purpose": "Speeds up package resolution, temporary command execution, and repeated installation verification.",
+  "explanation": "pnpm uses this dedicated macOS directory for replaceable metadata and download caches.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove the cache when necessary; pnpm downloads or reconstructs required entries.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/pnpm/"
+  ],
+  "references": [
+    "https://pnpm.io/settings#cachedir"
+  ]
+}

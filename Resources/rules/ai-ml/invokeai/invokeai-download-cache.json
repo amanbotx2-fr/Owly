@@ -1,0 +1,27 @@
+{
+  "id": "invokeai-download-cache",
+  "schemaVersion": 2,
+  "displayName": "InvokeAI Download Cache",
+  "application": "InvokeAI",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Invoke",
+  "category": "cache",
+  "description": "Temporary model downloads beneath InvokeAI's standard home-directory root.",
+  "purpose": "Stages dynamically downloaded model assets before they are installed into the managed model store.",
+  "explanation": "InvokeAI documents this dedicated directory as its default download cache beneath the models directory.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Stop InvokeAI before removal; required model downloads are fetched again when requested.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/invokeai/models/.download_cache/"
+  ],
+  "references": [
+    "https://invoke.ai/configuration/invokeai-yaml/"
+  ]
+}

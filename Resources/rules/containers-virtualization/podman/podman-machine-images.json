@@ -1,0 +1,28 @@
+{
+  "id": "podman-machine-images",
+  "schemaVersion": 2,
+  "displayName": "Podman Machine Images",
+  "application": "Podman",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Podman",
+  "category": "application-data",
+  "description": "Virtual-machine disk images and persistent runtime state used by Podman on macOS.",
+  "purpose": "Provides the Linux environment in which macOS Podman containers, images, and volumes are stored.",
+  "explanation": "Podman on macOS requires a Linux virtual machine whose disk may contain persistent containers and volumes.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review workloads and use podman machine rm after backing up required volumes; never delete machine images directly.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.local/share/containers/podman/machine/"
+  ],
+  "references": [
+    "https://docs.podman.io/en/latest/markdown/podman-machine-info.1.html",
+    "https://docs.podman.io/en/latest/markdown/podman-machine-reset.1.html"
+  ]
+}

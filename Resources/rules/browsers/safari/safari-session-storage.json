@@ -1,0 +1,29 @@
+{
+  "id": "safari-session-storage",
+  "schemaVersion": 2,
+  "displayName": "Safari Session and Tab State",
+  "application": "Safari",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "application-data",
+  "description": "State used by Safari to track open, recently closed, and synchronized tabs.",
+  "purpose": "Supports tab restoration and continuity across Safari launches and Apple devices.",
+  "explanation": "These databases and property lists may be needed to restore Safari tabs or retain recently closed tab state.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review open and recently closed tabs before removing session state; removal can prevent restoration or synchronization.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Safari/RecentlyClosedTabs.plist",
+    "~/Library/Containers/com.apple.Safari/Data/Library/Safari/SafariTabs.db",
+    "~/Library/Containers/com.apple.Safari/Data/Library/Safari/CloudTabs.db"
+  ],
+  "references": [
+    "https://support.apple.com/guide/safari/clear-your-browsing-history-sfri47acf5d6/mac"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "utm-virtual-machines",
+  "schemaVersion": 2,
+  "displayName": "UTM Virtual Machines",
+  "application": "UTM",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "UTM",
+  "category": "application-data",
+  "description": "UTM virtual-machine packages in the application's default macOS document directory.",
+  "purpose": "Persists guest operating systems, virtual disks, snapshots, configuration, and user data.",
+  "explanation": "UTM .utm packages are complete virtual machines and their disk images may contain irreplaceable data.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Shut down and export or back up the VM, then remove it through UTM only when it is no longer needed.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Containers/com.utmapp.UTM/Data/Documents/"
+  ],
+  "references": [
+    "https://docs.getutm.app/basics/actions/",
+    "https://github.com/utmapp/UTM/issues/5377"
+  ]
+}

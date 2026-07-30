@@ -1,0 +1,28 @@
+{
+  "id": "windsurf-logs",
+  "schemaVersion": 2,
+  "displayName": "Windsurf Logs and Crash Reports",
+  "application": "Windsurf",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Windsurf",
+  "category": "logs",
+  "description": "Operational logs and crash reports produced by Windsurf.",
+  "purpose": "Supports troubleshooting of editor failures and unexpected exits.",
+  "explanation": "These locations contain Windsurf diagnostics rather than projects, settings, profiles, or installed extensions.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Windsurf before removing old logs or submitted crash reports.",
+  "confidence": 0.92,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Windsurf/Crashpad/",
+    "~/Library/Application Support/Windsurf/logs/"
+  ],
+  "references": [
+    "https://docs.windsurf.com/troubleshooting/windsurf-common-issues"
+  ]
+}

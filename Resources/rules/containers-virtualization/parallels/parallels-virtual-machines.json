@@ -1,0 +1,31 @@
+{
+  "id": "parallels-virtual-machines",
+  "schemaVersion": 2,
+  "displayName": "Parallels Virtual Machines",
+  "application": "Parallels Desktop",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Parallels",
+  "category": "application-data",
+  "description": "Default Parallels Desktop virtual-machine bundles and their virtual disks.",
+  "purpose": "Persists guest operating systems, applications, snapshots, configuration, and user data.",
+  "explanation": "Parallels .pvm and .macvm bundles are complete virtual machines and may contain irreplaceable data.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Shut down and back up each VM, then remove it through Parallels Desktop only when it is no longer needed.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Parallels/",
+    "~/Documents/Parallels/",
+    "/Users/Shared/Parallels/",
+    "~/Library/Group Containers/4C6364ACXT.com.parallels.desktop.appstore/Shared/Parallels/"
+  ],
+  "references": [
+    "https://kb.parallels.com/en/117333",
+    "https://kb.parallels.com/en/114118"
+  ]
+}

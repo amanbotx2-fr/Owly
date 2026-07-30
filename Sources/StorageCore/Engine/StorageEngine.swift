@@ -33,6 +33,7 @@ public struct StorageEngine: Sendable {
     private let conflictResolver: RuleConflictResolver
     private let resultIdentifier: @Sendable () -> UUID
     private let currentDate: @Sendable () -> Date
+    private let homeDirectoryPath: String
 
     /// Creates a production façade backed by the native filesystem scanner.
     public init(
@@ -52,7 +53,8 @@ public struct StorageEngine: Sendable {
         ruleResolver: RuleResolver = RuleResolver(),
         conflictResolver: RuleConflictResolver = RuleConflictResolver(),
         resultIdentifier: @escaping @Sendable () -> UUID = { UUID() },
-        currentDate: @escaping @Sendable () -> Date = { Date() }
+        currentDate: @escaping @Sendable () -> Date = { Date() },
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser
     ) {
         self.configuration = configuration
         self.scanner = scanner
@@ -62,6 +64,7 @@ public struct StorageEngine: Sendable {
         self.conflictResolver = conflictResolver
         self.resultIdentifier = resultIdentifier
         self.currentDate = currentDate
+        homeDirectoryPath = homeDirectory.standardizedFileURL.path
     }
 
     /// Scans and analyzes one filesystem path through the complete deterministic engine pipeline.
@@ -83,11 +86,11 @@ public struct StorageEngine: Sendable {
             progress: progress
         )
         let tree = Tree(root: scanResult.root)
-        let rules = try loadRules()
-        let compiledRules = try compile(rules)
+        let compiledRules = try loadCompiledRules()
         let matches = ruleResolver.resolve(
             tree: tree,
-            rules: compiledRules
+            rules: compiledRules,
+            additionalCandidatePath: homeRelativePath
         )
         let resolutions = try resolve(
             matches: matches,
@@ -124,18 +127,18 @@ public struct StorageEngine: Sendable {
         }
     }
 
-    private func loadRules() throws -> [Rule] {
+    private func loadCompiledRules() throws -> [CompiledRule] {
         switch configuration.ruleSource {
         case .bundled:
             do {
-                return try ruleLoader.loadBundledRules()
+                return try ruleLoader.loadBundledRegistry().compiledRules
             } catch let error as RuleError {
                 throw StorageEngineError.ruleLoading(error)
             } catch {
                 throw StorageEngineError.unexpected(stage: .ruleLoading)
             }
         case .provided(let rules):
-            return rules
+            return try compile(rules)
         }
     }
 
@@ -163,6 +166,18 @@ public struct StorageEngine: Sendable {
         } catch {
             throw StorageEngineError.unexpected(stage: .ruleResolution)
         }
+    }
+
+    private func homeRelativePath(for path: String) -> String? {
+        guard path != homeDirectoryPath else {
+            return "~"
+        }
+
+        let homePrefix = homeDirectoryPath + "/"
+        guard path.hasPrefix(homePrefix) else {
+            return nil
+        }
+        return "~/" + path.dropFirst(homePrefix.count)
     }
 
     private func generateIntelligence(

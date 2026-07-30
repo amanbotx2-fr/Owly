@@ -1,0 +1,35 @@
+{
+  "id": "conda-user-data",
+  "schemaVersion": 2,
+  "displayName": "Conda Installations and Environments",
+  "application": "Conda",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Conda",
+  "category": "application-data",
+  "description": "Conda installations, environments, configuration, and persistent package-manager state.",
+  "purpose": "Preserves installed Python toolchains, named environments, package-manager configuration, and authentication settings.",
+  "explanation": "Conda roots contain working environments and installed toolchains, while .condarc can contain private channel configuration.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data and use Conda commands to remove environments or alter configuration intentionally.",
+  "confidence": 0.95,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/opt/anaconda3/",
+    "/opt/miniconda3/",
+    "/opt/miniforge3/",
+    "~/.conda/",
+    "~/.condarc",
+    "~/anaconda3/",
+    "~/miniconda3/",
+    "~/miniforge3/"
+  ],
+  "references": [
+    "https://docs.conda.io/projects/conda/en/latest/user-guide/configuration/custom-env-and-pkg-locations.html",
+    "https://docs.conda.io/projects/conda/en/latest/user-guide/configuration/use-condarc.html"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "colima-cache",
+  "schemaVersion": 2,
+  "displayName": "Colima Download Cache",
+  "application": "Colima",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Colima",
+  "category": "cache",
+  "description": "Downloaded base images, certificates, and other reproducible cache entries managed by Colima.",
+  "purpose": "Avoids downloading or preparing the same Colima runtime assets again.",
+  "explanation": "Colima stores downloaded and generated reusable assets in its dedicated macOS cache directory.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Stop Colima before removal; required assets are downloaded or generated again on the next start.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/colima/"
+  ],
+  "references": [
+    "https://colima.run/docs/faq/"
+  ]
+}

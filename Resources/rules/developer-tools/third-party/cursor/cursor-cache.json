@@ -1,0 +1,31 @@
+{
+  "id": "cursor-cache",
+  "schemaVersion": 2,
+  "displayName": "Cursor Editor Caches",
+  "application": "Cursor",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Anysphere",
+  "category": "cache",
+  "description": "Reproducible Electron and editor caches created by Cursor.",
+  "purpose": "Accelerates editor startup, rendering, code loading, and service-worker content access.",
+  "explanation": "Cursor stores temporary editor, GPU, code, and service-worker cache data in these directories.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Cursor before removing these caches; Cursor recreates required entries when it launches.",
+  "confidence": 0.94,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Cursor/Cache/",
+    "~/Library/Application Support/Cursor/CachedData/",
+    "~/Library/Application Support/Cursor/Code Cache/",
+    "~/Library/Application Support/Cursor/GPUCache/",
+    "~/Library/Application Support/Cursor/Service Worker/CacheStorage/"
+  ],
+  "references": [
+    "https://docs.cursor.com/en/troubleshooting/troubleshooting-guide"
+  ]
+}

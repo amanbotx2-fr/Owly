@@ -1,0 +1,28 @@
+{
+  "id": "pip-cache",
+  "schemaVersion": 2,
+  "displayName": "pip Download and Wheel Cache",
+  "application": "pip",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "pip",
+  "category": "cache",
+  "description": "HTTP responses, downloaded distributions, and locally built wheels cached by pip.",
+  "purpose": "Speeds up Python package installation by reusing downloads and compatible wheels.",
+  "explanation": "pip uses this dedicated macOS cache for replaceable HTTP and wheel data.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove with pip cache purge or delete the cache; pip recreates required entries.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/pip/"
+  ],
+  "references": [
+    "https://pip.pypa.io/en/stable/topics/caching/",
+    "https://pip.pypa.io/en/stable/cli/pip_cache/"
+  ]
+}

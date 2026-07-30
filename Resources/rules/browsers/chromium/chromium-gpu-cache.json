@@ -1,0 +1,32 @@
+{
+  "id": "chromium-gpu-cache",
+  "schemaVersion": 2,
+  "displayName": "Chromium GPU and Code Cache",
+  "application": "Chromium",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Chromium project",
+  "category": "cache",
+  "description": "Regenerable GPU, shader, WebGPU, and compiled code cache data.",
+  "purpose": "Caches graphics pipelines and compiled browser code to reduce rendering and startup work.",
+  "explanation": "Chromium regenerates these GPU, shader, and code cache files when the corresponding features are used.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Chromium before removing these caches; the first subsequent launch or page load may be slower.",
+  "confidence": 0.96,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Chromium/GrShaderCache/",
+    "~/Library/Application Support/Chromium/ShaderCache/",
+    "~/Library/Application Support/Chromium/Default/GPUCache/",
+    "~/Library/Application Support/Chromium/Default/DawnGraphiteCache/",
+    "~/Library/Application Support/Chromium/Default/DawnWebGPUCache/",
+    "~/Library/Caches/Chromium/Default/Code Cache/"
+  ],
+  "references": [
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+  ]
+}

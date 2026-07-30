@@ -1,0 +1,27 @@
+{
+  "id": "apple-simulator-logs",
+  "schemaVersion": 2,
+  "displayName": "Apple Simulator Logs",
+  "application": "Apple Simulator",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "logs",
+  "description": "Diagnostic and operational logs produced by CoreSimulator.",
+  "purpose": "Records simulator activity that can help diagnose development and runtime failures.",
+  "explanation": "CoreSimulator writes diagnostic logs here while simulated devices and their services are running.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Quit Xcode and Simulator, preserve logs needed for current investigations, and remove only obsolete diagnostics.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Logs/CoreSimulator/"
+  ],
+  "references": [
+    "https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices"
+  ]
+}

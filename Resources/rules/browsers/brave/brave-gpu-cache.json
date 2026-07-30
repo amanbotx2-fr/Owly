@@ -1,0 +1,33 @@
+{
+  "id": "brave-gpu-cache",
+  "schemaVersion": 2,
+  "displayName": "Brave GPU and Code Cache",
+  "application": "Brave Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Brave Software",
+  "category": "cache",
+  "description": "Regenerable GPU, shader, WebGPU, and compiled code cache data.",
+  "purpose": "Caches graphics pipelines and compiled browser code to reduce rendering and startup work.",
+  "explanation": "Brave regenerates these GPU, shader, and code cache files when the corresponding features are used.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Brave before removing these caches; the first subsequent launch or page load may be slower.",
+  "confidence": 0.96,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/GrShaderCache/",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/ShaderCache/",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/GPUCache/",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/DawnGraphiteCache/",
+    "~/Library/Application Support/BraveSoftware/Brave-Browser/Default/DawnWebGPUCache/",
+    "~/Library/Caches/BraveSoftware/Brave-Browser/Default/Code Cache/"
+  ],
+  "references": [
+    "https://support.brave.com/hc/en-us/articles/360048833872-How-Do-I-Clear-Cookies-And-Site-Data-In-Brave",
+    "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+  ]
+}

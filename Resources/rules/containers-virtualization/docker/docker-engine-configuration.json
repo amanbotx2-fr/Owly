@@ -1,0 +1,27 @@
+{
+  "id": "docker-engine-configuration",
+  "schemaVersion": 2,
+  "displayName": "Docker Engine Configuration",
+  "application": "Docker Engine",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Docker",
+  "category": "developer-tool",
+  "description": "System-wide Docker daemon configuration, registry settings, certificates, and runtime options.",
+  "purpose": "Controls how the Docker daemon stores data, exposes APIs, reaches registries, and starts containers.",
+  "explanation": "The Docker daemon reads durable configuration from this system directory.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory and edit daemon settings using Docker's documented configuration workflow.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/etc/docker/"
+  ],
+  "references": [
+    "https://docs.docker.com/engine/daemon/"
+  ]
+}

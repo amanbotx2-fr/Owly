@@ -1,0 +1,33 @@
+{
+  "id": "vscode-cache",
+  "schemaVersion": 2,
+  "displayName": "Visual Studio Code Caches",
+  "application": "Visual Studio Code",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Microsoft",
+  "category": "cache",
+  "description": "Reproducible Electron and editor caches created by Visual Studio Code.",
+  "purpose": "Accelerates editor startup, rendering, code loading, and service-worker content access.",
+  "explanation": "Visual Studio Code stores temporary editor, GPU, code, and service-worker cache data in these directories.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Visual Studio Code before removing these caches; required entries are recreated when the editor launches.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Code/Cache/",
+    "~/Library/Application Support/Code/CachedData/",
+    "~/Library/Application Support/Code/Code Cache/",
+    "~/Library/Application Support/Code/GPUCache/",
+    "~/Library/Application Support/Code/Service Worker/CacheStorage/",
+    "~/Library/Caches/com.microsoft.VSCode/"
+  ],
+  "references": [
+    "https://code.visualstudio.com/docs/setup/portable",
+    "https://code.visualstudio.com/docs/configure/settings"
+  ]
+}

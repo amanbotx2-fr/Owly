@@ -1,0 +1,33 @@
+{
+  "id": "rancher-desktop-configuration",
+  "schemaVersion": 2,
+  "displayName": "Rancher Desktop Configuration",
+  "application": "Rancher Desktop",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "SUSE",
+  "category": "developer-tool",
+  "description": "Rancher Desktop settings, API credentials, deployment profiles, snapshots metadata, and user configuration.",
+  "purpose": "Preserves runtime selection, Kubernetes settings, authentication, provisioning, and application preferences.",
+  "explanation": "Rancher Desktop stores configuration and local API credentials in its application-support and preference roots.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these locations and change settings or perform a factory reset through Rancher Desktop.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 200,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/rancher-desktop/",
+    "~/Library/Application Support/Rancher Desktop/",
+    "~/Library/Preferences/rancher-desktop/",
+    "~/.rd/",
+    "~/Library/Preferences/io.rancherdesktop.profile.defaults.plist",
+    "~/Library/Preferences/io.rancherdesktop.profile.locked.plist"
+  ],
+  "references": [
+    "https://docs.rancherdesktop.io/getting-started/installation/",
+    "https://docs.rancherdesktop.io/references/rdctl-command-reference/"
+  ]
+}

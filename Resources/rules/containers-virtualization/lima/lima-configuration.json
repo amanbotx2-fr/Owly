@@ -1,0 +1,30 @@
+{
+  "id": "lima-configuration",
+  "schemaVersion": 2,
+  "displayName": "Lima Configuration",
+  "application": "Lima",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Lima",
+  "category": "developer-tool",
+  "description": "Lima global settings, templates, SSH identity, and the default instance definition.",
+  "purpose": "Preserves virtual-machine resources, mounts, networking, provisioning, templates, and access credentials.",
+  "explanation": "These files define Lima behavior and include a private SSH identity used to access instances.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these files and edit instances with limactl rather than deleting configuration or identities.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 700,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.lima/_config/",
+    "~/.lima/_templates/",
+    "~/.lima/default/lima.yaml"
+  ],
+  "references": [
+    "https://lima-vm.io/docs/dev/internals/",
+    "https://lima-vm.io/docs/config/environment-variables/"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "a1111-configuration",
+  "schemaVersion": 2,
+  "displayName": "AUTOMATIC1111 Configuration and Extensions",
+  "application": "Stable Diffusion WebUI (AUTOMATIC1111)",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "AUTOMATIC1111",
+  "category": "application-data",
+  "description": "User interface settings, launch configuration, and installed extensions in the standard WebUI checkout.",
+  "purpose": "Preserves the user's WebUI behavior, launch options, extension code, and extension configuration.",
+  "explanation": "These files and directories contain user-maintained WebUI settings or installed extensions rather than reproducible cache data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these items unless the user has backed up the configuration and intentionally wants to reset or remove the installation.",
+  "confidence": 0.95,
+  "safeToDelete": false,
+  "priority": 600,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/stable-diffusion-webui/config.json",
+    "~/stable-diffusion-webui/ui-config.json",
+    "~/stable-diffusion-webui/webui-user.sh",
+    "~/stable-diffusion-webui/extensions/"
+  ],
+  "references": [
+    "https://github.com/AUTOMATIC1111/stable-diffusion-webui/wiki/Command-Line-Arguments-and-Settings"
+  ]
+}

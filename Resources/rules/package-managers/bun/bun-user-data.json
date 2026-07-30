@@ -1,0 +1,29 @@
+{
+  "id": "bun-user-data",
+  "schemaVersion": 2,
+  "displayName": "Bun Configuration and Global Installations",
+  "application": "Bun",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Bun",
+  "category": "application-data",
+  "description": "Bun configuration, credentials, global packages, executables, and other persistent user state.",
+  "purpose": "Configures Bun and preserves packages and executables installed for global use.",
+  "explanation": "Bun's user directory can contain global installations and executables, while bunfig.toml can contain registry credentials.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data; use Bun's own commands to manage global packages or configuration.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.bun/",
+    "~/.bunfig.toml"
+  ],
+  "references": [
+    "https://bun.sh/docs/runtime/bunfig",
+    "https://bun.sh/docs/pm/global-cache"
+  ]
+}

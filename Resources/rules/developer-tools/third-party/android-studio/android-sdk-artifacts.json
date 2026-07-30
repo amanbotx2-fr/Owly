@@ -1,0 +1,28 @@
+{
+  "id": "android-sdk-artifacts",
+  "schemaVersion": 2,
+  "displayName": "Android SDK and System Images",
+  "application": "Android Studio",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Google",
+  "category": "developer-tool",
+  "description": "Downloaded Android SDK components, emulator system images, platforms, tools, and package licenses.",
+  "purpose": "Supplies compilers, platform APIs, emulator images, and other tools required for Android development.",
+  "explanation": "The Android SDK contains downloaded development tools and system images that projects or emulators may still require.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review installed packages in Android Studio SDK Manager and remove only SDKs or system images that are no longer required.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Android/sdk/"
+  ],
+  "references": [
+    "https://developer.android.com/studio/run/emulator-commandline",
+    "https://developer.android.com/studio/intro/update"
+  ]
+}

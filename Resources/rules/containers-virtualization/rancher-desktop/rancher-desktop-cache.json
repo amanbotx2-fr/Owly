@@ -1,0 +1,28 @@
+{
+  "id": "rancher-desktop-cache",
+  "schemaVersion": 2,
+  "displayName": "Rancher Desktop Download Cache",
+  "application": "Rancher Desktop",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "SUSE",
+  "category": "cache",
+  "description": "Downloaded Kubernetes images, version metadata, and other reproducible Rancher Desktop cache entries.",
+  "purpose": "Supports offline startup and avoids downloading the same Kubernetes assets repeatedly.",
+  "explanation": "Rancher Desktop documents this macOS directory as its downloadable, reproducible cache.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Rancher Desktop before removal; required assets are downloaded again on demand.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/rancher-desktop/"
+  ],
+  "references": [
+    "https://docs.rancherdesktop.io/how-to-guides/running-air-gapped/",
+    "https://docs.rancherdesktop.io/getting-started/installation/"
+  ]
+}

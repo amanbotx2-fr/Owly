@@ -1,0 +1,28 @@
+{
+  "id": "gradle-user-configuration",
+  "schemaVersion": 2,
+  "displayName": "Gradle User Configuration",
+  "application": "Gradle",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Gradle",
+  "category": "application-data",
+  "description": "Gradle user properties, initialization scripts, credentials, encryption material, and other persistent configuration.",
+  "purpose": "Customizes Gradle behavior and stores user-level build configuration shared across projects.",
+  "explanation": "The Gradle user home can contain credentials, initialization scripts, and machine-specific configuration in addition to caches.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep the Gradle user home; only narrower cache and daemon-log locations are cleanup candidates.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.gradle/"
+  ],
+  "references": [
+    "https://docs.gradle.org/current/userguide/directory_layout.html",
+    "https://docs.gradle.org/current/userguide/build_environment.html"
+  ]
+}

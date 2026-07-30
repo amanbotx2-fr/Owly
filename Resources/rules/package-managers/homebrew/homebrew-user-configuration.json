@@ -1,0 +1,28 @@
+{
+  "id": "homebrew-user-configuration",
+  "schemaVersion": 2,
+  "displayName": "Homebrew User Configuration",
+  "application": "Homebrew",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Homebrew",
+  "category": "application-data",
+  "description": "User-maintained Homebrew bundle manifests, watchlists, and configuration.",
+  "purpose": "Preserves the user's declared package inventory and custom Homebrew behavior.",
+  "explanation": "Homebrew user configuration can describe installed dependencies and custom package-management preferences.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these files because they may be the source of truth for restoring the user's development environment.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.Brewfile",
+    "~/.homebrew/"
+  ],
+  "references": [
+    "https://docs.brew.sh/Manpage"
+  ]
+}

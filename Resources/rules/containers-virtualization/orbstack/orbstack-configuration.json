@@ -1,0 +1,29 @@
+{
+  "id": "orbstack-configuration",
+  "schemaVersion": 2,
+  "displayName": "OrbStack Configuration",
+  "application": "OrbStack",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "OrbStack",
+  "category": "developer-tool",
+  "description": "OrbStack configuration, SSH identity, runtime integration, and application-group settings.",
+  "purpose": "Preserves Linux machine access, container integration, user preferences, and authentication material.",
+  "explanation": "OrbStack stores configuration and SSH credentials outside the dedicated virtualized data image.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these locations; change or reset OrbStack settings through the application.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 200,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.orbstack/",
+    "~/Library/Group Containers/HUAQ24HBR6.dev.orbstack/"
+  ],
+  "references": [
+    "https://docs.orbstack.dev/architecture",
+    "https://github.com/orgs/orbstack/discussions/1003"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "arc-authentication-data",
+  "schemaVersion": 2,
+  "displayName": "Arc Cookies and Authentication Data",
+  "application": "Arc Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "The Browser Company",
+  "category": "application-data",
+  "description": "Cookies, login databases, and authentication state for Arc's default profile.",
+  "purpose": "Keeps website sessions, saved sign-ins, and extension authentication available.",
+  "explanation": "These databases can contain active login sessions and saved credentials; deleting them may sign you out or remove saved sign-in data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these files. Use Arc profile privacy or password settings to remove selected data intentionally.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 700,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Arc/User Data/Default/Cookies",
+    "~/Library/Application Support/Arc/User Data/Default/Extension Cookies",
+    "~/Library/Application Support/Arc/User Data/Default/Login Data",
+    "~/Library/Application Support/Arc/User Data/Default/Login Data For Account"
+  ],
+  "references": [
+    "https://resources.arc.net/hc/en-us/articles/19227964556183-Profiles-Separate-Work-Personal-Browsing"
+  ]
+}

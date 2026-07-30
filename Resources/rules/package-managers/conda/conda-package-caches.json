@@ -1,0 +1,34 @@
+{
+  "id": "conda-package-caches",
+  "schemaVersion": 2,
+  "displayName": "Conda Package Caches",
+  "application": "Conda",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Conda",
+  "category": "downloads",
+  "description": "Shared downloaded and extracted package repositories used by common Conda distributions.",
+  "purpose": "Provides package content that Conda can hard-link into multiple environments without downloading it repeatedly.",
+  "explanation": "Conda package caches are shared repositories whose contents may be reused by multiple environments.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review with conda clean before removal because environments may share package-cache files through hard links.",
+  "confidence": 0.95,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/opt/anaconda3/pkgs/",
+    "/opt/miniconda3/pkgs/",
+    "/opt/miniforge3/pkgs/",
+    "~/.conda/pkgs/",
+    "~/anaconda3/pkgs/",
+    "~/miniconda3/pkgs/",
+    "~/miniforge3/pkgs/"
+  ],
+  "references": [
+    "https://docs.conda.io/projects/conda/en/latest/user-guide/configuration/custom-env-and-pkg-locations.html",
+    "https://docs.conda.io/projects/conda/en/latest/user-guide/configuration/settings.html"
+  ]
+}

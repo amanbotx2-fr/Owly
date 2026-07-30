@@ -47,14 +47,49 @@ final class RuleSchemaTests: XCTestCase {
     func testRuleVersionDecodesFutureValuesForTypedValidation() throws {
         let futureVersion = try JSONDecoder().decode(
             RuleVersion.self,
-            from: Data("2".utf8)
+            from: Data("3".utf8)
         )
 
-        XCTAssertEqual(futureVersion.rawValue, 2)
+        XCTAssertEqual(futureVersion.rawValue, 3)
         XCTAssertFalse(RuleSchema.supports(futureVersion))
         XCTAssertTrue(RuleSchema.supports(.version1))
-        XCTAssertEqual(RuleSchema.currentVersion, .version1)
-        XCTAssertEqual(RuleSchema.supportedVersions, [.version1])
+        XCTAssertTrue(RuleSchema.supports(.version2))
+        XCTAssertEqual(RuleSchema.currentVersion, .version2)
+        XCTAssertEqual(RuleSchema.supportedVersions, [.version1, .version2])
+    }
+
+    func testVersionTwoRoundTripPreservesCompleteMetadata() throws {
+        let ruleFile = RuleFixtures.version2RuleFile()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+
+        let data = try encoder.encode(ruleFile)
+        let decoded = try JSONDecoder().decode(RuleFile.self, from: data)
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: data) as? [String: Any]
+        )
+
+        XCTAssertEqual(decoded, ruleFile)
+        XCTAssertEqual(json["schemaVersion"] as? Int, 2)
+        XCTAssertEqual(json["displayName"] as? String, "Xcode Derived Data")
+        XCTAssertEqual(json["version"] as? String, "1.0.0")
+        XCTAssertEqual(json["author"] as? String, "Owly contributors")
+        XCTAssertEqual(json["priority"] as? Int, 100)
+        XCTAssertNotNil(json["supportedMacOSVersions"])
+    }
+
+    func testVersionOneEncodingRemainsBackwardCompatible() throws {
+        let data = try JSONEncoder().encode(RuleFixtures.ruleFile())
+        let json = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: data) as? [String: Any]
+        )
+
+        XCTAssertNil(json["displayName"])
+        XCTAssertNil(json["version"])
+        XCTAssertNil(json["author"])
+        XCTAssertNil(json["supportedMacOSVersions"])
+        XCTAssertNil(json["description"])
+        XCTAssertNil(json["priority"])
     }
 
     func testRuleCategoriesExposeStableJSONValues() {
@@ -100,6 +135,12 @@ final class RuleSchemaTests: XCTestCase {
 
         XCTAssertEqual(rule.schemaVersion, .version1)
         XCTAssertEqual(rule.application, "Legacy App")
+        XCTAssertEqual(rule.displayName, "Legacy App")
+        XCTAssertEqual(rule.version, "1.0.0")
+        XCTAssertEqual(rule.author, "Legacy Owner")
+        XCTAssertEqual(rule.supportedMacOSVersions, .all)
+        XCTAssertEqual(rule.description, "Legacy explanation")
+        XCTAssertEqual(rule.priority, 0)
         XCTAssertEqual(rule.category, .other)
         XCTAssertEqual(rule.confidence, 1)
         XCTAssertFalse(rule.safeToDelete)

@@ -1,0 +1,29 @@
+{
+  "id": "jetbrains-system-data",
+  "schemaVersion": 2,
+  "displayName": "JetBrains IDE Caches and Local History",
+  "application": "JetBrains IDEs",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "JetBrains",
+  "category": "cache",
+  "description": "Versioned IDE system directories containing caches, indexes, and recoverable Local History.",
+  "purpose": "Accelerates indexing and code analysis while retaining short-term local edit history.",
+  "explanation": "JetBrains stores reproducible caches and user-recoverable Local History together in each versioned system directory.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Use the IDE's cache invalidation or leftover-directory tools and verify Local History is no longer needed before removal.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/JetBrains/"
+  ],
+  "references": [
+    "https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html",
+    "https://www.jetbrains.com/help/idea/invalidate-caches.html",
+    "https://www.jetbrains.com/help/webstorm/local-history.html"
+  ]
+}

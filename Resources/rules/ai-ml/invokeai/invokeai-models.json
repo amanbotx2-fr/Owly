@@ -1,0 +1,27 @@
+{
+  "id": "invokeai-models",
+  "schemaVersion": 2,
+  "displayName": "InvokeAI Model Store",
+  "application": "InvokeAI",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Invoke",
+  "category": "application-data",
+  "description": "Installed model assets under InvokeAI's standard home-directory root.",
+  "purpose": "Provides checkpoints and supporting model components used for image generation.",
+  "explanation": "InvokeAI stores managed model assets in this directory beneath its configured root.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Use InvokeAI's model management workflow and verify each model before removal.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/invokeai/models/"
+  ],
+  "references": [
+    "https://invoke.ai/concepts/models/"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "invokeai-databases",
+  "schemaVersion": 2,
+  "displayName": "InvokeAI Databases",
+  "application": "InvokeAI",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Invoke",
+  "category": "user-data",
+  "description": "InvokeAI databases beneath the standard home-directory root.",
+  "purpose": "Stores model records, application state, and user-managed metadata.",
+  "explanation": "InvokeAI database files contain persistent application state and are not reconstructable cache entries.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these databases unless following a documented backup, migration, or reset procedure.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 600,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/invokeai/databases/"
+  ],
+  "references": [
+    "https://invoke.ai/configuration/invokeai-yaml/"
+  ]
+}

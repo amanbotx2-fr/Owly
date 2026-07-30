@@ -1,0 +1,28 @@
+{
+  "id": "firefox-cache",
+  "schemaVersion": 2,
+  "displayName": "Firefox Browser Cache",
+  "application": "Firefox",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Mozilla",
+  "category": "cache",
+  "description": "Regenerable disk, HTTP, media, and startup cache data for Firefox profiles.",
+  "purpose": "Speeds up browsing by retaining temporary resources separately from durable Firefox profiles.",
+  "explanation": "Firefox stores temporary cache data under Library/Caches and recreates it during normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Firefox, then remove the cache directory; Firefox recreates required entries when it starts and browses again.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/Firefox/"
+  ],
+  "references": [
+    "https://support.mozilla.org/kb/profiles-where-firefox-stores-user-data",
+    "https://support.mozilla.org/kb/how-clear-firefox-cache"
+  ]
+}

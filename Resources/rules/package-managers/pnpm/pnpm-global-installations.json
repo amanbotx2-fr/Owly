@@ -1,0 +1,29 @@
+{
+  "id": "pnpm-global-installations",
+  "schemaVersion": 2,
+  "displayName": "pnpm Global Installations",
+  "application": "pnpm",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "pnpm",
+  "category": "application-data",
+  "description": "Packages and executable links installed globally by pnpm.",
+  "purpose": "Provides command-line tools and packages outside any individual project.",
+  "explanation": "pnpm's global and bin directories contain installed tools rather than disposable cache entries.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these directories and use pnpm remove --global to uninstall tools intentionally.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/pnpm/bin/",
+    "~/Library/pnpm/global/"
+  ],
+  "references": [
+    "https://pnpm.io/settings#globaldir",
+    "https://pnpm.io/settings#globalbindir"
+  ]
+}

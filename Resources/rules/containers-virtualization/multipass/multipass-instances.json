@@ -1,0 +1,28 @@
+{
+  "id": "multipass-instances",
+  "schemaVersion": 2,
+  "displayName": "Multipass Virtual Machine Instances",
+  "application": "Multipass",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Canonical",
+  "category": "application-data",
+  "description": "QCOW2 virtual disks, cloud-init media, snapshots, and instance state managed by Multipass.",
+  "purpose": "Persists Ubuntu virtual machines and all data stored inside them.",
+  "explanation": "Multipass instance images are complete virtual-machine disks and may contain irreplaceable user or service data.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Inspect the instance with multipass list and multipass info, back up needed data, then delete it through Multipass.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 500,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "/var/root/Library/Application Support/multipassd/qemu/vault/instances/"
+  ],
+  "references": [
+    "https://documentation.ubuntu.com/multipass/latest/how-to-guides/troubleshoot/troubleshoot-launch-start-issues/",
+    "https://documentation.ubuntu.com/multipass/latest/how-to-guides/customise-multipass/configure-where-multipass-stores-external-data/"
+  ]
+}

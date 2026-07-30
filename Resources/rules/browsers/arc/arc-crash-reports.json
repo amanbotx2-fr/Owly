@@ -1,0 +1,31 @@
+{
+  "id": "arc-crash-reports",
+  "schemaVersion": 2,
+  "displayName": "Arc Crash Reports and Logs",
+  "application": "Arc Browser",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "The Browser Company",
+  "category": "logs",
+  "description": "Crashpad reports and diagnostic log files produced by Arc.",
+  "purpose": "Records browser failures and operational diagnostics for troubleshooting.",
+  "explanation": "These files contain Arc crash diagnostics or transient logs and are not required for normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Retain reports needed for an active support case; otherwise quit Arc and remove them.",
+  "confidence": 0.9,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Arc/Crashpad/",
+    "~/Library/Application Support/Arc/User Data/Crashpad/",
+    "~/Library/Application Support/Arc/User Data/Default/LOG",
+    "~/Library/Application Support/Arc/User Data/Default/LOG.old"
+  ],
+  "references": [
+    "https://resources.arc.net/hc/en-us/articles/25614376281751-How-Do-You-Clear-Your-Cache-Cookies-and-or-History-on-Arc-for-Desktop",
+    "https://chromium.googlesource.com/crashpad/crashpad/+/main/doc/overview_design.md"
+  ]
+}

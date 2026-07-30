@@ -1,0 +1,28 @@
+{
+  "id": "transformers-legacy-cache",
+  "schemaVersion": 2,
+  "displayName": "Transformers Legacy Model Cache",
+  "application": "Transformers",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Hugging Face",
+  "category": "application-data",
+  "description": "Legacy pretrained-model caches used by earlier Transformers releases.",
+  "purpose": "Reuses downloaded pretrained models and tokenizer assets across executions.",
+  "explanation": "Earlier Transformers releases used these dedicated cache roots before converging on the mixed Hugging Face Hub cache.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review cached models before removal because they may be large or needed for offline use.",
+  "confidence": 0.92,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cache/huggingface/transformers/",
+    "~/.cache/torch/transformers/"
+  ],
+  "references": [
+    "https://huggingface.co/docs/transformers/v4.37.0/installation"
+  ]
+}

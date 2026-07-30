@@ -1,0 +1,28 @@
+{
+  "id": "firefox-crash-reports",
+  "schemaVersion": 2,
+  "displayName": "Firefox Crash Reports",
+  "application": "Firefox",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Mozilla",
+  "category": "logs",
+  "description": "Submitted and pending Firefox crash diagnostics.",
+  "purpose": "Records browser failures so they can be inspected or submitted for troubleshooting.",
+  "explanation": "Firefox crash reports are diagnostic artifacts and are not required for normal browsing.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Retain reports needed for an active support case; otherwise quit Firefox and remove them.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Firefox/Crash Reports/"
+  ],
+  "references": [
+    "https://support.mozilla.org/kb/firefox-crashes-asking-support",
+    "https://firefox-source-docs.mozilla.org/contributing/debugging/stacktrace_report.html"
+  ]
+}

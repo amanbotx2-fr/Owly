@@ -1,0 +1,30 @@
+{
+  "id": "apple-simulator-runtimes",
+  "schemaVersion": 2,
+  "displayName": "Apple Simulator Runtimes",
+  "application": "Apple Simulator",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "developer-tool",
+  "description": "Installed platform runtimes used by iOS, watchOS, tvOS, and visionOS simulators.",
+  "purpose": "Provides operating-system images and platform support for simulated Apple devices.",
+  "explanation": "Xcode installs simulator runtimes for the Apple platforms and OS versions selected in its Components settings.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Remove unused runtimes through Xcode's Components settings so active development destinations remain available.",
+  "confidence": 0.93,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Developer/CoreSimulator/Profiles/Runtimes/",
+    "/Library/Developer/CoreSimulator/Profiles/Runtimes/",
+    "/Library/Developer/CoreSimulator/Volumes/",
+    "/Library/Developer/CoreSimulator/Images/"
+  ],
+  "references": [
+    "https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components"
+  ]
+}

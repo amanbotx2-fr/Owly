@@ -1,0 +1,28 @@
+{
+  "id": "hugging-face-authentication",
+  "schemaVersion": 2,
+  "displayName": "Hugging Face Authentication",
+  "application": "Hugging Face Hub",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Hugging Face",
+  "category": "application-data",
+  "description": "Authentication tokens stored by Hugging Face Hub clients.",
+  "purpose": "Authenticates access to gated and private Hub repositories.",
+  "explanation": "Hugging Face documents these files as the default token and stored-token locations under HF_HOME.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these credentials and revoke or replace them through Hugging Face account controls when necessary.",
+  "confidence": 0.99,
+  "safeToDelete": false,
+  "priority": 600,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cache/huggingface/token",
+    "~/.cache/huggingface/stored_tokens"
+  ],
+  "references": [
+    "https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables"
+  ]
+}

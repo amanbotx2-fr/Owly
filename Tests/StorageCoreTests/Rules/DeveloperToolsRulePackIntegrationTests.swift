@@ -1,0 +1,258 @@
+import Foundation
+import XCTest
+
+@testable import StorageCore
+
+final class DeveloperToolsRulePackIntegrationTests: XCTestCase {
+    private let loader = RuleLoader()
+
+    func testEverySupportedApplicationResolvesFromStableStorageRoots() throws {
+        let registry = try loader.loadBundledRegistry()
+
+        for fixture in DeveloperToolsRulePackFixtures.applicationFixtures {
+            let analysis = try XCTUnwrap(
+                analyze(path: fixture.path, registry: registry),
+                fixture.application
+            )
+
+            XCTAssertEqual(
+                analysis.matchedRule.id,
+                fixture.ruleID,
+                fixture.application
+            )
+            XCTAssertEqual(
+                analysis.recommendations.first?.kind,
+                fixture.recommendation,
+                fixture.application
+            )
+            XCTAssertFalse(
+                analysis.explanation.summary.isEmpty,
+                fixture.application
+            )
+            XCTAssertFalse(
+                analysis.explanation.purpose.isEmpty,
+                fixture.application
+            )
+        }
+    }
+
+    func testSafeReviewAndKeepCategoriesGenerateExpectedIntelligence() throws {
+        let registry = try loader.loadBundledRegistry()
+
+        for fixture in DeveloperToolsRulePackFixtures.classificationFixtures {
+            let analysis = try XCTUnwrap(
+                analyze(path: fixture.path, registry: registry),
+                fixture.path
+            )
+
+            XCTAssertEqual(analysis.matchedRule.id, fixture.ruleID, fixture.path)
+            XCTAssertEqual(analysis.riskLevel, fixture.riskLevel, fixture.path)
+            XCTAssertEqual(
+                analysis.safeToDelete,
+                fixture.safeToDelete,
+                fixture.path
+            )
+            XCTAssertEqual(
+                analysis.recommendations.first?.kind,
+                fixture.recommendation,
+                fixture.path
+            )
+        }
+    }
+
+    func testNarrowRulesWinOverProtectedFallbacks() throws {
+        let registry = try loader.loadBundledRegistry()
+
+        for fixture in DeveloperToolsRulePackFixtures.precedenceFixtures {
+            let tree = Tree(root: makeFile(path: fixture.path))
+            let matches = RuleResolver().resolve(
+                tree: tree,
+                rules: registry.compiledRules
+            )
+            let resolution = try XCTUnwrap(
+                RuleConflictResolver().resolve(
+                    matches: matches,
+                    rules: registry.compiledRules
+                ).first,
+                fixture.path
+            )
+
+            XCTAssertEqual(matches.count, 2, fixture.path)
+            XCTAssertEqual(
+                resolution.resolvedRuleIdentifier,
+                fixture.winningRuleID,
+                fixture.path
+            )
+            XCTAssertEqual(
+                Set(resolution.discardedMatches.map(\.ruleIdentifier)),
+                [fixture.discardedRuleID],
+                fixture.path
+            )
+        }
+    }
+
+    func testSettingsProfilesExtensionsPluginsAndCredentialsAlwaysStayProtected() throws {
+        let registry = try loader.loadBundledRegistry()
+
+        for path in DeveloperToolsRulePackFixtures.protectedPaths {
+            let analysis = try XCTUnwrap(
+                analyze(path: path, registry: registry),
+                path
+            )
+
+            XCTAssertEqual(analysis.riskLevel, .critical, path)
+            XCTAssertFalse(analysis.safeToDelete, path)
+            XCTAssertEqual(analysis.recommendations.first?.kind, .keep, path)
+        }
+    }
+
+    func testProjectSourceAndWorkspaceMetadataAreNeverGuessed() throws {
+        let registry = try loader.loadBundledRegistry()
+
+        for path in DeveloperToolsRulePackFixtures.unknownProjectPaths {
+            XCTAssertNil(
+                try analyze(path: path, registry: registry),
+                path
+            )
+        }
+    }
+
+    func testJetBrainsCacheRootRemainsReviewBecauseItContainsLocalHistory() throws {
+        let registry = try loader.loadBundledRegistry()
+        let path =
+            "~/Library/Caches/JetBrains/WebStorm2026.2/LocalHistory/storage.dat"
+        let analysis = try XCTUnwrap(
+            analyze(path: path, registry: registry)
+        )
+
+        XCTAssertEqual(analysis.matchedRule.id, "jetbrains-system-data")
+        XCTAssertEqual(analysis.riskLevel, .review)
+        XCTAssertFalse(analysis.safeToDelete)
+        XCTAssertEqual(analysis.recommendations.first?.kind, .review)
+    }
+
+    func testRepeatedResolutionIsDeterministic() throws {
+        let registry = try loader.loadBundledRegistry()
+        let path =
+            "~/Library/Application Support/Code/Service Worker/CacheStorage/item"
+
+        let first = try XCTUnwrap(
+            analyze(path: path, registry: registry)
+        )
+        let second = try XCTUnwrap(
+            analyze(path: path, registry: registry)
+        )
+
+        XCTAssertEqual(first, second)
+        XCTAssertEqual(first.matchedRule.id, "vscode-cache")
+    }
+
+    func testStorageEngineRecognizesAbsoluteDeveloperToolPath() throws {
+        let path =
+            "/Users/example/Library/Application Support/Code/GPUCache/data_0"
+        let generatedAt = Date(timeIntervalSince1970: 2_100_200_100)
+        let scanResult = ScanResult(
+            id: UUID(uuidString: "00000000-0000-0000-0000-00000000d401")!,
+            root: makeFile(path: path),
+            summary: StorageSummary(
+                totalCapacityInBytes: 10_000,
+                usedCapacityInBytes: 4_000,
+                freeCapacityInBytes: 6_000,
+                scannedSizeInBytes: 4_096,
+                fileCount: 1,
+                folderCount: 0
+            ),
+            startedAt: generatedAt.addingTimeInterval(-0.1),
+            completedAt: generatedAt,
+            durationInSeconds: 0.1
+        )
+        let engine = StorageEngine(
+            configuration: StorageEngineConfiguration(ruleSource: .bundled),
+            scanner: DeveloperToolsRulePackScanner(result: scanResult),
+            resultIdentifier: {
+                UUID(uuidString: "00000000-0000-0000-0000-00000000d402")!
+            },
+            currentDate: { generatedAt },
+            homeDirectory: URL(
+                fileURLWithPath: "/Users/example",
+                isDirectory: true
+            )
+        )
+
+        let analysis = try waitForAsyncResult {
+            try await engine.analyze(
+                path: URL(
+                    fileURLWithPath: "/Users/example",
+                    isDirectory: true
+                )
+            )
+        }
+        let intelligence = try XCTUnwrap(
+            analysis.intelligenceResult.analyses.first
+        )
+
+        XCTAssertEqual(intelligence.matchedRule.id, "vscode-cache")
+        XCTAssertEqual(intelligence.matchedPath, path)
+        XCTAssertEqual(
+            intelligence.recommendations.first?.kind,
+            .safeToClean
+        )
+    }
+
+    private func analyze(
+        path: String,
+        registry: RuleRegistry
+    ) throws -> IntelligenceAnalysis? {
+        let tree = Tree(root: makeFile(path: path))
+        let matches = RuleResolver().resolve(
+            tree: tree,
+            rules: registry.compiledRules
+        )
+        let resolutions = try RuleConflictResolver().resolve(
+            matches: matches,
+            rules: registry.compiledRules
+        )
+        guard !resolutions.isEmpty else {
+            return nil
+        }
+        let result = try IntelligenceEngine(
+            resultID: UUID(
+                uuidString: "00000000-0000-0000-0000-00000000d403"
+            )!,
+            scanResultID: UUID(
+                uuidString: "00000000-0000-0000-0000-00000000d404"
+            )!,
+            generatedAt: Date(timeIntervalSince1970: 2_100_200_000)
+        ).analyze(
+            tree: tree,
+            resolutions: resolutions
+        )
+
+        return result.analyses.first
+    }
+
+    private func makeFile(path: String) -> ScanNode {
+        ScanNode(
+            path: path,
+            name: String(path.split(separator: "/").last ?? ""),
+            content: .file(FileMetadata(sizeInBytes: 4_096))
+        )
+    }
+}
+
+private actor DeveloperToolsRulePackScanner: FileSystemScannerProtocol {
+    let result: ScanResult
+
+    init(result: ScanResult) {
+        self.result = result
+    }
+
+    func scan(
+        at rootURL: URL,
+        configuration: ScannerConfiguration,
+        cancellation: ScannerCancellation,
+        progress: ScannerProgressHandler?
+    ) async throws -> ScanResult {
+        result
+    }
+}

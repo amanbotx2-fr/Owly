@@ -1,0 +1,28 @@
+{
+  "id": "pnpm-content-addressable-store",
+  "schemaVersion": 2,
+  "displayName": "pnpm Content-Addressable Store",
+  "application": "pnpm",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "pnpm",
+  "category": "cache",
+  "description": "Downloaded package content retained in pnpm's global content-addressable store.",
+  "purpose": "Shares verified package files across projects without storing duplicate physical copies.",
+  "explanation": "pnpm keeps downloaded package content in a reproducible global store and links it into projects.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove or prune the store only when no installs are running; pnpm downloads required packages again.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/pnpm/store/"
+  ],
+  "references": [
+    "https://pnpm.io/settings#storedir",
+    "https://pnpm.io/cli/store"
+  ]
+}

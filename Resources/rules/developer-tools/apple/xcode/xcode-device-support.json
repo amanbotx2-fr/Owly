@@ -1,0 +1,33 @@
+{
+  "id": "xcode-device-support",
+  "schemaVersion": 2,
+  "displayName": "Xcode Device and Platform Support",
+  "application": "Xcode",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Apple",
+  "category": "developer-tool",
+  "description": "Downloaded device symbols, hardware support, and platform components used by Xcode.",
+  "purpose": "Enables deployment, debugging, symbolication, and platform support for connected Apple devices.",
+  "explanation": "Xcode stores device symbols and downloaded support components for the Apple platforms used during development.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Keep support for devices and platforms still in use; manage removable components through Xcode and allow Xcode to reacquire required symbols.",
+  "confidence": 0.95,
+  "safeToDelete": false,
+  "priority": 350,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Developer/Xcode/iOS DeviceSupport/",
+    "~/Library/Developer/Xcode/watchOS DeviceSupport/",
+    "~/Library/Developer/Xcode/tvOS DeviceSupport/",
+    "~/Library/Developer/Xcode/visionOS DeviceSupport/",
+    "~/Library/Developer/Xcode/xrOS DeviceSupport/",
+    "~/Library/Developer/Packages/"
+  ],
+  "references": [
+    "https://developer.apple.com/documentation/xcode-release-notes/xcode-12_2-release-notes",
+    "https://developer.apple.com/documentation/xcode/downloading-and-installing-additional-xcode-components"
+  ]
+}

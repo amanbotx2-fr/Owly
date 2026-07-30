@@ -1,0 +1,30 @@
+{
+  "id": "ollama-configuration",
+  "schemaVersion": 2,
+  "displayName": "Ollama Configuration and Credentials",
+  "application": "Ollama",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Ollama",
+  "category": "application-data",
+  "description": "Ollama configuration, credentials, and protected macOS application data.",
+  "purpose": "Preserves user configuration, signing keys, application preferences, and session data.",
+  "explanation": "These roots can contain Ollama configuration or credentials; more-specific model and log rules override this protected fallback.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these items unless intentionally uninstalling Ollama after backing up configuration and credentials.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.ollama/",
+    "~/Library/Application Support/Ollama/",
+    "~/Library/WebKit/com.electron.ollama/"
+  ],
+  "references": [
+    "https://docs.ollama.com/macos",
+    "https://docs.ollama.com/faq"
+  ]
+}
