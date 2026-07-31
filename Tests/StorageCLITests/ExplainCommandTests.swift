@@ -102,7 +102,7 @@ final class ExplainCommandTests: XCTestCase {
         XCTAssertEqual(execution.output, expectedJSON)
     }
 
-    func testTerminalOutputIsConciseAndPathSpecific() throws {
+    func testTerminalOutputIsCompleteRuleBackedAndPathSpecific() throws {
         let execution = try executeKnown(arguments: [
             "explain",
             ExplainCommandFixtures.applicationPath,
@@ -110,7 +110,7 @@ final class ExplainCommandTests: XCTestCase {
         ])
 
         XCTAssertEqual(execution.exitCode, .success)
-        XCTAssertTrue(execution.output.hasPrefix("Owly Explain\n✓ Classified as safe"))
+        XCTAssertTrue(execution.output.hasPrefix("Owly Explain\n✓ Safe to Clean"))
         XCTAssertTrue(execution.output.contains("Application"))
         XCTAssertTrue(execution.output.contains("Xcode"))
         XCTAssertTrue(execution.output.contains("Category"))
@@ -120,9 +120,18 @@ final class ExplainCommandTests: XCTestCase {
         XCTAssertTrue(execution.output.contains("Deletion safety"))
         XCTAssertTrue(execution.output.contains("Safe to delete"))
         XCTAssertTrue(execution.output.contains("Recommendation"))
-        XCTAssertTrue(execution.output.contains("Safe to clean"))
-        XCTAssertFalse(execution.output.contains("Confidence"))
-        XCTAssertFalse(execution.output.contains("Matched rule"))
+        XCTAssertTrue(execution.output.contains("Safe to Clean"))
+        XCTAssertTrue(execution.output.contains("Confidence"))
+        XCTAssertTrue(execution.output.contains("95%"))
+        XCTAssertTrue(execution.output.contains("Risk"))
+        XCTAssertTrue(execution.output.contains("Low"))
+        XCTAssertTrue(execution.output.contains("Estimated recovery"))
+        XCTAssertTrue(execution.output.contains("4.0 KiB"))
+        XCTAssertTrue(execution.output.contains("Matched rule"))
+        XCTAssertTrue(execution.output.contains("xcode-derived-data"))
+        XCTAssertTrue(execution.output.contains("Reason"))
+        XCTAssertTrue(execution.output.contains("Why"))
+        XCTAssertFalse(execution.output.contains("Rule Metadata"))
     }
 
     func testVerboseOutputIncludesRuleBackedDiagnostics() throws {
@@ -137,17 +146,18 @@ final class ExplainCommandTests: XCTestCase {
             execution.output.contains("Stores reproducible Xcode build products.")
         )
         XCTAssertTrue(execution.output.contains("Confidence"))
-        XCTAssertTrue(execution.output.contains("High (95.00%)"))
+        XCTAssertTrue(execution.output.contains("95%"))
         XCTAssertTrue(execution.output.contains("Risk"))
-        XCTAssertTrue(execution.output.contains("Safe"))
-        XCTAssertTrue(execution.output.contains("Recoverable storage"))
+        XCTAssertTrue(execution.output.contains("Low"))
+        XCTAssertTrue(execution.output.contains("Estimated recovery"))
         XCTAssertTrue(execution.output.contains("4.0 KiB"))
         XCTAssertTrue(execution.output.contains("Matched rule"))
         XCTAssertTrue(execution.output.contains("xcode-derived-data"))
-        XCTAssertTrue(execution.output.contains("Rule source"))
-        XCTAssertTrue(execution.output.contains("Declarative rule"))
-        XCTAssertTrue(execution.output.contains("Match type"))
-        XCTAssertTrue(execution.output.contains("Unavailable"))
+        XCTAssertTrue(execution.output.contains("Rule Metadata"))
+        XCTAssertTrue(execution.output.contains("Version"))
+        XCTAssertTrue(execution.output.contains("1.0.0"))
+        XCTAssertTrue(execution.output.contains("Author"))
+        XCTAssertTrue(execution.output.contains("Apple"))
         XCTAssertTrue(execution.output.contains("Explanation source"))
         XCTAssertTrue(execution.output.contains("Rule metadata"))
     }

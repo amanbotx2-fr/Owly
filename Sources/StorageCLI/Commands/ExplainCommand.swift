@@ -70,9 +70,10 @@ struct ExplainCommand: ContextualCommand {
         }
 
         let output = ExplainOutputBuilder().build(from: analysis)
-        let message = ExplainTerminalFormatter().render(
-            output,
-            verbosity: context.configuration.verbosity
+        let message = terminalMessage(
+            output: output,
+            analysis: analysis,
+            context: context
         )
 
         return OutputDocument(
@@ -83,6 +84,29 @@ struct ExplainCommand: ContextualCommand {
                 "schemaVersion": String(output.schemaVersion),
             ],
             payload: .explain(output)
+        )
+    }
+
+    private func terminalMessage(
+        output: ExplainCommandOutput,
+        analysis: StorageAnalysis,
+        context: CLIContext
+    ) -> String {
+        guard
+            context.configuration.outputFormat == .terminal,
+            context.configuration.verbosity != .quiet
+        else {
+            return ExplainTerminalFormatter().render(
+                output,
+                verbosity: context.configuration.verbosity
+            )
+        }
+
+        let explanation = ExplanationBuilder()
+            .buildRequestedExplanation(from: analysis)
+        return ExplanationFormatter().render(
+            explanation,
+            verbosity: context.configuration.verbosity
         )
     }
 

@@ -1,0 +1,272 @@
+struct CustomRuleMerger: Sendable {
+    func merge(
+        builtInRegistry: RuleRegistry,
+        documents: [ValidatedCustomRuleDocument],
+        initialDiagnostics: [CustomRuleDiagnostic],
+        directory: String
+    ) -> RuleRuntime {
+        var state = CustomRuleMergeState(
+            builtInRegistry: builtInRegistry,
+            documents: documents,
+            diagnostics: initialDiagnostics
+        )
+        state.prepareOperations()
+        state.applyOverrides()
+        state.applyCustomRules()
+        state.applyDisables()
+        return state.runtime(directory: directory)
+    }
+}
+
+struct CustomRuleMergeState {
+    let builtInRegistry: RuleRegistry
+    let documents: [ValidatedCustomRuleDocument]
+    var diagnostics: [CustomRuleDiagnostic]
+
+    var rules: [Rule]
+    var indexesByIdentifier: [String: Int]
+    var patternOwners: [String: String]
+    var acceptedOverrides: [ValidatedCustomRuleDocument] = []
+    var acceptedCustomRules: [ValidatedCustomRuleDocument] = []
+    var acceptedDisables: [ValidatedCustomRuleDocument] = []
+    var customDocumentsByIdentifier: [String: ValidatedCustomRuleDocument] = [:]
+    var resolvedCustomRules: [String: Rule] = [:]
+    var failedCustomIdentifiers: Set<String> = []
+    var pendingDisabledIdentifiers: Set<String> = []
+    var successfulFiles: Set<String> = []
+    var overrideCount = 0
+    var customRuleCount = 0
+    var disabledCount = 0
+
+    init(
+        builtInRegistry: RuleRegistry,
+        documents: [ValidatedCustomRuleDocument],
+        diagnostics: [CustomRuleDiagnostic]
+    ) {
+        self.builtInRegistry = builtInRegistry
+        self.documents = documents
+        self.diagnostics = diagnostics
+        rules = builtInRegistry.rules
+        indexesByIdentifier = Dictionary(
+            uniqueKeysWithValues: builtInRegistry.rules.enumerated().map { ($1.id, $0) }
+        )
+        patternOwners = Dictionary(
+            uniqueKeysWithValues: builtInRegistry.rules.flatMap { rule in
+                rule.pathPatterns.map { ($0, rule.id) }
+            }
+        )
+    }
+
+    mutating func prepareOperations() {
+        var customIdentifiers: Set<String> = []
+        var overrideIdentifiers: Set<String> = []
+        var disableIdentifiers: Set<String> = []
+
+        for document in documents {
+            switch document.operation {
+            case .add, .inherited:
+                prepareCustomRule(document, identifiers: &customIdentifiers)
+            case .override(let identifier):
+                prepareOverride(
+                    document,
+                    identifier: identifier,
+                    identifiers: &overrideIdentifiers
+                )
+            case .disable(let identifier):
+                prepareDisable(
+                    document,
+                    identifier: identifier,
+                    identifiers: &disableIdentifiers
+                )
+            }
+        }
+    }
+
+    private mutating func prepareCustomRule(
+        _ document: ValidatedCustomRuleDocument,
+        identifiers: inout Set<String>
+    ) {
+        guard let identifier = document.parsed.document.id else {
+            return
+        }
+        guard indexesByIdentifier[identifier] == nil else {
+            appendDiagnostic(
+                .duplicateIdentifier,
+                document: document,
+                reason: "Custom rule '\(identifier)' duplicates a built-in identifier.",
+                field: "id"
+            )
+            return
+        }
+        guard identifiers.insert(identifier).inserted else {
+            appendDiagnostic(
+                .duplicateIdentifier,
+                document: document,
+                reason: "Custom rule identifier '\(identifier)' is duplicated.",
+                field: "id"
+            )
+            return
+        }
+        acceptedCustomRules.append(document)
+        customDocumentsByIdentifier[identifier] = document
+    }
+
+    private mutating func prepareOverride(
+        _ document: ValidatedCustomRuleDocument,
+        identifier: String,
+        identifiers: inout Set<String>
+    ) {
+        guard identifiers.insert(identifier).inserted else {
+            appendDiagnostic(
+                .duplicateOverride,
+                document: document,
+                reason: "Rule '\(identifier)' is overridden more than once.",
+                field: "extends"
+            )
+            return
+        }
+        acceptedOverrides.append(document)
+    }
+
+    private mutating func prepareDisable(
+        _ document: ValidatedCustomRuleDocument,
+        identifier: String,
+        identifiers: inout Set<String>
+    ) {
+        guard identifiers.insert(identifier).inserted else {
+            appendDiagnostic(
+                .duplicateIdentifier,
+                document: document,
+                reason: "Rule '\(identifier)' is disabled more than once.",
+                field: "disable"
+            )
+            return
+        }
+        acceptedDisables.append(document)
+        pendingDisabledIdentifiers.insert(identifier)
+    }
+
+    mutating func applyOverrides() {
+        for document in acceptedOverrides {
+            guard case .override(let identifier) = document.operation else {
+                continue
+            }
+            guard
+                let index = indexesByIdentifier[identifier],
+                builtInRegistry.rule(forIdentifier: identifier) != nil
+            else {
+                appendDiagnostic(
+                    .missingParent,
+                    document: document,
+                    reason: "Override parent '\(identifier)' does not exist.",
+                    field: "extends"
+                )
+                continue
+            }
+
+            let candidate = CustomRuleFactory().make(
+                identifier: identifier,
+                base: rules[index],
+                document: document,
+                source: .customOverride
+            )
+            guard registerPatterns(candidate, replacing: rules[index]) else {
+                appendPatternConflict(for: candidate, document: document)
+                continue
+            }
+            rules[index] = candidate
+            overrideCount += 1
+            successfulFiles.insert(document.parsed.filePath)
+        }
+    }
+
+    mutating func applyCustomRules() {
+        for document in acceptedCustomRules {
+            guard
+                let identifier = document.parsed.document.id,
+                let candidate = resolveCustomRule(identifier, stack: [])
+            else {
+                continue
+            }
+            guard registerPatterns(candidate, replacing: nil) else {
+                appendPatternConflict(for: candidate, document: document)
+                failedCustomIdentifiers.insert(candidate.id)
+                continue
+            }
+            indexesByIdentifier[candidate.id] = rules.count
+            rules.append(candidate)
+            customRuleCount += 1
+            successfulFiles.insert(document.parsed.filePath)
+        }
+    }
+
+    mutating func applyDisables() {
+        var disabledIdentifiers: Set<String> = []
+
+        for document in acceptedDisables {
+            guard case .disable(let identifier) = document.operation else {
+                continue
+            }
+            guard builtInRegistry.rule(forIdentifier: identifier) != nil else {
+                appendDiagnostic(
+                    .missingParent,
+                    document: document,
+                    reason:
+                        "Built-in rule '\(identifier)' cannot be disabled because it does not exist.",
+                    field: "disable"
+                )
+                continue
+            }
+            disabledIdentifiers.insert(identifier)
+            disabledCount += 1
+            successfulFiles.insert(document.parsed.filePath)
+        }
+
+        guard !disabledIdentifiers.isEmpty else {
+            return
+        }
+        rules.removeAll { disabledIdentifiers.contains($0.id) }
+        rebuildIndexes()
+    }
+
+    mutating func runtime(directory: String) -> RuleRuntime {
+        let registry: RuleRegistry
+        do {
+            registry = try RuleRegistry(rules: rules)
+        } catch {
+            diagnostics.append(
+                CustomRuleDiagnostic(
+                    code: .invalidOperation,
+                    file: directory,
+                    reason:
+                        "The merged custom registry was inconsistent; built-in rules remain active."
+                )
+            )
+            registry = builtInRegistry
+            customRuleCount = 0
+            overrideCount = 0
+            disabledCount = 0
+            successfulFiles.removeAll()
+        }
+
+        let loadedFiles = documents.compactMap { document -> String? in
+            guard successfulFiles.contains(document.parsed.filePath) else {
+                return nil
+            }
+            return document.parsed.fileURL.lastPathComponent
+        }
+        return RuleRuntime(
+            registry: registry,
+            report: RuleRuntimeReport(
+                builtInRuleCount: builtInRegistry.count,
+                customRuleCount: customRuleCount,
+                overrideCount: overrideCount,
+                disabledCount: disabledCount,
+                loadedFiles: loadedFiles,
+                diagnostics: diagnostics,
+                customRuleDirectory: directory
+            )
+        )
+    }
+
+}

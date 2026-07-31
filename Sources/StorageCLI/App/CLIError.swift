@@ -40,7 +40,8 @@ public enum CLIError: Error, Equatable, Sendable {
 
     private static func exitCode(for error: StorageEngineError) -> CLIExitCode {
         switch error {
-        case .scanner(.permissionDenied):
+        case .scanner(.permissionDenied),
+            .scanner(.permissionDeniedWithDiagnostics):
             .noPermission
         case .scanner(.itemNotFound), .scanner(.brokenSymbolicLink):
             .noInput

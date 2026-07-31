@@ -33,11 +33,13 @@ public struct FileSystemScanner: FileSystemScannerProtocol, Sendable {
         )
         let startedAt = Date()
         let progressReporter = ScannerProgressReporter(handler: progress)
+        let diagnosticRecorder = ScannerDiagnosticRecorder()
         let context = ScanContext(
             configuration: configuration,
             excludedPaths: excludedPaths,
             cancellation: cancellation,
-            progressReporter: progressReporter
+            progressReporter: progressReporter,
+            diagnosticRecorder: diagnosticRecorder
         )
 
         await progressReporter.begin(at: root.path)
@@ -52,9 +54,13 @@ public struct FileSystemScanner: FileSystemScannerProtocol, Sendable {
             )
             try checkCancellation(cancellation)
 
-            let summary = try storageSummary(for: node, rootURL: root)
+            let summary = try ScannerSummaryBuilder().build(
+                for: node,
+                rootURL: root
+            )
             let completedAt = Date()
             await progressReporter.finish(at: root.path)
+            let diagnostics = await diagnosticRecorder.snapshot()
 
             return ScanResult(
                 id: UUID(),
@@ -62,7 +68,8 @@ public struct FileSystemScanner: FileSystemScannerProtocol, Sendable {
                 summary: summary,
                 startedAt: startedAt,
                 completedAt: completedAt,
-                durationInSeconds: max(0, completedAt.timeIntervalSince(startedAt))
+                durationInSeconds: max(0, completedAt.timeIntervalSince(startedAt)),
+                diagnostics: diagnostics
             )
         } catch is CancellationError {
             throw ScannerError.cancelled
@@ -210,7 +217,7 @@ private extension FileSystemScanner {
             return []
         }
 
-        return try await withThrowingTaskGroup(of: IndexedScanNode.self) { group in
+        return try await withThrowingTaskGroup(of: IndexedScanOutcome.self) { group in
             let initialTaskCount = min(context.configuration.maximumConcurrentTasks, urls.count)
             var nextIndex = initialTaskCount
             var results = [ScanNode?](repeating: nil, count: urls.count)
@@ -218,18 +225,23 @@ private extension FileSystemScanner {
             for index in 0..<initialTaskCount {
                 let childURL = urls[index]
                 group.addTask {
-                    let node = try await scanItem(
+                    try await scanChild(
                         at: childURL,
+                        index: index,
                         depth: depth,
                         ancestorDirectoryPaths: ancestorDirectoryPaths,
                         context: context
                     )
-                    return (index: index, node: node)
                 }
             }
 
             while let result = try await group.next() {
-                results[result.index] = result.node
+                if let node = result.node {
+                    results[result.index] = node
+                }
+                if let diagnostic = result.diagnostic {
+                    await context.diagnosticRecorder.record(diagnostic)
+                }
 
                 if nextIndex < urls.count {
                     let index = nextIndex
@@ -237,18 +249,68 @@ private extension FileSystemScanner {
                     nextIndex += 1
 
                     group.addTask {
-                        let node = try await scanItem(
+                        try await scanChild(
                             at: childURL,
+                            index: index,
                             depth: depth,
                             ancestorDirectoryPaths: ancestorDirectoryPaths,
                             context: context
                         )
-                        return (index: index, node: node)
                     }
                 }
             }
 
             return results.compactMap { $0 }
+        }
+    }
+
+    private func scanChild(
+        at url: URL,
+        index: Int,
+        depth: Int,
+        ancestorDirectoryPaths: Set<String>,
+        context: ScanContext
+    ) async throws -> IndexedScanOutcome {
+        do {
+            let node = try await scanItem(
+                at: url,
+                depth: depth,
+                ancestorDirectoryPaths: ancestorDirectoryPaths,
+                context: context
+            )
+            return IndexedScanOutcome(
+                index: index,
+                node: node,
+                diagnostic: nil
+            )
+        } catch let error as ScannerError {
+            guard let diagnostic = permissionDiagnostic(for: error) else {
+                throw error
+            }
+            return IndexedScanOutcome(
+                index: index,
+                node: nil,
+                diagnostic: diagnostic
+            )
+        }
+    }
+
+    private func permissionDiagnostic(
+        for error: ScannerError
+    ) -> ScannerDiagnostic? {
+        switch error {
+        case .permissionDenied(let path):
+            ScannerDiagnostic(
+                path: path,
+                api: .unknown,
+                reason: "Permission denied",
+                cocoaErrorCode: nil,
+                posixErrorCode: nil
+            )
+        case .permissionDeniedWithDiagnostics(_, let diagnostic):
+            diagnostic
+        default:
+            nil
         }
     }
 
@@ -285,60 +347,6 @@ private extension FileSystemScanner {
         return paths
     }
 
-    private func storageSummary(for root: ScanNode, rootURL: URL) throws -> StorageSummary {
-        let fileSystemAttributes: [FileAttributeKey: Any]
-        let capacityURL: URL
-
-        switch root.content {
-        case .file:
-            capacityURL = rootURL.deletingLastPathComponent()
-        case .folder:
-            capacityURL = rootURL
-        }
-
-        do {
-            fileSystemAttributes = try FileManager.default.attributesOfFileSystem(
-                forPath: capacityURL.path
-            )
-        } catch {
-            throw ScannerError.metadataFailure(for: rootURL.path, error: error)
-        }
-
-        let totalCapacity = size(from: fileSystemAttributes[.systemSize])
-        let freeCapacity = size(from: fileSystemAttributes[.systemFreeSize])
-        let usedCapacity = totalCapacity >= freeCapacity ? totalCapacity - freeCapacity : 0
-
-        switch root.content {
-        case .file(let metadata):
-            return StorageSummary(
-                totalCapacityInBytes: totalCapacity,
-                usedCapacityInBytes: usedCapacity,
-                freeCapacityInBytes: freeCapacity,
-                scannedSizeInBytes: metadata.sizeInBytes,
-                fileCount: 1,
-                folderCount: 0
-            )
-        case .folder(let metadata):
-            let (folderCount, overflow) = metadata.folderCount.addingReportingOverflow(1)
-            guard !overflow else {
-                throw ScannerError.arithmeticOverflow(path: root.path)
-            }
-
-            return StorageSummary(
-                totalCapacityInBytes: totalCapacity,
-                usedCapacityInBytes: usedCapacity,
-                freeCapacityInBytes: freeCapacity,
-                scannedSizeInBytes: metadata.sizeInBytes,
-                fileCount: metadata.fileCount,
-                folderCount: folderCount
-            )
-        }
-    }
-
-    private func size(from value: Any?) -> UInt64 {
-        (value as? NSNumber)?.uint64Value ?? 0
-    }
-
     private func displayName(for url: URL) -> String {
         let name = url.lastPathComponent
         return name.isEmpty ? url.path : name
@@ -350,12 +358,3 @@ private extension FileSystemScanner {
         }
     }
 }
-
-private struct ScanContext: Sendable {
-    let configuration: ScannerConfiguration
-    let excludedPaths: Set<String>
-    let cancellation: ScannerCancellation
-    let progressReporter: ScannerProgressReporter
-}
-
-private typealias IndexedScanNode = (index: Int, node: ScanNode)

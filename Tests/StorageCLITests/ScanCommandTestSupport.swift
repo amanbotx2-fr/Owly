@@ -71,6 +71,32 @@ enum ScanCommandFixtures {
         )
     }
 
+    static func warningResult(path: String = "/fixture") -> ScanResult {
+        let result = populatedResult(path: path)
+        return ScanResult(
+            id: result.id,
+            root: result.root,
+            summary: result.summary,
+            startedAt: result.startedAt,
+            completedAt: result.completedAt,
+            durationInSeconds: result.durationInSeconds,
+            diagnostics: [
+                permissionDiagnostic(path: "\(path)/zeta-denied"),
+                permissionDiagnostic(path: "\(path)/alpha-denied"),
+            ]
+        )
+    }
+
+    static func permissionDiagnostic(path: String) -> ScannerDiagnostic {
+        ScannerDiagnostic(
+            path: path,
+            api: .contentsOfDirectory,
+            reason: "Operation not permitted",
+            cocoaErrorCode: 257,
+            posixErrorCode: 1
+        )
+    }
+
     static func largeResult(path: String = "/large", fileCount: Int = 2_000) -> ScanResult {
         let files = (0..<fileCount).map { index in
             ScanNode(

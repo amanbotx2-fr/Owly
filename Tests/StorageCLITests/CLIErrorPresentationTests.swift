@@ -32,6 +32,35 @@ final class CLIErrorPresentationTests: XCTestCase {
         )
     }
 
+    func testPermissionDiagnosticsAreVisibleOnlyWhenRequested() {
+        let diagnostic = ScannerDiagnostic(
+            path: "/protected",
+            api: .contentsOfDirectory,
+            reason: "Operation not permitted",
+            cocoaErrorCode: 257,
+            posixErrorCode: 1
+        )
+        let error = CLIError.engine(
+            .scanner(
+                .permissionDeniedWithDiagnostics(
+                    path: diagnostic.path,
+                    diagnostic: diagnostic
+                )
+            )
+        )
+
+        let normal = error.presentation.render()
+        let verbose = error.presentation.render(showDiagnostics: true)
+
+        XCTAssertFalse(normal.contains("Diagnostics:"))
+        XCTAssertFalse(normal.contains("Cocoa error code"))
+        XCTAssertTrue(verbose.contains("Diagnostics:"))
+        XCTAssertTrue(verbose.contains("Cocoa error code: 257"))
+        XCTAssertTrue(verbose.contains("POSIX error code: 1"))
+        XCTAssertTrue(verbose.contains(diagnostic.api.rawValue))
+        XCTAssertTrue(verbose.hasSuffix("Exit code: 77"))
+    }
+
     func testMissingPathPresentationNamesResourceAndRecoverySteps() {
         let rendered = CLIError.engine(
             .scanner(.itemNotFound(path: "/missing/project"))

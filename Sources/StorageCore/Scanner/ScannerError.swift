@@ -17,6 +17,12 @@ public enum ScannerError: Error, Equatable, Sendable {
     /// The scanner does not have permission to read a filesystem item.
     case permissionDenied(path: String)
 
+    /// The scanner does not have permission and retained the native failure context.
+    case permissionDeniedWithDiagnostics(
+        path: String,
+        diagnostic: ScannerDiagnostic
+    )
+
     /// A symbolic link has no reachable destination.
     case brokenSymbolicLink(path: String)
 
@@ -45,7 +51,8 @@ extension ScannerError: LocalizedError {
             "The filesystem item does not exist: \(path)"
         case .excludedRoot(let path):
             "The scan root is excluded: \(path)"
-        case .permissionDenied(let path):
+        case .permissionDenied(let path),
+            .permissionDeniedWithDiagnostics(let path, _):
             "Permission was denied while reading: \(path)"
         case .brokenSymbolicLink(let path):
             "The symbolic link has no reachable destination: \(path)"
@@ -62,9 +69,14 @@ extension ScannerError: LocalizedError {
 }
 
 extension ScannerError {
-    static func metadataFailure(for path: String, error: any Error) -> ScannerError {
+    static func metadataFailure(
+        for path: String,
+        api: ScannerFileSystemAPI = .attributesOfItem,
+        error: any Error
+    ) -> ScannerError {
         mappedFilesystemFailure(
             for: path,
+            api: api,
             error: error,
             fallback: { .metadataReadFailed(path: path, reason: $0) }
         )
@@ -73,6 +85,7 @@ extension ScannerError {
     static func enumerationFailure(for path: String, error: any Error) -> ScannerError {
         mappedFilesystemFailure(
             for: path,
+            api: .contentsOfDirectory,
             error: error,
             fallback: { .directoryEnumerationFailed(path: path, reason: $0) }
         )
@@ -80,6 +93,7 @@ extension ScannerError {
 
     private static func mappedFilesystemFailure(
         for path: String,
+        api: ScannerFileSystemAPI,
         error: any Error,
         fallback: (String) -> ScannerError
     ) -> ScannerError {
@@ -90,7 +104,14 @@ extension ScannerError {
         let errorChain = underlyingErrors(startingWith: error as NSError)
 
         if errorChain.contains(where: isPermissionError) {
-            return .permissionDenied(path: path)
+            return .permissionDeniedWithDiagnostics(
+                path: path,
+                diagnostic: permissionDiagnostic(
+                    path: path,
+                    api: api,
+                    errors: errorChain
+                )
+            )
         }
 
         if errorChain.contains(where: isMissingItemError) {
@@ -137,5 +158,37 @@ extension ScannerError {
 
         return error.domain == NSPOSIXErrorDomain
             && error.code == Int(POSIXErrorCode.ENOENT.rawValue)
+    }
+
+    private static func permissionDiagnostic(
+        path: String,
+        api: ScannerFileSystemAPI,
+        errors: [NSError]
+    ) -> ScannerDiagnostic {
+        let cocoaErrorCode = errors.first {
+            $0.domain == NSCocoaErrorDomain
+        }?.code
+        let posixErrorCode = errors.first {
+            $0.domain == NSPOSIXErrorDomain
+        }?.code
+
+        return ScannerDiagnostic(
+            path: path,
+            api: api,
+            reason: permissionReason(posixErrorCode: posixErrorCode),
+            cocoaErrorCode: cocoaErrorCode,
+            posixErrorCode: posixErrorCode
+        )
+    }
+
+    private static func permissionReason(posixErrorCode: Int?) -> String {
+        switch posixErrorCode {
+        case Int(POSIXErrorCode.EPERM.rawValue):
+            "Operation not permitted"
+        case Int(POSIXErrorCode.EACCES.rawValue):
+            "Permission denied"
+        default:
+            "Permission denied"
+        }
     }
 }

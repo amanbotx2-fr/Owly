@@ -71,9 +71,35 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   schema-version compatibility, registry indexes, deterministic loading, precedence,
   downloaded-model review boundaries, protected credentials and settings, mixed-cache safety,
   unknown project and dataset safety, explanations, and end-to-end absolute-path analysis.
+- Terminal-only rule analytics for completed scans, including detected applications, direct
+  classification coverage, distinct and total rule matches, nonoverlapping recommendation-byte
+  totals, largest applications, and most frequent rules.
+- Deterministic analytics tests for empty, unknown, mixed, tied, top-ten, and 100,000-node
+  analyses while preserving the existing scan JSON snapshot.
+- A terminal Explainability Engine that projects existing rule metadata and intelligence into
+  complete application, rule, path, recommendation, risk, confidence, reason, impact, and recovery
+  evidence without filesystem access or inference.
+- Rule-backed verbose scan explanations in existing intelligence order, with normal, quiet, and
+  JSON scan output preserved.
+- Explainability regression tests covering every recommendation and risk outcome, confidence
+  formatting, unknown paths, recovery estimates, deterministic rendering, and 10,000 matched
+  nodes.
+- First-class custom rules loaded from `~/.config/owly/rules/` in deterministic alphabetical
+  order, with YAML and JSON support for add, field-level override, and built-in disable operations.
+- A startup-only custom rule discovery, parsing, validation, merge, provenance, and diagnostic
+  pipeline that isolates invalid files while compiling valid rules into the existing immutable
+  registry.
+- Read-only `owly rules` registry statistics, custom source reporting in terminal explainability
+  and analytics, and deterministic tests for inheritance, duplicates, compatibility, and hundreds
+  of custom files.
 
 ### Improved
 
+- Filesystem scans now continue past permission-protected descendants, retain deterministic native
+  diagnostics for each skipped path, and keep permission failures on the requested root fatal with
+  exit code `77`.
+- Terminal scans now append a stable skipped-directory warning, while verbose output includes the
+  failing Foundation API plus Cocoa and POSIX error codes; versioned JSON output remains unchanged.
 - Registry loading now reuses patterns parsed during validation instead of parsing them again
   during compilation.
 - Rule validation now detects malformed patterns, missing version 2 metadata, invalid priorities,
@@ -85,6 +111,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   protected data, and the exact/prefix-only safety policy for user-selected project locations.
 - Bundled rule documentation and performance baselines now cover 159 production rules and 348
   compiled path patterns without adding reparsing, rule-engine branches, or filesystem passes.
+- `owly explain` terminal output now answers what matched, why it was classified, what deletion
+  means, how risky it is, and why the recommendation is trustworthy while its version 1 JSON
+  schema remains byte-for-byte compatible.
+- `StorageEngine` now prepares and caches its merged rule registry at initialization, limiting
+  custom-rule filesystem work to startup while leaving scan-time matching and JSON output
+  unchanged.
 
 ## [1.0.0] - 2026-07-29
 

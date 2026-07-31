@@ -55,6 +55,33 @@ final class ScannerSupportingTypesTests: XCTestCase {
         XCTAssertNotEqual(error, .itemNotFound(path: "/private"))
     }
 
+    func testScannerDiagnosticsPreserveNativeErrorContext() throws {
+        let diagnostic = ScannerDiagnostic(
+            path: "/protected",
+            api: .contentsOfDirectory,
+            reason: "Operation not permitted",
+            cocoaErrorCode: 257,
+            posixErrorCode: 1
+        )
+
+        let data = try JSONEncoder().encode(diagnostic)
+        let decoded = try JSONDecoder().decode(
+            ScannerDiagnostic.self,
+            from: data
+        )
+
+        XCTAssertEqual(decoded, diagnostic)
+        XCTAssertEqual(
+            ScannerFileSystemAPI.allCases,
+            [
+                .attributesOfItem,
+                .contentsOfDirectory,
+                .attributesOfFileSystem,
+                .unknown,
+            ]
+        )
+    }
+
     func testInvalidConfigurationsReturnTypedErrors() throws {
         let directory = try ScannerTestDirectory()
         let rootURL = directory.url

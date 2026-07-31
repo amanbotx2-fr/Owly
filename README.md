@@ -79,6 +79,7 @@ and estimates. You remain responsible for the final decision.
 | | Capability | What it provides |
 | --- | --- | --- |
 | ✓ | Storage intelligence | Structured analysis over files, folders, ownership, risk, and recovery |
+| ✓ | Rule coverage analytics | Detected applications, rule frequency, coverage, and storage attribution after terminal scans |
 | ✓ | Explainable recommendations | Rule-backed descriptions without AI-generated claims |
 | ✓ | Developer knowledge packs | Conservative browser, Apple development, IDE, package-manager, container, VM, and AI-tool classifications |
 | ✓ | Deterministic analysis | The same inputs and rules produce the same ordered result |
@@ -280,12 +281,12 @@ Reports can also be written as versioned JSON or spreadsheet-friendly CSV.
 | `search <query>` | Search and filter the current directory's analysis | `owly search xcode --risk review` |
 | `clean` | Build a dry-run cleanup plan or explicitly apply it | `owly clean --dry-run` |
 | `report` | Render the current directory's analysis as Markdown, JSON, or CSV | `owly report --csv --output report.csv` |
-| `rules` | Show the registered rule-management command surface | `owly rules` |
+| `rules` | Inspect built-in rules, custom rules, overrides, disables, and validation warnings | `owly rules` |
 | `config` | Show the registered configuration command surface | `owly config` |
 | `version` | Print the Owly version | `owly version` |
 
-`rules` and `config` are intentionally reserved command surfaces in v1. Rule
-inspection and persistent configuration management are not yet implemented.
+`config` remains a reserved command surface. `rules` is read-only and reports the
+immutable registry Owly prepared at startup; it never changes files or rule state.
 
 ### Shared presentation options
 
@@ -310,7 +311,11 @@ owly scan [path]
 owly scan --path <path>
 ```
 
-With no path, `scan` analyzes the current working directory.
+With no path, `scan` analyzes the current working directory. Normal and verbose
+terminal scans conclude with rule analytics: detected applications, classification
+coverage, recommendation-byte totals, the largest recognized applications, and
+the most frequent matched rules. Quiet and JSON output retain their existing
+stable contracts.
 
 Examples:
 
@@ -358,7 +363,9 @@ owly explain ~/Developer --json --pretty
 ```
 
 An unknown classification is a successful, explicit result. Owly does not invent
-an owner or explanation when no matching rule exists.
+an owner or cleanup guidance when no matching rule exists. Known paths include
+the matched rule, rule-authored reason and deletion impact, recommendation,
+low/medium/high risk, whole-percentage confidence, and estimated recovery.
 
 ### Search
 
@@ -432,11 +439,13 @@ owly report --csv --output report.csv
 
 ### Rules and config
 
-The v1 CLI registers stable `rules` and `config` names so the command surface can
-grow without renaming other commands. Today they confirm availability and direct
-users to help; they do not mutate rule packs or persist settings.
+`rules` reports the built-in rule count, successfully loaded custom rules,
+overrides, disabled built-ins, source files, and nonfatal validation warnings.
+`config` remains reserved for future persistent settings. Neither command mutates
+rule files.
 
 ```bash
+owly rules
 owly rules --help
 owly config --help
 ```
@@ -534,6 +543,40 @@ Recommendations
 
 Risk
   Highest risk  Review
+
+Owly Storage Intelligence Summary
+
+Applications Detected
+  Docker Desktop
+  Google Chrome
+  Homebrew
+  Visual Studio Code
+  Xcode
+
+Recognition
+  Recognized applications  5
+  Matched rules            8
+  Rule matches             13,892
+  Recognized nodes         13,892
+  Unknown nodes               123
+  Coverage                 99.12%
+
+Recommendation Summary
+  Safe      4.2 GiB
+  Review    4.1 GiB
+  Keep      9.6 GiB
+  Unknown  819.2 MiB
+
+Top Applications by Storage
+  Xcode               9.7 GiB
+  Visual Studio Code  2.4 GiB
+  Docker Desktop      2.1 GiB
+  Homebrew            1.2 GiB
+
+Most Common Rule Matches
+  vscode-cache        4,121 matches
+  xcode-derived-data     83 matches
+  docker-cache           14 matches
 ```
 
 ### Progress
@@ -584,26 +627,27 @@ Warnings
 
 ```text
 Owly Explain
-ℹ Path classification
+✓ Safe to Clean
 
 Path
-  ~/Library/Developer/Xcode/DerivedData/Owly/Build/output.o
+  Matched path  ~/Library/Developer/Xcode/DerivedData
 
-Classification
-  Application      Xcode
-  Category         Build Artifact
-  Ownership        Apple
-  Deletion safety  Safe to delete
+Xcode DerivedData
+  Application         Xcode
+  Matched rule        xcode-derived-data
+  Category            Build Artifact
+  Ownership           Apple
+  Deletion safety     Safe to delete
+  Recommendation      Safe to Clean
+  Risk                Low
+  Confidence          99%
+  Estimated recovery  4.2 GiB
 
-Explanation
-  DerivedData contains temporary build products, module caches, indexes, and
-  other artifacts generated by Xcode.
+Reason
+  Temporary build products, module caches, and indexes generated by Xcode.
 
-Assessment
-  Confidence   High
-  Risk         Safe
-  Recommendation  Safe to clean
-  Recoverable  4.2 GiB
+Why
+  Xcode recreates these artifacts when the project is rebuilt.
 ```
 
 ### Cleanup plan
@@ -720,10 +764,14 @@ it does not construct or coordinate lower-level components directly.
                                ▼
 ┌──────────────────────────────────────────────────────────────┐
 │ Immutable StorageAnalysis                                    │
-└───────────────┬──────────────────┬───────────────────────────┘
-                │                  │
-                ▼                  ▼
-        CLI presentation    Cleanup plans and reports
+└──────────┬────────────────────┬──────────────────────────────┘
+           │                    │                    │
+           ▼                    ▼                    ▼
+    Rule analytics       Explainability       Cleanup plans and reports
+           │                    │                    │
+           └────────────────────┼────────────────────┘
+                                ▼
+                         CLI presentation
 ```
 
 Important boundaries:
@@ -733,6 +781,8 @@ Important boundaries:
 - Rules never access the filesystem.
 - Intelligence consumes resolved rules and tree metadata; it does not match rules.
 - Commands call only `StorageEngine.analyze(path:)`.
+- Rule analytics is a terminal-only, read-only projection over the completed analysis.
+- Explainability is a metadata-only terminal projection over completed intelligence.
 - Reports consume existing immutable data and never recompute analysis.
 - Cleanup execution is an explicit CLI policy layered above analysis.
 
@@ -754,6 +804,8 @@ For the full design, invariants, and data flow, read
 │   │   └── Engine/
 │   └── StorageCLI/
 │       ├── App/
+│       ├── Analytics/
+│       ├── Explainability/
 │       ├── Commands/
 │       ├── Output/
 │       ├── Cleanup/
@@ -780,6 +832,8 @@ For the full design, invariants, and data flow, read
 | `Sources/StorageCore/Intelligence` | Deterministic explanations, ownership, recommendations, and recovery estimates |
 | `Sources/StorageCore/Engine` | Stable orchestration façade and `StorageAnalysis` construction |
 | `Sources/StorageCLI/App` | Argument Parser root, context, configuration, logging, and error mapping |
+| `Sources/StorageCLI/Analytics` | Read-only rule coverage, application, frequency, and storage summaries |
+| `Sources/StorageCLI/Explainability` | Immutable recommendation evidence and deterministic terminal formatting |
 | `Sources/StorageCLI/Commands` | Command parsing and presentation workflows |
 | `Sources/StorageCLI/Output` | Terminal styling, JSON writing, progress, and output destinations |
 | `Sources/StorageCLI/Cleanup` | Read-only plan creation and explicit apply-time safety policy |
@@ -812,6 +866,49 @@ Classification coverage depends on the rule pack available to the build. A path
 without a matching, validated rule is reported as unknown. See
 [Resources/rules/README.md](Resources/rules/README.md) for the schema and authoring
 contract.
+
+### Custom rules
+
+Owly loads user-defined `.yaml`, `.yml`, and `.json` documents from:
+
+```text
+~/.config/owly/rules/
+```
+
+Files are read once at startup in deterministic alphabetical order. Custom rules
+may add a rule, override explicitly selected fields of one built-in rule, or
+disable a built-in rule. Invalid files produce diagnostics but do not prevent
+independent valid files from loading.
+
+Add a rule:
+
+```yaml
+id: mycompany_cache
+match:
+  path: ~/Library/Application Support/MyCompany/Cache
+recommendation: safe
+confidence: 97
+reason: MyCompany recreates this cache when needed.
+```
+
+Override selected built-in metadata:
+
+```yaml
+extends: chrome-cache
+confidence: 95
+reason: Company policy permits removing Chrome cache.
+```
+
+Disable a built-in rule:
+
+```yaml
+disable: chrome-cache
+```
+
+Owly compiles the merged registry once. Matching, precedence, scanning, terminal
+analytics, and versioned JSON schemas retain their existing behavior. Run
+`owly rules` to inspect what loaded. Detailed authoring and validation rules are in
+[Resources/rules/README.md](Resources/rules/README.md#custom-rules).
 
 The bundled browser pack recognizes stable storage locations for Google Chrome,
 Chromium, Microsoft Edge, Brave, Firefox, Safari, and Arc. Reproducible caches and
@@ -938,11 +1035,76 @@ without wildcard or filename heuristics, so it protects the entire mixed root
 instead of misclassifying datasets. Dedicated Xet cache and authentication paths
 remain independently recognizable.
 
+## Rule analytics and coverage
+
+Every successful normal or verbose terminal scan appends a deterministic Storage
+Intelligence Summary. The summary uses only the immutable `StorageAnalysis`
+already returned by `StorageEngine`; it does not access the filesystem, rerun
+matching, change precedence, or generate new intelligence.
+
+Coverage measures direct authoritative resolutions:
+
+```text
+coverage = recognized nodes / (recognized nodes + unknown nodes)
+```
+
+An empty denominator produces `0.00%`. Application names come verbatim from
+matched rule metadata. “Matched rules” is the number of distinct authoritative
+rule identifiers, while “Rule matches” counts resolved nodes. Detected
+applications retain deterministic first-recognition order; top applications sort
+by logical bytes descending and then application name, and rule frequency sorts
+by match count descending and then rule identifier. Both ranked lists are limited
+to ten entries.
+
+Storage totals use each node’s exclusive logical bytes: file size, or a folder’s
+aggregate size minus the aggregate sizes of its immediate children. This makes
+Safe, Review, Keep, and Unknown totals nonoverlapping and prevents aggregate
+folders from counting descendant bytes twice. Manual-verification outcomes join
+Review, and system-managed outcomes join Keep. Unknown classifications are never
+assigned to an application.
+
+Analytics is terminal-only in this release. The scan JSON schema remains version
+1 and byte-for-byte compatible with existing consumers.
+
+## Explainability
+
+Owly's terminal explainability layer is a read-only projection over the
+`IntelligenceAnalysis` values already returned by `StorageEngine`. It does not
+scan, rematch paths, apply precedence, inspect files, or generate new
+intelligence.
+
+For every recognized node, the explanation presents:
+
+- the rule-authored application and display name;
+- the stable matched-rule identifier and exact analyzed path;
+- recommendation wording (`Safe to Clean`, `Review Before Cleaning`, or `Keep`);
+- risk wording (`Low`, `Medium`, or `High`);
+- rule-authored confidence as a whole percentage;
+- the rule description as the reason;
+- the rule cleanup impact as the “Why”; and
+- the existing recoverable-space estimate.
+
+`owly explain <path>` renders the complete explanation for exactly the requested
+scan root. It never substitutes a recognized descendant when that root is
+unknown. In that case it reports `No matching rule found.` and leaves
+application, risk, confidence, recovery, and recommendation unknown.
+
+Verbose terminal scans append explanations for recognized nodes in the existing
+intelligence order. Normal and quiet scans remain compact. JSON output is
+unchanged and continues to use the documented version 1 schemas.
+
 ## Performance
 
 Owly includes deterministic synthetic benchmarks for scanner traversal, tree
 construction, rule compilation and resolution, intelligence generation, engine
-orchestration, commands, search, cleanup planning, and report rendering.
+orchestration, commands, search, cleanup planning, and report rendering. Rule
+analytics adds one in-memory pass over represented nodes and bounded top-ten
+selection; it performs no I/O or rule evaluation.
+
+Explainability builds one immutable value per matched node in a single pass.
+Normal scans do not pay that formatting cost; verbose terminal scans render the
+values in stable intelligence order. A 10,000-node matched regression fixture
+verifies complete, repeatable construction without filesystem access.
 
 The current checked-in baseline was measured on an Apple Silicon Mac using a Swift
 6.3.3 debug build. These numbers are engineering diagnostics, not latency
@@ -1169,8 +1331,13 @@ suppressed in JSON mode so standard output remains parseable.
 
 ### Permission denied
 
-Some macOS locations are protected by privacy controls. Owly reports the exact path
-and exits with code `77`.
+Some macOS locations are protected by privacy controls. If the requested scan root
+cannot be read, Owly reports the exact path and exits with code `77`.
+
+Protected descendants no longer stop an otherwise valid scan. Owly omits those
+items, completes the readable tree, and appends a deterministic warning listing
+the skipped paths. Run the same scan with `--verbose` to see the failing Foundation
+API and its Cocoa and POSIX error codes.
 
 Try one of the following:
 
@@ -1447,10 +1614,11 @@ documentation.
 
 ### Can I create custom rules?
 
-The core rule format is declarative and documented, but v1 does not yet provide a
-supported CLI workflow for installing or managing external rule packs. Follow
-[Resources/rules/README.md](Resources/rules/README.md) and the roadmap for that
-contract's evolution.
+Yes. Place a supported YAML or JSON document in `~/.config/owly/rules/`, then run
+`owly rules` to verify it. Custom documents can add rules, override selected
+built-in fields, or disable built-in rules. Owly reports invalid files without
+discarding other valid custom rules. See
+[Resources/rules/README.md](Resources/rules/README.md#custom-rules).
 
 ### Why does `search` analyze the current directory?
 

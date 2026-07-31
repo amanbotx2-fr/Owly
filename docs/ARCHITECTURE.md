@@ -108,6 +108,7 @@ Responsibilities:
 - Progress reporting
 - Cancellation
 - Error handling
+- Deterministic permission diagnostics for skipped descendants
 
 Must NOT:
 
@@ -116,7 +117,13 @@ Must NOT:
 - Recommend cleanup
 - Perform deletion
 
-Scanner output is the raw filesystem tree.
+Scanner output is the raw filesystem tree. A permission failure on the requested
+root remains fatal. A permission failure below that root is recorded as an
+immutable `ScannerDiagnostic`; the inaccessible node is omitted and traversal of
+readable siblings continues. Diagnostics retain the failing Foundation API,
+Cocoa error code, POSIX error code, path, and deterministic reason. The CLI
+projects those diagnostics into terminal warnings without changing versioned JSON
+schemas.
 
 ---
 
@@ -154,6 +161,7 @@ Responsibilities:
 - Validate rule files
 - Adapt schema version one and require complete schema version two metadata
 - Compile patterns once into an immutable indexed registry
+- Discover and merge user-defined startup overlays
 - Match filesystem paths
 - Assign categories
 - Calculate confidence
@@ -166,6 +174,19 @@ metadata, pattern, and collection-wide uniqueness constraints before `RuleRegist
 identifier, application, author, category, and path-pattern indexes. Registry loading reuses the
 patterns parsed during validation, so repeated lookups and resolution do not reparse raw rule
 strings.
+
+`CustomRuleLoader` is a startup-only adapter over the same registry. It discovers direct `.json`,
+`.yaml`, and `.yml` children of `~/.config/owly/rules/` in literal alphabetical order, parses each
+file once, validates each operation independently, and merges valid additions and overrides before
+applying disables. `CustomRuleMerger` preserves built-in order, appends custom additions in file
+order, and publishes the same immutable `RuleRegistry` already consumed by resolution. Invalid
+documents remain ordered `CustomRuleDiagnostic` values and cannot prevent unrelated valid files
+from loading.
+
+Rule provenance is immutable metadata: `built-in`, `custom`, or `custom-override`. It flows through
+existing compiled rules and resolutions so terminal explainability can name the source without a
+new match or filesystem lookup. Existing JSON projections omit this optional provenance and retain
+their version-one schemas.
 
 Schema version one remains supported through deterministic metadata defaults. Schema version two
 requires explicit display name, rule version, author, macOS compatibility, description, and
@@ -337,9 +358,11 @@ Responsibilities:
 The façade does not implement presentation, command behavior, cleanup, reporting, or new scanning
 logic. Frontends should not coordinate its underlying components directly.
 
-Bundled rule orchestration loads the immutable `RuleRegistry` once per analysis and passes its
-precompiled rules directly to resolution. Supplied in-memory rules retain the existing
-validate-and-compile path. No rule is reparsed during node matching.
+Bundled rule orchestration prepares the immutable `RuleRegistry` once when `StorageEngine` is
+initialized. Built-ins load first, custom additions and overrides merge next, and disables apply
+last. The resulting precompiled rules are reused by every analysis performed by that engine.
+Supplied in-memory rules retain the existing validate-and-compile path. No rule is reparsed and no
+custom directory is accessed during node matching.
 
 ---
 
@@ -362,6 +385,76 @@ components. Terminal progress is serialized by a thread-safe transient writer, d
 and quiet output, and cleared before final output or an error is returned.
 
 The versioned JSON contract is documented in `docs/SCAN_OUTPUT_SCHEMA.md`.
+
+---
+
+## Rule Analytics
+
+Purpose:
+
+Explain what the completed scan recognized without changing analysis behavior.
+
+Responsibilities:
+
+- Consume only the immutable `StorageAnalysis` returned by `StorageEngine`
+- Count direct authoritative node resolutions and unknown nodes
+- Read application names and rule identifiers only from matched rule metadata
+- Aggregate nonoverlapping logical bytes by recommendation and application
+- Select deterministic top-ten application and rule-frequency summaries
+- Report built-in, custom, override, and disabled rule-source totals when custom activity exists
+- Render analytics only after normal and verbose terminal scan output
+
+`StorageAnalyticsBuilder` creates an index over existing `IntelligenceAnalysis` values and visits
+each represented `ScanNode` once in stable depth-first order. It performs no filesystem access,
+path rescan, rule matching, precedence evaluation, or intelligence generation. Coverage is:
+
+```
+recognizedNodes / (recognizedNodes + unknownNodes)
+```
+
+The zero-node denominator maps to zero. Recognized applications retain first-recognition order.
+Top applications order by logical bytes descending and then application name. Rule frequencies
+order by match count descending and then identifier. Bounded top-ten selection keeps final
+ranking work linear in the number of unique applications and rules.
+
+Folder metadata contains aggregate descendant size, so summing every resolved node would count
+the same bytes more than once. Analytics instead assigns each node its exclusive logical size:
+files contribute their logical size, while a folder contributes its aggregate size minus the
+aggregate sizes of its immediate children. Manual verification maps to Review, system-managed
+storage maps to Keep, and unresolved storage remains Unknown. No unknown node is assigned
+application ownership.
+
+The layer lives in StorageCLI because it is a terminal presentation projection. Quiet output and
+the existing version-one JSON payload bypass analytics, preserving command and schema
+compatibility.
+
+---
+
+## Explainability Engine
+
+Purpose:
+
+Turn existing deterministic intelligence into complete human-facing recommendation evidence.
+
+Responsibilities:
+
+- Consume only completed `StorageAnalysis` and `IntelligenceAnalysis` values
+- Copy application, display name, rule identifier, description, purpose, cleanup impact,
+  confidence, risk, recommendation, matched path, and recovery from existing immutable data
+- Format recommendation outcomes as Safe to Clean, Review Before Cleaning, Keep, or No
+  Recommendation
+- Format rule-authored risk as Low, Medium, High, or Unknown
+- Render complete requested-path explanations and verbose scan explanation lists
+- Represent missing root intelligence explicitly without inferring ownership or cleanup guidance
+
+`ExplanationBuilder` maps existing analyses once in their stored deterministic order.
+`ExplanationFormatter`, `RecommendationFormatter`, `RiskFormatter`, and `ConfidenceFormatter`
+contain presentation wording only. They do not inspect paths, derive application ownership,
+perform filesystem access, evaluate rules, change precedence, or estimate new recovery values.
+
+The layer lives in StorageCLI and exposes no new public API. Normal and quiet scan output remain
+compact. Verbose terminal scans append rule-backed explanations for recognized nodes, while scan
+and explain JSON payloads continue to use their unchanged version-one schemas.
 
 ---
 
@@ -398,13 +491,15 @@ Responsibilities:
 
 - Invoke `StorageEngine.analyze(path:progress:)` exactly once
 - Select only the requested scan root's existing `IntelligenceAnalysis`
-- Present rule-authored classification, explanation, confidence, risk, recommendations, and recovery
+- Build a complete explanation from rule-authored classification, reason, cleanup impact,
+  confidence, risk, recommendation, and existing recovery
 - Represent a root with no matching analysis explicitly as unknown
-- Produce concise terminal output and a versioned JSON payload
+- Produce detailed terminal output and the existing versioned JSON payload
 
 Explain is a StorageCLI presentation layer. It does not instantiate Scanner, Tree, Rule Engine, or
 Intelligence Engine components. It never substitutes descendant intelligence for an unknown root,
-and it does not reconstruct unavailable match metadata from raw rule patterns.
+and it does not reconstruct unavailable match metadata from raw rule patterns. Terminal output
+uses the Explainability Engine; the existing JSON builder remains isolated and unchanged.
 
 The complete JSON contract is documented in `docs/EXPLAIN_OUTPUT_SCHEMA.md`.
 
@@ -587,17 +682,18 @@ Intelligence Engine
 
 StorageEngine Result
 
-↓
-
-Cleanup Plan
-
-↓
-
-Report Document
-
-↓
-
-CLI Output
+├────────────────┬────────────────┬────────────────
+│                │                │
+▼                ▼                ▼
+Rule Analytics   Explainability   Cleanup Plan
+│                │                │
+▼                ▼                ▼
+Terminal Scan    Explain Output   Report Document
+Summary          │                │
+│                │                │
+└────────────────┴────────┬───────┘
+                         ▼
+                     CLI Output
 ```
 
 Every stage receives structured input and produces structured output.
@@ -674,6 +770,7 @@ Completed
 - ✅ Tree Engine
 - ✅ Rule Engine
 - ✅ Intelligence Engine
+- ✅ Explainability Engine
 - ✅ CLI Framework
 - ✅ Scan Command
 - ✅ Doctor Command

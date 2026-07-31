@@ -4,42 +4,6 @@ import XCTest
 @testable import StorageCore
 
 final class FileSystemScannerBehaviorTests: XCTestCase {
-    func testPermissionDeniedDirectoryProducesTypedError() throws {
-        let directory = try ScannerTestDirectory()
-        let deniedDirectory = try directory.createDirectory(at: "denied")
-        let deniedPath = deniedDirectory.resolvingSymlinksInPath().path
-        let rootURL = directory.url
-        let enumerator = FileEnumerator { directory, includeHiddenFiles in
-            if directory.standardizedFileURL.path == deniedPath {
-                throw NSError(
-                    domain: NSCocoaErrorDomain,
-                    code: CocoaError.Code.fileReadNoPermission.rawValue
-                )
-            }
-
-            let options: FileManager.DirectoryEnumerationOptions =
-                includeHiddenFiles ? [] : [.skipsHiddenFiles]
-            return try FileManager.default.contentsOfDirectory(
-                at: directory,
-                includingPropertiesForKeys: nil,
-                options: options
-            )
-        }
-        let scanner = FileSystemScanner(fileEnumerator: enumerator)
-
-        do {
-            _ = try waitForAsyncResult {
-                try await scanner.scan(at: rootURL)
-            }
-            XCTFail("Expected permission denial to stop the scan")
-        } catch let error as ScannerError {
-            guard case .permissionDenied(let path) = error else {
-                return XCTFail("Expected a permissionDenied scanner error")
-            }
-            XCTAssertTrue(path.hasSuffix("/denied"))
-        }
-    }
-
     func testCancellationStopsAnActiveScan() throws {
         let directory = try ScannerTestDirectory()
         for index in 0..<100 {

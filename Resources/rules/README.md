@@ -569,9 +569,101 @@ and deterministic message.
 
 ## Ownership
 
-Rules are bundled with Owly.
+Built-in rules ship with Owly and remain the source of truth. Users may install declarative
+overlays without recompiling Owly.
 
-Future releases may support third-party rule packs, but built-in rules remain the source of truth.
+## Custom Rules
+
+Owly discovers direct files in this per-user directory:
+
+```text
+~/.config/owly/rules/
+```
+
+Supported extensions are `.json`, `.yaml`, and `.yml`. Hidden files, symbolic links,
+subdirectories, and other extensions are ignored. Files are processed once at `StorageEngine`
+initialization in literal alphabetical filename order; matching performs no later file access.
+
+### Add
+
+A new rule requires an identifier, one or more paths, and a recommendation:
+
+```yaml
+id: mycompany_cache
+match:
+  path: ~/Library/Application Support/MyCompany/Cache
+recommendation: safe
+confidence: 97
+reason: MyCompany recreates this cache when needed.
+```
+
+`match.paths` and the existing `pathPatterns` array are also accepted. New custom rules receive
+deterministic compatibility metadata when optional descriptive fields are omitted: the identifier
+becomes the display name, confidence defaults to `90%`, macOS support is open-ended, and the
+author is `Owly user`. Authors should supply `displayName`, `application`, `owner`, `category`,
+`description`, `purpose`, `version`, `author`, and `supportedMacOSVersions` for shareable rule
+packs.
+
+### Override
+
+An in-place override identifies one existing built-in with `extends`. Only declared fields replace
+the built-in values:
+
+```yaml
+extends: chrome-cache
+confidence: 95
+reason: Company policy permits removing Chrome cache.
+```
+
+The stable identifier and registry position are preserved. Explainability labels the result
+`Custom Override`. An inherited custom rule may declare both a new `id` and `extends`; inheritance
+is resolved before compilation and circular chains are rejected.
+
+### Disable
+
+Disable is applied after valid overrides and additions:
+
+```yaml
+disable: chrome-cache
+```
+
+Only built-in rules may be disabled. A disable document cannot contain rule fields. Disabled rules
+are absent from the final compiled registry and never participate in matching.
+
+### Recommendations
+
+Custom documents accept these deterministic values:
+
+| Value | Risk | Cleanup eligibility |
+| --- | --- | --- |
+| `safe` | Low | May become a Safe to Clean recommendation |
+| `review` | Medium | Never automatically cleaned |
+| `keep` | High | Never a cleanup candidate |
+
+Confidence accepts the normalized `0...1` form or an integer-style percentage from `0...100`.
+Paths use the same exact and directory-prefix parser as bundled rules. No custom syntax enables
+glob, regular-expression, path normalization, home expansion, or filesystem inference.
+
+Custom YAML is intentionally declarative: root mappings, `match` and
+`supportedMacOSVersions` nested mappings, block or inline scalar lists, quoted strings, comments,
+numbers, and booleans are supported. Multiple YAML documents, anchors, executable tags, and
+multiline scalar operators are rejected. JSON uses the same fields and value semantics.
+
+### Validation and diagnostics
+
+Each file is isolated. Owly reports malformed documents, unsupported schema versions, missing
+fields or parents, duplicate identifiers or overrides, circular inheritance, invalid categories,
+priorities, recommendations, confidence, and path patterns. YAML diagnostics retain the one-based
+line when available. A failing document is skipped while independent valid files continue to
+load.
+
+```bash
+owly rules
+```
+
+The command shows built-in, custom, override, and disabled counts; successfully loaded filenames;
+and validation warnings. Custom provenance also appears in terminal explanations and scan
+analytics. Existing versioned JSON command schemas remain unchanged.
 
 ## Validation
 

@@ -52,12 +52,26 @@ the synthetic hierarchy, so 100,000 physical files are not created. The producti
 StorageEngine and command benchmarks use a deterministic scanner stub returning the completed
 synthetic `ScanResult`. This isolates the façade and command layers from variable disk latency.
 
+Rule analytics tests reuse completed immutable analyses. The large fixture contains 100,001
+represented nodes and verifies complete, repeatable coverage and byte totals without creating
+physical files.
+
+Explainability tests also reuse completed immutable analyses. Their scaling fixture contains
+10,000 matched nodes and verifies that one explanation is produced per stored intelligence value
+in the same order, without creating files or invoking another engine stage.
+
+Custom-rule startup benchmarks generate 500 deterministic YAML additions beside the 159 bundled
+rules. The measured operation includes alphabetical discovery, one read and parse per file,
+validation, merge, path compilation, and immutable registry indexing. Fixture creation is outside
+the timed region.
+
 ## Measured Targets
 
 - Scanner orchestration
 - Tree construction and indexing
 - Rule compilation
 - Rule-resource discovery, decoding, validation, compilation, and registry indexing
+- Custom YAML discovery, validation, merge, compilation, and registry indexing at startup
 - Rule resolution
 - Intelligence generation
 - `StorageEngine.analyze()`
@@ -83,6 +97,45 @@ Each `PerformanceMetrics` value records:
 Peak resident memory is a cumulative process value, not a per-benchmark allocation delta. The
 complete initial debug run observed a process peak of approximately 687 MB after all 100,000-node
 workloads. Memory results must therefore be compared only with runs that use the same target order.
+
+## Rule Analytics Complexity
+
+Terminal rule analytics builds one node-identifier lookup from existing intelligence, then visits
+the immutable scan hierarchy once. Each node performs constant-time count, byte, application, and
+rule-frequency updates. No filesystem call, path rescan, JSON parse, pattern compilation, match, or
+precedence operation occurs.
+
+For `N` represented nodes, `A` detected applications, and `R` matched rule identifiers:
+
+- aggregation is `O(N)`;
+- the intelligence lookup is `O(N)` space in the fully recognized case;
+- application and rule counters use `O(A + R)` space; and
+- bounded top-ten selection is `O(10A + 10R)`, which is linear.
+
+Exclusive logical-byte attribution inspects each parent-child edge once while computing a folder’s
+nonoverlapping contribution. A deterministic 100,001-node regression test completes two identical
+analytics builds and verifies that unknown-node and byte totals remain exact. This functional
+scaling guard supplements the existing timed benchmark target without changing its published
+baseline table.
+
+## Explainability Complexity
+
+The terminal Explainability Engine consumes only existing `IntelligenceAnalysis` values.
+Requested-path explanation performs a linear root-analysis lookup and then copies the selected
+rule and intelligence metadata into one immutable value. Verbose scan explanation uses one `map`
+over the stored analysis order.
+
+For `M` matched nodes:
+
+- explanation construction is `O(M)` time;
+- constructed explanation storage is `O(M)` for verbose terminal output;
+- requested-path explanation requires `O(1)` result storage; and
+- formatting is linear in the number of explanations plus emitted text.
+
+No filesystem call, node traversal, path normalization, JSON parse, pattern match, precedence
+evaluation, intelligence generation, or recovery calculation occurs. Normal and quiet scans do
+not construct per-node explanations. The 10,000-node deterministic test runs two builds and
+compares every value and output position.
 
 ## Initial Baseline
 
@@ -200,6 +253,13 @@ rules. It does not validate and then reparse the same raw strings. Identifier, a
 category, and path-pattern indexes are constructed once and remain immutable. No concurrency or
 cache invalidation behavior was introduced.
 
+Custom-rule support extends that decision: `StorageEngine` prepares one merged `RuleRuntime` at
+initialization and retains its compiled registry. Startup work is `O(B + C + P)`, where `B` is the
+built-in rule count, `C` is the number of custom documents, and `P` is the total number of active
+patterns. Identifier and pattern ownership checks use dictionaries. After initialization, scans
+perform no custom-directory lookup, document parse, validation, merge, or pattern recompilation;
+their traversal and matching complexity is unchanged.
+
 Future optimization proposals must include:
 
 - before and after results from the same environment;
@@ -229,6 +289,14 @@ Avoid:
 - Synthetic scanner results exclude native directory-enumeration and metadata syscall latency.
 - The uniform tree does not model every real-world path length or directory distribution.
 - Rule resolution uses a fixed compiled rule set so the measured variable is node count.
+- Rule analytics has a deterministic large-fixture scaling guard but no hardware-specific timing
+  threshold in the checked-in baseline.
+- Explainability has a deterministic 10,000-node functional scaling guard but no independent
+  hardware-specific timing baseline.
+- Permission diagnostics add constant work per skipped descendant and one `O(k log k)` final sort
+  over `k` skipped paths; they add no traversal, retries, or filesystem calls.
+- Custom-rule startup timing includes local filesystem latency for up to 500 small documents and
+  is intentionally excluded from scan-time throughput comparisons.
 - Peak resident memory is process-wide and order-dependent.
 - Debug baselines include assertion and test-runner overhead.
 - Timing varies with thermal state, background work, and power mode.

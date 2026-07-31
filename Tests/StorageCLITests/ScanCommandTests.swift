@@ -108,6 +108,16 @@ final class ScanCommandTests: XCTestCase {
         XCTAssertTrue(execution.output.contains("Safe to clean"))
         XCTAssertTrue(execution.output.contains("Highest risk"))
         XCTAssertTrue(execution.output.contains("Safe"))
+        XCTAssertTrue(execution.output.contains("Storage Intelligence Summary"))
+        XCTAssertTrue(execution.output.contains("Applications Detected"))
+        XCTAssertTrue(execution.output.contains("Fixture Tool"))
+        XCTAssertTrue(execution.output.contains("Matched rules"))
+        XCTAssertTrue(execution.output.contains("Recognized nodes"))
+        XCTAssertTrue(execution.output.contains("Coverage"))
+        XCTAssertTrue(execution.output.contains("Top Applications by Storage"))
+        XCTAssertTrue(execution.output.contains("Most Common Rule Matches"))
+        XCTAssertTrue(execution.output.hasSuffix("fixture-cache  1 match"))
+        XCTAssertFalse(execution.output.contains("Recommendation Explanations"))
     }
 
     func testProgressIsDisplayedAndClearedForTerminalMode() throws {
@@ -145,6 +155,7 @@ final class ScanCommandTests: XCTestCase {
 
         XCTAssertEqual(execution.exitCode, .success)
         XCTAssertFalse(execution.output.contains("\n"))
+        XCTAssertFalse(execution.output.contains("Storage Intelligence Summary"))
         XCTAssertTrue(execution.output.contains("logical=150 B"))
         XCTAssertTrue(execution.output.contains("nodes=4"))
         XCTAssertTrue(execution.output.contains("analyzed=1"))
@@ -174,7 +185,38 @@ final class ScanCommandTests: XCTestCase {
         XCTAssertTrue(execution.output.contains("4"))
         XCTAssertTrue(execution.output.contains("Volume capacity"))
         XCTAssertTrue(execution.output.contains("1000 B"))
+        XCTAssertTrue(execution.output.contains("Recommendation Explanations"))
+        XCTAssertTrue(execution.output.contains("None"))
     }
+
+    func testVerboseModeIncludesRuleBackedRecommendationExplanations() throws {
+        let scanner = ScanCommandScannerStub(
+            behavior: .success(ScanCommandFixtures.populatedResult())
+        )
+        let cli = makeScanCLI(
+            scanner: scanner,
+            rules: [ScanCommandFixtures.safeRule()]
+        )
+
+        let execution = try execute(
+            cli,
+            arguments: ["scan", "--verbose", "--no-color"]
+        )
+
+        XCTAssertEqual(execution.exitCode, .success)
+        XCTAssertTrue(execution.output.contains("Recommendation Explanations"))
+        XCTAssertTrue(execution.output.contains("Fixture Tool"))
+        XCTAssertTrue(execution.output.contains("/fixture/cache"))
+        XCTAssertTrue(execution.output.contains("fixture-cache"))
+        XCTAssertTrue(execution.output.contains("Safe to Clean"))
+        XCTAssertTrue(execution.output.contains("Low"))
+        XCTAssertTrue(execution.output.contains("100%"))
+        XCTAssertTrue(execution.output.contains("100 B"))
+        XCTAssertTrue(
+            execution.output.contains("The fixture tool recreates this cache.")
+        )
+    }
+
 }
 
 extension ScanCommandTests {

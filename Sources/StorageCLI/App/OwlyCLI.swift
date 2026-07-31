@@ -238,7 +238,10 @@ public struct OwlyCLI: Sendable {
         let renderingContext = context ?? self.context
         let message =
             renderingContext.configuration.outputFormat == .terminal
-            ? error.presentation.render()
+            ? error.presentation.render(
+                showDiagnostics:
+                    renderingContext.configuration.verbosity == .verbose
+            )
             : error.errorDescription ?? "Owly could not complete the command."
 
         return render(

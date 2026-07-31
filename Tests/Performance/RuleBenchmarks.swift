@@ -159,6 +159,53 @@ final class RuleBenchmarks: XCTestCase {
         )
     }
 
+    func testCustomRuleStartupLoadingAtScale() throws {
+        let size = 500
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(
+                "OwlyCustomRuleBenchmark-\(UUID().uuidString)",
+                isDirectory: true
+            )
+        try FileManager.default.createDirectory(
+            at: directory,
+            withIntermediateDirectories: true
+        )
+        defer {
+            try? FileManager.default.removeItem(at: directory)
+        }
+
+        for index in 0..<size {
+            let document = """
+                id: custom-benchmark-\(index)
+                match:
+                  path: /custom/benchmark/\(index)
+                recommendation: safe
+                confidence: 95
+                """
+            let filename = String(format: "%04d.yaml", index)
+            try Data(document.utf8).write(
+                to: directory.appendingPathComponent(filename)
+            )
+        }
+        let builtInRegistry = try RuleLoader().loadBundledRegistry()
+
+        let result = BenchmarkHarness.measure(
+            target: .ruleCompilation,
+            datasetSize: size
+        ) {
+            let runtime = CustomRuleLoader().load(
+                builtInRegistry: builtInRegistry,
+                from: directory
+            )
+            return UInt64(runtime.registry.count + runtime.report.loadedFiles.count)
+        }
+
+        BenchmarkHarness.assertValid(
+            result,
+            expectedDatasetSize: size
+        )
+    }
+
     private func makeRuleFile(index: Int) -> RuleFile {
         RuleFile(
             id: "benchmark-rule-\(index)",

@@ -29,6 +29,7 @@ struct TerminalStyler: Sendable {
 
     private static let sectionHeadings: Set<String> = [
         "Analysis",
+        "Applications Detected",
         "Classification",
         "Details",
         "Diagnostics",
@@ -37,13 +38,23 @@ struct TerminalStyler: Sendable {
         "Matched Rule",
         "Nodes",
         "Overview",
+        "Permission Diagnostics",
         "Plan",
+        "Reason",
+        "Recognition",
+        "Recommendation Summary",
+        "Recommendation Explanations",
         "Recommendations",
         "Results",
         "Risk",
+        "Rule Metadata",
+        "Skipped Directories",
         "Storage",
         "Suggestions:",
+        "Top Applications by Storage",
+        "Most Common Rule Matches",
         "Warnings",
+        "Why",
     ]
 
     let isEnabled: Bool

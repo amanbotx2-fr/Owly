@@ -51,11 +51,10 @@ final class OwlyCLITests: XCTestCase {
         XCTAssertEqual(subcommand, root)
     }
 
-    func testEveryBehaviorFreeCommandExecutesThroughSharedContext() throws {
+    func testBehaviorFreeConfigCommandExecutesThroughSharedContext() throws {
         let cli = makeCLI()
         let invocations = [
-            ["rules"],
-            ["config"],
+            ["config"]
         ]
 
         for arguments in invocations {

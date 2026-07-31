@@ -177,6 +177,47 @@ final class StorageEngineTests: XCTestCase {
         XCTAssertEqual(first, decoded)
         XCTAssertEqual(Set([first, second, decoded]).count, 1)
     }
+
+    func testBundledCustomRulesAreLoadedOnceAndUsedByExistingPipeline() throws {
+        let directory = try RuleTestDirectory()
+        try directory.write(
+            Data(
+                """
+                id: custom-alpha
+                match:
+                  path: /root/alpha
+                recommendation: safe
+                confidence: 96
+                reason: A user-defined reproducible cache.
+                """.utf8
+            ),
+            to: "custom.yaml"
+        )
+        let fixture = makeScanResult()
+        let engine = StorageEngine(
+            configuration: StorageEngineConfiguration(),
+            scanner: ScannerStub(behavior: .success(fixture)),
+            resultIdentifier: { EngineFixtures.intelligenceID },
+            currentDate: { EngineFixtures.generatedAt },
+            customRulesDirectory: directory.url
+        )
+
+        try directory.write(
+            Data("disable: custom-alpha".utf8),
+            to: "custom.yaml"
+        )
+
+        let analysis = try waitForAsyncResult {
+            try await engine.analyze(path: URL(fileURLWithPath: "/root"))
+        }
+        let resolved = try XCTUnwrap(analysis.intelligenceResult.analyses.first)
+
+        XCTAssertEqual(resolved.matchedRule.id, "custom-alpha")
+        XCTAssertEqual(resolved.matchedRule.source, .custom)
+        XCTAssertEqual(resolved.confidence, 0.96)
+        XCTAssertEqual(analysis.ruleRuntimeReport?.customRuleCount, 1)
+        XCTAssertEqual(try engine.ruleRuntimeReport().loadedFiles, ["custom.yaml"])
+    }
 }
 
 private extension StorageEngineTests {

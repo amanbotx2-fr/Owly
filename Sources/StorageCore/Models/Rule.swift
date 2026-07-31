@@ -65,6 +65,9 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
     /// The rule's storage recovery estimate in bytes, when known.
     public let estimatedRecoverableBytes: UInt64?
 
+    /// The registry source that supplied this rule.
+    public let source: RuleSource
+
     /// Complete metadata used by registry and diagnostics APIs.
     public var metadata: RuleMetadata {
         RuleMetadata(
@@ -115,6 +118,7 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
         safeToDelete = false
         references = nil
         self.estimatedRecoverableBytes = estimatedRecoverableBytes
+        source = .builtIn
     }
 
     /// Creates a rule loaded from a validated declarative rule file.
@@ -176,7 +180,9 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
         author: String,
         supportedMacOSVersions: SupportedMacOSVersions,
         description: String,
-        priority: Int
+        priority: Int,
+        source: RuleSource = .builtIn,
+        estimatedRecoverableBytes: UInt64? = nil
     ) {
         self.id = id
         self.schemaVersion = schemaVersion
@@ -198,7 +204,8 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
         self.confidence = confidence
         self.safeToDelete = safeToDelete
         self.references = references
-        estimatedRecoverableBytes = nil
+        self.estimatedRecoverableBytes = estimatedRecoverableBytes
+        self.source = source
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -223,6 +230,7 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
         case safeToDelete
         case references
         case estimatedRecoverableBytes
+        case source
     }
 
     /// Decodes current rules and rules encoded before the versioned schema was introduced.
@@ -267,6 +275,7 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
             UInt64.self,
             forKey: .estimatedRecoverableBytes
         )
+        source = try container.decodeIfPresent(RuleSource.self, forKey: .source) ?? .builtIn
     }
 
     /// Encodes all domain metadata carried by the rule.
@@ -297,5 +306,8 @@ public struct Rule: Codable, Equatable, Hashable, Identifiable, Sendable {
             estimatedRecoverableBytes,
             forKey: .estimatedRecoverableBytes
         )
+        if source != .builtIn {
+            try container.encode(source, forKey: .source)
+        }
     }
 }

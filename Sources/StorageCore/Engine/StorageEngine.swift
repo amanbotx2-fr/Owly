@@ -8,13 +8,18 @@ public struct StorageAnalysis: Codable, Equatable, Hashable, Sendable {
     /// Structured intelligence derived from the scan and final rule resolutions.
     public let intelligenceResult: IntelligenceResult
 
+    /// Custom rule startup details, present only when custom rule activity occurred.
+    public let ruleRuntimeReport: RuleRuntimeReport?
+
     /// Creates a complete façade result.
     public init(
         scanResult: ScanResult,
-        intelligenceResult: IntelligenceResult
+        intelligenceResult: IntelligenceResult,
+        ruleRuntimeReport: RuleRuntimeReport? = nil
     ) {
         self.scanResult = scanResult
         self.intelligenceResult = intelligenceResult
+        self.ruleRuntimeReport = ruleRuntimeReport
     }
 }
 
@@ -27,13 +32,12 @@ public struct StorageEngine: Sendable {
     public let configuration: StorageEngineConfiguration
 
     private let scanner: any FileSystemScannerProtocol
-    private let ruleLoader: RuleLoader
-    private let ruleCompiler: RuleCompiler
     private let ruleResolver: RuleResolver
     private let conflictResolver: RuleConflictResolver
     private let resultIdentifier: @Sendable () -> UUID
     private let currentDate: @Sendable () -> Date
     private let homeDirectoryPath: String
+    private let ruleRuntimeResult: Result<RuleRuntime, StorageEngineError>
 
     /// Creates a production façade backed by the native filesystem scanner.
     public init(
@@ -54,17 +58,25 @@ public struct StorageEngine: Sendable {
         conflictResolver: RuleConflictResolver = RuleConflictResolver(),
         resultIdentifier: @escaping @Sendable () -> UUID = { UUID() },
         currentDate: @escaping @Sendable () -> Date = { Date() },
-        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
+        customRulesDirectory: URL? = nil
     ) {
         self.configuration = configuration
         self.scanner = scanner
-        self.ruleLoader = ruleLoader
-        self.ruleCompiler = ruleCompiler
         self.ruleResolver = ruleResolver
         self.conflictResolver = conflictResolver
         self.resultIdentifier = resultIdentifier
         self.currentDate = currentDate
         homeDirectoryPath = homeDirectory.standardizedFileURL.path
+        let customDirectory =
+            customRulesDirectory
+            ?? CustomRuleLoader.defaultDirectory(homeDirectory: homeDirectory)
+        ruleRuntimeResult = Self.prepareRuleRuntime(
+            configuration: configuration,
+            ruleLoader: ruleLoader,
+            ruleCompiler: ruleCompiler,
+            customRulesDirectory: customDirectory
+        )
     }
 
     /// Scans and analyzes one filesystem path through the complete deterministic engine pipeline.
@@ -86,7 +98,8 @@ public struct StorageEngine: Sendable {
             progress: progress
         )
         let tree = Tree(root: scanResult.root)
-        let compiledRules = try loadCompiledRules()
+        let runtime = try ruleRuntimeResult.get()
+        let compiledRules = runtime.registry.compiledRules
         let matches = ruleResolver.resolve(
             tree: tree,
             rules: compiledRules,
@@ -104,8 +117,14 @@ public struct StorageEngine: Sendable {
 
         return StorageAnalysis(
             scanResult: scanResult,
-            intelligenceResult: intelligenceResult
+            intelligenceResult: intelligenceResult,
+            ruleRuntimeReport: runtime.report.hasCustomActivity ? runtime.report : nil
         )
+    }
+
+    /// Returns immutable startup statistics for the active rule registry.
+    public func ruleRuntimeReport() throws -> RuleRuntimeReport {
+        try ruleRuntimeResult.get().report
     }
 
     private func scan(
@@ -127,28 +146,50 @@ public struct StorageEngine: Sendable {
         }
     }
 
-    private func loadCompiledRules() throws -> [CompiledRule] {
+    private static func prepareRuleRuntime(
+        configuration: StorageEngineConfiguration,
+        ruleLoader: RuleLoader,
+        ruleCompiler: RuleCompiler,
+        customRulesDirectory: URL
+    ) -> Result<RuleRuntime, StorageEngineError> {
         switch configuration.ruleSource {
         case .bundled:
             do {
-                return try ruleLoader.loadBundledRegistry().compiledRules
+                let builtInRegistry = try ruleLoader.loadBundledRegistry()
+                return .success(
+                    CustomRuleLoader().load(
+                        builtInRegistry: builtInRegistry,
+                        from: customRulesDirectory
+                    )
+                )
             } catch let error as RuleError {
-                throw StorageEngineError.ruleLoading(error)
+                return .failure(.ruleLoading(error))
             } catch {
-                throw StorageEngineError.unexpected(stage: .ruleLoading)
+                return .failure(.unexpected(stage: .ruleLoading))
             }
         case .provided(let rules):
-            return try compile(rules)
-        }
-    }
-
-    private func compile(_ rules: [Rule]) throws -> [CompiledRule] {
-        do {
-            return try ruleCompiler.compile(rules)
-        } catch let error as RuleResolverError {
-            throw StorageEngineError.ruleCompilation(error)
-        } catch {
-            throw StorageEngineError.unexpected(stage: .ruleCompilation)
+            do {
+                let compiledRules = try ruleCompiler.compile(rules)
+                let registry = try RuleRegistry(compiledRules: compiledRules)
+                return .success(
+                    RuleRuntime(
+                        registry: registry,
+                        report: RuleRuntimeReport(
+                            builtInRuleCount: registry.count,
+                            customRuleCount: 0,
+                            overrideCount: 0,
+                            disabledCount: 0,
+                            loadedFiles: [],
+                            diagnostics: [],
+                            customRuleDirectory: customRulesDirectory.path
+                        )
+                    )
+                )
+            } catch let error as RuleResolverError {
+                return .failure(.ruleCompilation(error))
+            } catch {
+                return .failure(.unexpected(stage: .ruleCompilation))
+            }
         }
     }
 

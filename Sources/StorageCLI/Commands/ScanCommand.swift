@@ -90,9 +90,14 @@ struct ScanCommand: ContextualCommand {
             from: analysis,
             analysisDuration: duration
         )
-        let message = ScanTerminalFormatter().render(
+        let scanMessage = ScanTerminalFormatter().render(
             output,
             verbosity: context.configuration.verbosity
+        )
+        let message = terminalMessage(
+            scanMessage,
+            analysis: analysis,
+            context: context
         )
 
         return OutputDocument(
@@ -104,6 +109,38 @@ struct ScanCommand: ContextualCommand {
             ],
             payload: .scan(output)
         )
+    }
+
+    private func terminalMessage(
+        _ scanMessage: String,
+        analysis: StorageAnalysis,
+        context: CLIContext
+    ) -> String {
+        guard
+            context.configuration.outputFormat == .terminal,
+            context.configuration.verbosity != .quiet
+        else {
+            return scanMessage
+        }
+
+        let analytics = StorageAnalyticsBuilder().build(from: analysis)
+        var sections = [scanMessage]
+        if !analysis.scanResult.diagnostics.isEmpty {
+            sections.append(
+                ScanWarningFormatter().render(
+                    analysis.scanResult.diagnostics,
+                    verbosity: context.configuration.verbosity
+                )
+            )
+        }
+        if context.configuration.verbosity == .verbose {
+            let explanations = ExplanationBuilder().buildAll(from: analysis)
+            sections.append(
+                ExplanationFormatter().renderForScan(explanations)
+            )
+        }
+        sections.append(AnalyticsFormatter().render(analytics))
+        return sections.joined(separator: "\n\n")
     }
 
     private func resolvedURL(in context: CLIContext) -> URL {
