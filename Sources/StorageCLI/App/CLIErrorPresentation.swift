@@ -110,6 +110,19 @@ extension CLIError {
             )
         case .report(let error):
             reportPresentation(error)
+        case .ruleValidationInput(let error):
+            validationInputPresentation(error)
+        case .ruleValidationInternalFailure:
+            CLIErrorPresentation(
+                title: "Rule validation failed",
+                explanation: "Owly could not complete rule validation safely.",
+                resource: nil,
+                suggestions: [
+                    "Retry with '--verbose' for structured diagnostics.",
+                    "Verify that the Owly installation includes its bundled rules.",
+                ],
+                exitCode: exitCode
+            )
         case .internalFailure:
             CLIErrorPresentation(
                 title: "Command failed",
@@ -122,6 +135,31 @@ extension CLIError {
                 exitCode: exitCode
             )
         }
+    }
+
+    private func validationInputPresentation(
+        _ error: CustomRuleValidationInputError
+    ) -> CLIErrorPresentation {
+        let title: String
+        let resource: String
+        switch error {
+        case .notFound(let path):
+            title = "Rule path not found"
+            resource = path
+        case .unreadable(let path):
+            title = "Rule path is not readable"
+            resource = path
+        }
+        return CLIErrorPresentation(
+            title: title,
+            explanation: "Owly could not read the requested rule validation target.",
+            resource: resource,
+            suggestions: [
+                "Check that the path exists and is readable.",
+                "Validate a different rule file or directory.",
+            ],
+            exitCode: exitCode
+        )
     }
 
     private func enginePresentation(_ error: StorageEngineError) -> CLIErrorPresentation {

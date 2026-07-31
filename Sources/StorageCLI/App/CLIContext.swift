@@ -6,8 +6,10 @@ public struct CLIContext: Sendable {
     /// Command presentation configuration.
     public let configuration: CLIConfiguration
 
-    /// The only StorageCore entrypoint available to CLI commands.
-    public let engine: StorageEngine
+    /// The lazily initialized StorageCore entrypoint available to analysis commands.
+    public var engine: StorageEngine {
+        storageEngineProvider.resolve()
+    }
 
     /// The renderer selected for the configured output format.
     public let outputWriter: any OutputWriter
@@ -18,6 +20,9 @@ public struct CLIContext: Sendable {
     /// The current working directory used when a command omits its path.
     public let currentDirectory: URL
 
+    /// The user home directory used for conventional Owly configuration paths.
+    public let homeDirectory: URL
+
     /// A clock used for command-level timing.
     public let currentDate: @Sendable () -> Date
 
@@ -26,6 +31,7 @@ public struct CLIContext: Sendable {
     private let terminalProgressWriter: any ScanProgressWriter
     private let loggingEnvironment: [String: String]
     private let loggingSink: @Sendable (String) -> Void
+    private let storageEngineProvider: StorageEngineProvider
     let loggingConfigurationError: CLIError?
 
     /// The progress writer selected for the current output format and verbosity.
@@ -42,33 +48,56 @@ public struct CLIContext: Sendable {
     /// Creates a command context and selects its renderer.
     public init(
         configuration: CLIConfiguration = CLIConfiguration(),
-        engine: StorageEngine = StorageEngine(),
         currentDirectory: URL = URL(
             fileURLWithPath: FileManager.default.currentDirectoryPath,
             isDirectory: true
         ),
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         currentDate: @escaping @Sendable () -> Date = { Date() },
         progressWriter: any ScanProgressWriter = TerminalScanProgressWriter()
     ) {
-        self.configuration = configuration
-        self.engine = engine
-        outputWriter = Self.writer(for: configuration)
         let loggingEnvironment = ProcessInfo.processInfo.environment
-        self.loggingEnvironment = loggingEnvironment
-        loggingSink = CLILogger.standardErrorSink
-        logger = CLILogger.configured(
-            for: configuration,
-            environment: loggingEnvironment,
-            sink: CLILogger.standardErrorSink
+        self.init(
+            configuration: configuration,
+            storageEngineProvider: StorageEngineProvider { StorageEngine() },
+            outputWriter: Self.writer(for: configuration),
+            currentDirectory: currentDirectory,
+            homeDirectory: homeDirectory,
+            currentDate: currentDate,
+            progressWriter: progressWriter,
+            cleanupFileSystem: NativeCleanupFileSystem(),
+            reportFileWriter: NativeReportFileWriter(),
+            loggingEnvironment: loggingEnvironment,
+            loggingSink: CLILogger.standardErrorSink
         )
-        loggingConfigurationError = CLILogger.configurationError(
-            environment: loggingEnvironment
+    }
+
+    /// Creates a command context with an eagerly supplied engine façade.
+    public init(
+        configuration: CLIConfiguration = CLIConfiguration(),
+        engine: StorageEngine,
+        currentDirectory: URL = URL(
+            fileURLWithPath: FileManager.default.currentDirectoryPath,
+            isDirectory: true
+        ),
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
+        currentDate: @escaping @Sendable () -> Date = { Date() },
+        progressWriter: any ScanProgressWriter = TerminalScanProgressWriter()
+    ) {
+        let loggingEnvironment = ProcessInfo.processInfo.environment
+        self.init(
+            configuration: configuration,
+            storageEngineProvider: StorageEngineProvider(engine: engine),
+            outputWriter: Self.writer(for: configuration),
+            currentDirectory: currentDirectory,
+            homeDirectory: homeDirectory,
+            currentDate: currentDate,
+            progressWriter: progressWriter,
+            cleanupFileSystem: NativeCleanupFileSystem(),
+            reportFileWriter: NativeReportFileWriter(),
+            loggingEnvironment: loggingEnvironment,
+            loggingSink: CLILogger.standardErrorSink
         )
-        self.currentDirectory = currentDirectory.standardizedFileURL
-        self.currentDate = currentDate
-        cleanupFileSystem = NativeCleanupFileSystem()
-        reportFileWriter = NativeReportFileWriter()
-        terminalProgressWriter = progressWriter
     }
 
     /// Creates a command context with an explicitly supplied renderer.
@@ -80,28 +109,24 @@ public struct CLIContext: Sendable {
             fileURLWithPath: FileManager.default.currentDirectoryPath,
             isDirectory: true
         ),
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         currentDate: @escaping @Sendable () -> Date = { Date() },
         progressWriter: any ScanProgressWriter = TerminalScanProgressWriter()
     ) {
-        self.configuration = configuration
-        self.engine = engine
-        self.outputWriter = outputWriter
         let loggingEnvironment = ProcessInfo.processInfo.environment
-        self.loggingEnvironment = loggingEnvironment
-        loggingSink = CLILogger.standardErrorSink
-        logger = CLILogger.configured(
-            for: configuration,
-            environment: loggingEnvironment,
-            sink: CLILogger.standardErrorSink
+        self.init(
+            configuration: configuration,
+            storageEngineProvider: StorageEngineProvider(engine: engine),
+            outputWriter: outputWriter,
+            currentDirectory: currentDirectory,
+            homeDirectory: homeDirectory,
+            currentDate: currentDate,
+            progressWriter: progressWriter,
+            cleanupFileSystem: NativeCleanupFileSystem(),
+            reportFileWriter: NativeReportFileWriter(),
+            loggingEnvironment: loggingEnvironment,
+            loggingSink: CLILogger.standardErrorSink
         )
-        loggingConfigurationError = CLILogger.configurationError(
-            environment: loggingEnvironment
-        )
-        self.currentDirectory = currentDirectory.standardizedFileURL
-        self.currentDate = currentDate
-        cleanupFileSystem = NativeCleanupFileSystem()
-        reportFileWriter = NativeReportFileWriter()
-        terminalProgressWriter = progressWriter
     }
 
     init(
@@ -115,9 +140,76 @@ public struct CLIContext: Sendable {
         loggingEnvironment: [String: String] = [:],
         loggingSink: @escaping @Sendable (String) -> Void = { _ in }
     ) {
+        self.init(
+            configuration: configuration,
+            storageEngineProvider: StorageEngineProvider(engine: engine),
+            outputWriter: Self.writer(for: configuration),
+            currentDirectory: currentDirectory,
+            homeDirectory: FileManager.default.homeDirectoryForCurrentUser,
+            currentDate: currentDate,
+            progressWriter: progressWriter,
+            cleanupFileSystem: cleanupFileSystem,
+            reportFileWriter: reportFileWriter,
+            loggingEnvironment: loggingEnvironment,
+            loggingSink: loggingSink
+        )
+    }
+
+    init(
+        configuration: CLIConfiguration,
+        engineFactory: @escaping @Sendable () -> StorageEngine,
+        currentDirectory: URL,
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
+        loggingEnvironment: [String: String] = [:],
+        loggingSink: @escaping @Sendable (String) -> Void = { _ in }
+    ) {
+        self.init(
+            configuration: configuration,
+            storageEngineProvider: StorageEngineProvider(factory: engineFactory),
+            outputWriter: Self.writer(for: configuration),
+            currentDirectory: currentDirectory,
+            homeDirectory: homeDirectory,
+            currentDate: { Date() },
+            progressWriter: SilentScanProgressWriter(),
+            cleanupFileSystem: NativeCleanupFileSystem(),
+            reportFileWriter: NativeReportFileWriter(),
+            loggingEnvironment: loggingEnvironment,
+            loggingSink: loggingSink
+        )
+    }
+
+    func replacingConfiguration(_ configuration: CLIConfiguration) -> CLIContext {
+        CLIContext(
+            configuration: configuration,
+            storageEngineProvider: storageEngineProvider,
+            outputWriter: Self.writer(for: configuration),
+            currentDirectory: currentDirectory,
+            homeDirectory: homeDirectory,
+            currentDate: currentDate,
+            progressWriter: terminalProgressWriter,
+            cleanupFileSystem: cleanupFileSystem,
+            reportFileWriter: reportFileWriter,
+            loggingEnvironment: loggingEnvironment,
+            loggingSink: loggingSink
+        )
+    }
+
+    private init(
+        configuration: CLIConfiguration,
+        storageEngineProvider: StorageEngineProvider,
+        outputWriter: any OutputWriter,
+        currentDirectory: URL,
+        homeDirectory: URL,
+        currentDate: @escaping @Sendable () -> Date,
+        progressWriter: any ScanProgressWriter,
+        cleanupFileSystem: any CleanupFileSystem,
+        reportFileWriter: any ReportFileWriter,
+        loggingEnvironment: [String: String],
+        loggingSink: @escaping @Sendable (String) -> Void
+    ) {
         self.configuration = configuration
-        self.engine = engine
-        outputWriter = Self.writer(for: configuration)
+        self.storageEngineProvider = storageEngineProvider
+        self.outputWriter = outputWriter
         logger = CLILogger.configured(
             for: configuration,
             environment: loggingEnvironment,
@@ -127,26 +219,13 @@ public struct CLIContext: Sendable {
             environment: loggingEnvironment
         )
         self.currentDirectory = currentDirectory.standardizedFileURL
+        self.homeDirectory = homeDirectory.standardizedFileURL
         self.currentDate = currentDate
         self.cleanupFileSystem = cleanupFileSystem
         self.reportFileWriter = reportFileWriter
         terminalProgressWriter = progressWriter
         self.loggingEnvironment = loggingEnvironment
         self.loggingSink = loggingSink
-    }
-
-    func replacingConfiguration(_ configuration: CLIConfiguration) -> CLIContext {
-        CLIContext(
-            configuration: configuration,
-            engine: engine,
-            currentDirectory: currentDirectory,
-            currentDate: currentDate,
-            progressWriter: terminalProgressWriter,
-            cleanupFileSystem: cleanupFileSystem,
-            reportFileWriter: reportFileWriter,
-            loggingEnvironment: loggingEnvironment,
-            loggingSink: loggingSink
-        )
     }
 
     private static func writer(for configuration: CLIConfiguration) -> any OutputWriter {

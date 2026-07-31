@@ -282,6 +282,7 @@ Reports can also be written as versioned JSON or spreadsheet-friendly CSV.
 | `clean` | Build a dry-run cleanup plan or explicitly apply it | `owly clean --dry-run` |
 | `report` | Render the current directory's analysis as Markdown, JSON, or CSV | `owly report --csv --output report.csv` |
 | `rules` | Inspect built-in rules, custom rules, overrides, disables, and validation warnings | `owly rules` |
+| `validate-rules [path]` | Validate a custom rule file or directory without scanning storage | `owly validate-rules ./rules --json` |
 | `config` | Show the registered configuration command surface | `owly config` |
 | `version` | Print the Owly version | `owly version` |
 
@@ -446,6 +447,9 @@ rule files.
 
 ```bash
 owly rules
+owly validate-rules
+owly validate-rules ./company.yaml --verbose
+owly validate-rules ./rules --json --pretty
 owly rules --help
 owly config --help
 ```
@@ -467,6 +471,8 @@ and possible exit codes.
 | Code | Meaning |
 | ---: | --- |
 | `0` | Success |
+| `1` | Unexpected internal failure during `validate-rules` |
+| `2` | Custom-rule validation errors were found |
 | `64` | Invalid arguments or presentation configuration |
 | `65` | Invalid rule or analysis data |
 | `66` | Missing or unresolved input path |
@@ -910,6 +916,21 @@ analytics, and versioned JSON schemas retain their existing behavior. Run
 `owly rules` to inspect what loaded. Detailed authoring and validation rules are in
 [Resources/rules/README.md](Resources/rules/README.md#custom-rules).
 
+Validate the default collection, a separate directory, or one file without starting a scan:
+
+```bash
+owly validate-rules
+owly validate-rules ./company-rules
+owly validate-rules ./company-cache.yaml --verbose
+owly validate-rules ./company-rules --json
+```
+
+Validation uses the production startup parser, schema validator, inheritance resolver, duplicate
+checks, and merge checks without compiling a runtime registry or initializing `StorageEngine`.
+Errors exit with status `2`; filesystem input failures use `77`. Warnings remain successful. The
+versioned JSON contract is documented in
+[docs/RULE_VALIDATION_SCHEMA.md](docs/RULE_VALIDATION_SCHEMA.md).
+
 The bundled browser pack recognizes stable storage locations for Google Chrome,
 Chromium, Microsoft Edge, Brave, Firefox, Safari, and Arc. Reproducible caches and
 crash data may be classified as safe to clean; session data and Downloads always
@@ -1245,6 +1266,7 @@ Schema documentation:
 | Search | [docs/SEARCH_OUTPUT_SCHEMA.md](docs/SEARCH_OUTPUT_SCHEMA.md) |
 | Clean | [docs/CLEAN_OUTPUT_SCHEMA.md](docs/CLEAN_OUTPUT_SCHEMA.md) |
 | Report | [docs/REPORT_OUTPUT_SCHEMA.md](docs/REPORT_OUTPUT_SCHEMA.md) |
+| Validate Rules | [docs/RULE_VALIDATION_SCHEMA.md](docs/RULE_VALIDATION_SCHEMA.md) |
 
 ## Reporting
 

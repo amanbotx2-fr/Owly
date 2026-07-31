@@ -43,53 +43,56 @@ public struct CustomRuleLoader: Sendable {
         let loadResult = loadDocuments(files)
         return merger.merge(
             builtInRegistry: builtInRegistry,
-            documents: loadResult.documents,
+            documents: loadResult.validDocuments,
             initialDiagnostics: loadResult.diagnostics,
             directory: directoryPath
         )
     }
 
-    private func loadDocuments(
+    func loadDocuments(
         _ files: [URL]
-    ) -> (documents: [ValidatedCustomRuleDocument], diagnostics: [CustomRuleDiagnostic]) {
+    ) -> CustomRuleDocumentLoadResult {
+        var parsedDocuments: [ParsedCustomRuleDocument] = []
         var validDocuments: [ValidatedCustomRuleDocument] = []
         var diagnostics: [CustomRuleDiagnostic] = []
+        parsedDocuments.reserveCapacity(files.count)
         validDocuments.reserveCapacity(files.count)
 
         for file in files {
-            switch loadDocument(file) {
-            case .success(let document):
-                validDocuments.append(document)
-            case .failure(let diagnostic):
-                diagnostics.append(diagnostic)
+            do {
+                let parsed = try parser.parse(fileURL: file)
+                parsedDocuments.append(parsed)
+                switch validator.validate(parsed) {
+                case .success(let document):
+                    validDocuments.append(document)
+                case .failure(let diagnostic):
+                    diagnostics.append(diagnostic)
+                }
+            } catch let error as CustomRuleParsingError {
+                diagnostics.append(
+                    CustomRuleDiagnostic(
+                        code: error.code,
+                        file: file.standardizedFileURL.path,
+                        reason: error.reason,
+                        line: error.line
+                    )
+                )
+            } catch {
+                diagnostics.append(
+                    CustomRuleDiagnostic(
+                        code: .malformedDocument,
+                        file: file.standardizedFileURL.path,
+                        reason: "The custom rule document could not be parsed."
+                    )
+                )
             }
         }
-        return (validDocuments, diagnostics)
-    }
-
-    private func loadDocument(
-        _ file: URL
-    ) -> Result<ValidatedCustomRuleDocument, CustomRuleDiagnostic> {
-        do {
-            return validator.validate(try parser.parse(fileURL: file))
-        } catch let error as CustomRuleParsingError {
-            return .failure(
-                CustomRuleDiagnostic(
-                    code: error.code,
-                    file: file.standardizedFileURL.path,
-                    reason: error.reason,
-                    line: error.line
-                )
-            )
-        } catch {
-            return .failure(
-                CustomRuleDiagnostic(
-                    code: .malformedDocument,
-                    file: file.standardizedFileURL.path,
-                    reason: "The custom rule document could not be parsed."
-                )
-            )
-        }
+        return CustomRuleDocumentLoadResult(
+            files: files,
+            parsedDocuments: parsedDocuments,
+            validDocuments: validDocuments,
+            diagnostics: diagnostics
+        )
     }
 
     private func discoveryFailure(
@@ -115,4 +118,11 @@ public struct CustomRuleLoader: Sendable {
             )
         )
     }
+}
+
+struct CustomRuleDocumentLoadResult {
+    let files: [URL]
+    let parsedDocuments: [ParsedCustomRuleDocument]
+    let validDocuments: [ValidatedCustomRuleDocument]
+    let diagnostics: [CustomRuleDiagnostic]
 }

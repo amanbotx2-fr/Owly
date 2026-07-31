@@ -1,3 +1,15 @@
+/// Severity levels emitted by custom-rule validation.
+public enum CustomRuleDiagnosticSeverity: String, Codable, CaseIterable, Hashable, Sendable {
+    /// A validation failure that prevents the affected rule from loading.
+    case error
+
+    /// A nonfatal concern that should be reviewed by the rule author.
+    case warning
+
+    /// Supplemental validation information.
+    case info
+}
+
 /// Stable categories reported while loading user-defined rules.
 public enum CustomRuleDiagnosticCode: String, Codable, CaseIterable, Hashable, Sendable {
     /// A custom rule directory could not be read.
@@ -50,12 +62,21 @@ public enum CustomRuleDiagnosticCode: String, Codable, CaseIterable, Hashable, S
 
     /// A path pattern conflicts with another active rule.
     case duplicatePattern = "duplicate-pattern"
+
+    /// A document contains a field that is not part of the supported schema.
+    case unsupportedField = "unsupported-field"
+
+    /// A directly supplied validation file has an unsupported extension or type.
+    case unsupportedFile = "unsupported-file"
 }
 
 /// One nonfatal failure encountered while loading a custom rule document.
 public struct CustomRuleDiagnostic: Codable, Equatable, Error, Hashable, Sendable {
     /// The stable failure category.
     public let code: CustomRuleDiagnosticCode
+
+    /// The diagnostic severity used to determine validation success.
+    public let severity: CustomRuleDiagnosticSeverity
 
     /// The custom rule file associated with the failure.
     public let file: String
@@ -72,12 +93,14 @@ public struct CustomRuleDiagnostic: Codable, Equatable, Error, Hashable, Sendabl
     /// Creates an immutable custom-rule diagnostic.
     public init(
         code: CustomRuleDiagnosticCode,
+        severity: CustomRuleDiagnosticSeverity = .error,
         file: String,
         ruleIdentifier: String? = nil,
         reason: String,
         line: Int? = nil
     ) {
         self.code = code
+        self.severity = severity
         self.file = file
         self.ruleIdentifier = ruleIdentifier
         self.reason = reason

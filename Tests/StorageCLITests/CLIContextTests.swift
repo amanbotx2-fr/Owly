@@ -56,6 +56,7 @@ final class CLIContextTests: XCTestCase {
             CLIExitCode.allCases.count
         )
         XCTAssertTrue(CLIExitCode.success.isSuccess)
+        XCTAssertFalse(CLIExitCode.validationFailed.isSuccess)
         XCTAssertFalse(CLIExitCode.software.isSuccess)
         XCTAssertEqual(
             CLIError.invalidArguments(message: "invalid").exitCode,

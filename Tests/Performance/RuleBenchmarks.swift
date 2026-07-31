@@ -206,6 +206,41 @@ final class RuleBenchmarks: XCTestCase {
         )
     }
 
+    func testCustomRuleValidationAtScale() throws {
+        let size = 500
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(
+                "OwlyRuleValidationBenchmark-\(UUID().uuidString)",
+                isDirectory: true
+            )
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: directory)
+        }
+
+        for index in 0..<size {
+            let document = """
+                id: validation-benchmark-\(index)
+                match:
+                  path: /validation/benchmark/\(index)
+                recommendation: safe
+                """
+            try Data(document.utf8).write(
+                to: directory.appendingPathComponent(String(format: "%04d.yaml", index))
+            )
+        }
+
+        let result = try BenchmarkHarness.measure(
+            target: .ruleValidation,
+            datasetSize: size
+        ) {
+            let report = try CustomRuleCollectionValidator().validate(at: directory)
+            return UInt64(report.fileCount + report.ruleCount + report.errorCount)
+        }
+
+        BenchmarkHarness.assertValid(result, expectedDatasetSize: size)
+    }
+
     private func makeRuleFile(index: Int) -> RuleFile {
         RuleFile(
             id: "benchmark-rule-\(index)",

@@ -92,6 +92,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Read-only `owly rules` registry statistics, custom source reporting in terminal explainability
   and analytics, and deterministic tests for inheritance, duplicates, compatibility, and hundreds
   of custom files.
+- A deterministic, offline `owly validate-rules` command for validating the default custom-rule
+  directory, another directory, or one JSON/YAML file without performing a storage scan.
+- Versioned rule-validation JSON, severity-typed diagnostics, verbose inheritance and override
+  details, CI-specific exit codes, unreadable-input handling, and a 500-file validation benchmark.
 
 ### Improved
 

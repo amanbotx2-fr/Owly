@@ -30,6 +30,7 @@ struct OwlyCommand: ParsableCommand {
             ExplainCommand.self,
             SearchCommand.self,
             RulesCommand.self,
+            ValidateRulesCommand.self,
             CleanCommand.self,
             ReportCommand.self,
             ConfigCommand.self,
@@ -38,27 +39,18 @@ struct OwlyCommand: ParsableCommand {
     )
 
     static func helpMessage(forCommandNamed name: String) -> String? {
-        switch name {
-        case "scan":
-            helpMessage(for: ScanCommand.self)
-        case "doctor":
-            helpMessage(for: DoctorCommand.self)
-        case "explain":
-            helpMessage(for: ExplainCommand.self)
-        case "search":
-            helpMessage(for: SearchCommand.self)
-        case "rules":
-            helpMessage(for: RulesCommand.self)
-        case "clean":
-            helpMessage(for: CleanCommand.self)
-        case "report":
-            helpMessage(for: ReportCommand.self)
-        case "config":
-            helpMessage(for: ConfigCommand.self)
-        case "version":
-            helpMessage(for: VersionCommand.self)
-        default:
-            nil
-        }
+        let builders: [String: () -> String] = [
+            "scan": { helpMessage(for: ScanCommand.self) },
+            "doctor": { helpMessage(for: DoctorCommand.self) },
+            "explain": { helpMessage(for: ExplainCommand.self) },
+            "search": { helpMessage(for: SearchCommand.self) },
+            "rules": { helpMessage(for: RulesCommand.self) },
+            "validate-rules": { helpMessage(for: ValidateRulesCommand.self) },
+            "clean": { helpMessage(for: CleanCommand.self) },
+            "report": { helpMessage(for: ReportCommand.self) },
+            "config": { helpMessage(for: ConfigCommand.self) },
+            "version": { helpMessage(for: VersionCommand.self) },
+        ]
+        return builders[name]?()
     }
 }

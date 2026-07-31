@@ -5,21 +5,39 @@ struct CustomRuleMerger: Sendable {
         initialDiagnostics: [CustomRuleDiagnostic],
         directory: String
     ) -> RuleRuntime {
-        var state = CustomRuleMergeState(
-            builtInRegistry: builtInRegistry,
+        var evaluation = evaluate(
+            builtInRules: builtInRegistry.rules,
             documents: documents,
             diagnostics: initialDiagnostics
+        )
+        return evaluation.runtime(
+            fallbackRegistry: builtInRegistry,
+            documents: documents,
+            directory: directory
+        )
+    }
+
+    func evaluate(
+        builtInRules: [Rule],
+        documents: [ValidatedCustomRuleDocument],
+        diagnostics: [CustomRuleDiagnostic]
+    ) -> CustomRuleMergeEvaluation {
+        var state = CustomRuleMergeState(
+            builtInRules: builtInRules,
+            documents: documents,
+            diagnostics: diagnostics
         )
         state.prepareOperations()
         state.applyOverrides()
         state.applyCustomRules()
         state.applyDisables()
-        return state.runtime(directory: directory)
+        return state.evaluation()
     }
 }
 
 struct CustomRuleMergeState {
-    let builtInRegistry: RuleRegistry
+    let builtInRules: [Rule]
+    let builtInIdentifiers: Set<String>
     let documents: [ValidatedCustomRuleDocument]
     var diagnostics: [CustomRuleDiagnostic]
 
@@ -39,19 +57,20 @@ struct CustomRuleMergeState {
     var disabledCount = 0
 
     init(
-        builtInRegistry: RuleRegistry,
+        builtInRules: [Rule],
         documents: [ValidatedCustomRuleDocument],
         diagnostics: [CustomRuleDiagnostic]
     ) {
-        self.builtInRegistry = builtInRegistry
+        self.builtInRules = builtInRules
+        builtInIdentifiers = Set(builtInRules.map(\.id))
         self.documents = documents
         self.diagnostics = diagnostics
-        rules = builtInRegistry.rules
+        rules = builtInRules
         indexesByIdentifier = Dictionary(
-            uniqueKeysWithValues: builtInRegistry.rules.enumerated().map { ($1.id, $0) }
+            uniqueKeysWithValues: builtInRules.enumerated().map { ($1.id, $0) }
         )
         patternOwners = Dictionary(
-            uniqueKeysWithValues: builtInRegistry.rules.flatMap { rule in
+            uniqueKeysWithValues: builtInRules.flatMap { rule in
                 rule.pathPatterns.map { ($0, rule.id) }
             }
         )
@@ -153,7 +172,7 @@ struct CustomRuleMergeState {
             }
             guard
                 let index = indexesByIdentifier[identifier],
-                builtInRegistry.rule(forIdentifier: identifier) != nil
+                builtInIdentifiers.contains(identifier)
             else {
                 appendDiagnostic(
                     .missingParent,
@@ -207,7 +226,7 @@ struct CustomRuleMergeState {
             guard case .disable(let identifier) = document.operation else {
                 continue
             }
-            guard builtInRegistry.rule(forIdentifier: identifier) != nil else {
+            guard builtInIdentifiers.contains(identifier) else {
                 appendDiagnostic(
                     .missingParent,
                     document: document,
@@ -229,7 +248,31 @@ struct CustomRuleMergeState {
         rebuildIndexes()
     }
 
-    mutating func runtime(directory: String) -> RuleRuntime {
+    func evaluation() -> CustomRuleMergeEvaluation {
+        CustomRuleMergeEvaluation(
+            rules: rules,
+            diagnostics: diagnostics,
+            successfulFiles: successfulFiles,
+            customRuleCount: customRuleCount,
+            overrideCount: overrideCount,
+            disabledCount: disabledCount
+        )
+    }
+}
+
+struct CustomRuleMergeEvaluation {
+    let rules: [Rule]
+    var diagnostics: [CustomRuleDiagnostic]
+    var successfulFiles: Set<String>
+    var customRuleCount: Int
+    var overrideCount: Int
+    var disabledCount: Int
+
+    mutating func runtime(
+        fallbackRegistry: RuleRegistry,
+        documents: [ValidatedCustomRuleDocument],
+        directory: String
+    ) -> RuleRuntime {
         let registry: RuleRegistry
         do {
             registry = try RuleRegistry(rules: rules)
@@ -242,7 +285,7 @@ struct CustomRuleMergeState {
                         "The merged custom registry was inconsistent; built-in rules remain active."
                 )
             )
-            registry = builtInRegistry
+            registry = fallbackRegistry
             customRuleCount = 0
             overrideCount = 0
             disabledCount = 0
@@ -258,7 +301,7 @@ struct CustomRuleMergeState {
         return RuleRuntime(
             registry: registry,
             report: RuleRuntimeReport(
-                builtInRuleCount: builtInRegistry.count,
+                builtInRuleCount: fallbackRegistry.count,
                 customRuleCount: customRuleCount,
                 overrideCount: overrideCount,
                 disabledCount: disabledCount,

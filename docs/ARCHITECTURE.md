@@ -183,6 +183,12 @@ order, and publishes the same immutable `RuleRegistry` already consumed by resol
 documents remain ordered `CustomRuleDiagnostic` values and cannot prevent unrelated valid files
 from loading.
 
+`CustomRuleCollectionValidator` exposes that same pre-compilation pipeline to authoring tools. It
+accepts a single file or direct directory children, reads each custom document once, loads bundled
+rules only as immutable merge parents, and returns deterministic file metadata plus severity-typed
+diagnostics. It deliberately stops before `RuleRegistry` compilation. The `validate-rules` CLI is a
+presentation adapter over this report and does not initialize `StorageEngine`.
+
 Rule provenance is immutable metadata: `built-in`, `custom`, or `custom-override`. It flows through
 existing compiled rules and resolutions so terminal explainability can name the source without a
 new match or filesystem lookup. Existing JSON projections omit this optional provenance and retain
@@ -363,6 +369,11 @@ initialized. Built-ins load first, custom additions and overrides merge next, an
 last. The resulting precompiled rules are reused by every analysis performed by that engine.
 Supplied in-memory rules retain the existing validate-and-compile path. No rule is reparsed and no
 custom directory is accessed during node matching.
+
+CLI contexts retain `StorageEngine` behind a synchronized lazy provider. Analysis commands resolve
+the same cached façade on first use; rule validation never resolves it. This keeps validation
+startup isolated from scanning and runtime-registry compilation without changing command-facing
+engine APIs.
 
 ---
 

@@ -14,6 +14,7 @@ final class CommandRegistrationTests: XCTestCase {
                 "explain",
                 "search",
                 "rules",
+                "validate-rules",
                 "clean",
                 "report",
                 "config",

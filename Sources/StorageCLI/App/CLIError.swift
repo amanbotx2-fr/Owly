@@ -21,6 +21,12 @@ public enum CLIError: Error, Equatable, Sendable {
     /// Report presentation or file delivery failed.
     case report(ReportError)
 
+    /// A requested custom-rule validation target could not be accessed.
+    case ruleValidationInput(CustomRuleValidationInputError)
+
+    /// Custom-rule validation could not complete because of an internal failure.
+    case ruleValidationInternalFailure
+
     /// An unknown implementation failure reached the application boundary.
     case internalFailure
 
@@ -33,6 +39,10 @@ public enum CLIError: Error, Equatable, Sendable {
             .unavailable
         case .engine(let error):
             Self.exitCode(for: error)
+        case .ruleValidationInput:
+            .noPermission
+        case .ruleValidationInternalFailure:
+            .generalFailure
         case .outputEncodingFailed, .report, .internalFailure:
             .software
         }
@@ -67,6 +77,15 @@ extension CLIError: LocalizedError {
             "Owly could not encode the requested output."
         case .report(let error):
             error.errorDescription ?? "Owly could not produce the requested report."
+        case .ruleValidationInput(let error):
+            switch error {
+            case .notFound(let path):
+                "The rule validation target does not exist: \(path)"
+            case .unreadable(let path):
+                "The rule validation target could not be read: \(path)"
+            }
+        case .ruleValidationInternalFailure:
+            "Owly could not complete rule validation."
         case .internalFailure:
             "Owly could not complete the command."
         }

@@ -65,6 +65,11 @@ rules. The measured operation includes alphabetical discovery, one read and pars
 validation, merge, path compilation, and immutable registry indexing. Fixture creation is outside
 the timed region.
 
+Custom-rule validation benchmarks generate a separate 500-file YAML collection. The measured
+operation includes discovery, one read and parse per custom file, bundled-parent loading, schema
+validation, and merge evaluation. It excludes runtime-registry compilation and StorageEngine
+initialization.
+
 ## Measured Targets
 
 - Scanner orchestration
@@ -72,6 +77,7 @@ the timed region.
 - Rule compilation
 - Rule-resource discovery, decoding, validation, compilation, and registry indexing
 - Custom YAML discovery, validation, merge, compilation, and registry indexing at startup
+- Custom YAML validation without runtime-registry compilation
 - Rule resolution
 - Intelligence generation
 - `StorageEngine.analyze()`
@@ -148,6 +154,10 @@ diagnostic values in milliseconds per iteration; they are not release performanc
 | Tree construction | 0.058 | 0.458 | 3.665 | 29.226 | 394.575 |
 | Rule compilation | 0.114 | 0.952 | 7.799 | 74.320 | 759.838 |
 | Rule resolution | 0.019 | 0.157 | 1.523 | 15.435 | 160.537 |
+
+The July 31, 2026 debug validation sample processed 500 custom YAML files in an average of
+`284.774 ms` per iteration, or approximately `1,756 files/second`. Filesystem cache state and debug
+assertions affect this value; compare relative results on the same runner.
 | Intelligence generation | 0.055 | 0.533 | 5.337 | 55.108 | 593.748 |
 | StorageEngine analysis | 0.142 | 1.146 | 10.953 | 112.483 | 1,244.901 |
 | Scan command | 5.637 | 6.603 | 17.190 | 124.385 | 1,309.153 |
@@ -260,6 +270,12 @@ patterns. Identifier and pattern ownership checks use dictionaries. After initia
 perform no custom-directory lookup, document parse, validation, merge, or pattern recompilation;
 their traversal and matching complexity is unchanged.
 
+Rule-validation benchmarks cover 500 deterministic YAML files. `validate-rules` performs one
+discovery pass, one read and parse per custom file, and one dictionary-backed merge evaluation. It
+loads bundled rules as parent metadata but does not compile or publish a runtime registry and does
+not initialize `StorageEngine`. Complexity is `O(B + C + P)` for bundled rules, custom documents,
+and declared patterns; memory is `O(B + C + P)`. No work carries into later scans.
+
 Future optimization proposals must include:
 
 - before and after results from the same environment;
@@ -297,6 +313,8 @@ Avoid:
   over `k` skipped paths; they add no traversal, retries, or filesystem calls.
 - Custom-rule startup timing includes local filesystem latency for up to 500 small documents and
   is intentionally excluded from scan-time throughput comparisons.
+- Rule-validation timing includes bundled-parent loading and local reads for 500 custom documents;
+  it is a command-startup measurement rather than scan throughput.
 - Peak resident memory is process-wide and order-dependent.
 - Debug baselines include assertion and test-runner overhead.
 - Timing varies with thermal state, background work, and power mode.

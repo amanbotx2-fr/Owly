@@ -3,6 +3,12 @@ public enum CLIExitCode: Int32, Codable, CaseIterable, Equatable, Hashable, Send
     /// Successful command completion.
     case success = 0
 
+    /// An unexpected validation-command failure.
+    case generalFailure = 1
+
+    /// One or more custom-rule validation errors were found.
+    case validationFailed = 2
+
     /// Invalid command-line syntax or configuration.
     case usage = 64
 

@@ -258,6 +258,23 @@ etc.
 
 ---
 
+## 5.1 Validate Rules
+
+Command
+
+```bash
+owly validate-rules [file-or-directory]
+```
+
+Purpose
+
+Validate custom JSON and YAML rules through the production startup pipeline without scanning
+storage or compiling a runtime registry. Terminal and schema-version-one JSON output support local
+authoring, CI, pre-commit hooks, and editor integrations. Validation errors exit `2`; unreadable
+explicit inputs exit `77`.
+
+---
+
 ## 6. Clean
 
 Command

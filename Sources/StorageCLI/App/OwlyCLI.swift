@@ -23,9 +23,14 @@ protocol ContextualCommand: ParsableCommand {
     var frameworkCommandName: String { get }
 
     func execute(in context: CLIContext) async throws -> OutputDocument
+    func exitCode(for document: OutputDocument) -> CLIExitCode
 }
 
 extension ContextualCommand {
+    func exitCode(for _: OutputDocument) -> CLIExitCode {
+        .success
+    }
+
     func execute(in _: CLIContext) async throws -> OutputDocument {
         OutputDocument(
             status: .success,
@@ -179,7 +184,7 @@ public struct OwlyCLI: Sendable {
             )
             let execution = render(
                 document,
-                exitCode: .success,
+                exitCode: command.exitCode(for: document),
                 context: context
             )
             logCommand(

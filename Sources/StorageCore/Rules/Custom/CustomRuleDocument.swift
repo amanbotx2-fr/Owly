@@ -48,12 +48,43 @@ struct CustomRuleDocument: Decodable {
     var targetIdentifier: String? {
         disable ?? id ?? `extends`
     }
+
+    var explicitOverrideFields: [String] {
+        let fields: [(String, Bool)] = [
+            ("pathPatterns", declaredPatterns != nil),
+            ("recommendation", recommendation != nil),
+            ("confidence", confidence != nil),
+            ("reason", reason != nil),
+            ("displayName", displayName != nil),
+            ("application", application != nil),
+            ("owner", owner != nil),
+            ("category", category != nil),
+            ("purpose", purpose != nil),
+            ("explanation", explanation != nil),
+            ("risk", risk != nil || riskLevel != nil),
+            ("cleanupStrategy", cleanupStrategy != nil),
+            ("safeToDelete", safeToDelete != nil),
+            ("references", references != nil),
+            ("version", version != nil),
+            ("author", author != nil),
+            ("supportedMacOSVersions", supportedMacOSVersions != nil),
+            ("description", description != nil),
+            ("priority", priority != nil),
+        ]
+        return fields.compactMap { $0.1 ? $0.0 : nil }
+    }
+}
+
+struct UnsupportedCustomRuleField {
+    let name: String
+    let line: Int?
 }
 
 struct ParsedCustomRuleDocument {
     let document: CustomRuleDocument
     let fileURL: URL
     let linesByField: [String: Int]
+    let unsupportedFields: [UnsupportedCustomRuleField]
 
     var filePath: String {
         fileURL.standardizedFileURL.path

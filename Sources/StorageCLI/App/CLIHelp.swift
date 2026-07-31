@@ -3,7 +3,7 @@ enum CLIHelp {
         description: String,
         examples: [String],
         output: String,
-        exitCodes: [CLIExitCode] = CLIExitCode.allCases
+        exitCodes: [CLIExitCode] = CLIExitCode.standardCommandCases
     ) -> String {
         let examplesText =
             examples
@@ -31,10 +31,18 @@ enum CLIHelp {
 }
 
 private extension CLIExitCode {
+    static var standardCommandCases: [CLIExitCode] {
+        allCases.filter { $0 != .generalFailure && $0 != .validationFailed }
+    }
+
     var helpDescription: String {
         switch self {
         case .success:
             "Command completed successfully."
+        case .generalFailure:
+            "Rule validation could not complete because of an internal failure."
+        case .validationFailed:
+            "One or more custom-rule validation errors were found."
         case .usage:
             "Arguments or presentation options were invalid."
         case .dataError:

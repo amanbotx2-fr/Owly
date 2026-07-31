@@ -659,11 +659,24 @@ load.
 
 ```bash
 owly rules
+owly validate-rules
+owly validate-rules ./rules
+owly validate-rules ./company.yaml --verbose
+owly validate-rules ./rules --json
 ```
 
 The command shows built-in, custom, override, and disabled counts; successfully loaded filenames;
 and validation warnings. Custom provenance also appears in terminal explanations and scan
 analytics. Existing versioned JSON command schemas remain unchanged.
+
+`validate-rules` is the authoring and CI entrypoint. It accepts one supported file or the direct
+supported children of a directory, uses the same production parser, validator, and merger as
+startup, and never scans storage. Diagnostics are ordered by source file, rule identifier, line,
+and severity. Error diagnostics exit `2`; warnings and information remain successful. Unreadable or
+missing explicit inputs exit `77`. See `docs/RULE_VALIDATION_SCHEMA.md` for the stable JSON schema.
+
+Unsupported document fields are errors. This prevents misspelled fields from being silently
+ignored while preserving schema-version compatibility for fields explicitly supported by Owly.
 
 ## Validation
 

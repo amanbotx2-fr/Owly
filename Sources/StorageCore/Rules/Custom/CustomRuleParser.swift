@@ -32,11 +32,14 @@ struct CustomRuleParser: Sendable {
         fileURL: URL
     ) throws -> ParsedCustomRuleDocument {
         do {
+            let object = try JSONSerialization.jsonObject(with: data)
+            let mapping = object as? [String: Any] ?? [:]
             let document = try JSONDecoder().decode(CustomRuleDocument.self, from: data)
             return ParsedCustomRuleDocument(
                 document: document,
                 fileURL: fileURL,
-                linesByField: [:]
+                linesByField: [:],
+                unsupportedFields: unsupportedFields(in: mapping, linesByField: [:])
             )
         } catch {
             throw CustomRuleParsingError(
@@ -69,7 +72,11 @@ struct CustomRuleParser: Sendable {
             return ParsedCustomRuleDocument(
                 document: document,
                 fileURL: fileURL,
-                linesByField: parsed.linesByField
+                linesByField: parsed.linesByField,
+                unsupportedFields: unsupportedFields(
+                    in: parsed.object,
+                    linesByField: parsed.linesByField
+                )
             )
         } catch let error as CustomRuleParsingError {
             throw error
@@ -81,6 +88,67 @@ struct CustomRuleParser: Sendable {
             )
         }
     }
+
+    private func unsupportedFields(
+        in mapping: [String: Any],
+        linesByField: [String: Int]
+    ) -> [UnsupportedCustomRuleField] {
+        var fields = mapping.keys
+            .filter { !Self.rootFields.contains($0) }
+            .map {
+                UnsupportedCustomRuleField(name: $0, line: linesByField[$0])
+            }
+
+        fields.append(
+            contentsOf: unsupportedNestedFields(
+                container: "match",
+                value: mapping["match"],
+                supportedFields: Self.matchFields,
+                linesByField: linesByField
+            )
+        )
+        fields.append(
+            contentsOf: unsupportedNestedFields(
+                container: "supportedMacOSVersions",
+                value: mapping["supportedMacOSVersions"],
+                supportedFields: Self.macOSVersionFields,
+                linesByField: linesByField
+            )
+        )
+        return fields.sorted { $0.name < $1.name }
+    }
+
+    private func unsupportedNestedFields(
+        container: String,
+        value: Any?,
+        supportedFields: Set<String>,
+        linesByField: [String: Int]
+    ) -> [UnsupportedCustomRuleField] {
+        guard let mapping = value as? [String: Any] else {
+            return []
+        }
+        return mapping.keys
+            .filter { !supportedFields.contains($0) }
+            .sorted()
+            .map { field in
+                let name = "\(container).\(field)"
+                return UnsupportedCustomRuleField(
+                    name: name,
+                    line: linesByField[name] ?? linesByField[container]
+                )
+            }
+    }
+
+    private static let rootFields: Set<String> = [
+        "schemaVersion", "id", "extends", "disable", "match", "pathPatterns",
+        "recommendation", "confidence", "reason", "displayName", "application", "owner",
+        "category", "purpose", "explanation", "risk", "riskLevel", "cleanupStrategy",
+        "safeToDelete", "references", "version", "author", "supportedMacOSVersions",
+        "description", "priority",
+    ]
+
+    private static let matchFields: Set<String> = ["path", "paths"]
+    private static let macOSVersionFields: Set<String> = ["minimum", "maximum"]
 }
 
 struct CustomRuleParsingError: Error {

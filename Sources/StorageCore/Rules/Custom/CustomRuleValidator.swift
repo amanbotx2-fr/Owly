@@ -33,6 +33,13 @@ struct CustomRuleValidator: Sendable {
     private func validated(
         _ parsed: ParsedCustomRuleDocument
     ) throws -> ValidatedCustomRuleDocument {
+        if let unsupportedField = parsed.unsupportedFields.first {
+            throw valueValidator.failure(
+                .unsupportedField,
+                "Field '\(unsupportedField.name)' is not supported by the custom-rule schema.",
+                field: unsupportedField.name
+            )
+        }
         let document = parsed.document
         try valueValidator.validateSchemaVersion(document.schemaVersion)
         try valueValidator.validateOptionalText(in: document)
