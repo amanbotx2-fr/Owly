@@ -10,7 +10,7 @@ struct AnalyticsFormatter: Sendable {
             largestApplicationsSection(analytics.largestApplications),
             mostCommonRulesSection(analytics.rules.mostCommonRules),
         ]
-        if let report = analytics.ruleRuntimeReport, report.hasCustomActivity {
+        if let report = analytics.ruleRuntimeReport, report.hasExternalActivity {
             sections.append(ruleSourcesSection(report))
             if !report.diagnostics.isEmpty {
                 sections.append(ruleDiagnosticsSection(report.diagnostics))
@@ -119,10 +119,13 @@ struct AnalyticsFormatter: Sendable {
     }
 
     private func ruleSourcesSection(_ report: RuleRuntimeReport) -> [String] {
-        TerminalLayout.section(
+        let packReport = report.packReport
+        return TerminalLayout.section(
             "Rule Sources",
             rows: [
                 ("Built-in rules", CLIValueFormatter.count(report.builtInRuleCount)),
+                ("Rule packs", CLIValueFormatter.count(packReport?.compatiblePackCount ?? 0)),
+                ("Pack rules", CLIValueFormatter.count(packReport?.packRuleCount ?? 0)),
                 ("Custom rules", CLIValueFormatter.count(report.customRuleCount)),
                 ("Overrides", CLIValueFormatter.count(report.overrideCount)),
                 ("Disabled", CLIValueFormatter.count(report.disabledCount)),

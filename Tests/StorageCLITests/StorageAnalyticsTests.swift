@@ -182,7 +182,7 @@ final class StorageAnalyticsTests: XCTestCase {
         XCTAssertEqual(formatter.render(analytics), output)
     }
 
-    func testFormatterAddsCustomRegistryStatisticsOnlyWhenPresent() throws {
+    func testFormatterAddsPackAndCustomRegistryStatisticsOnlyWhenPresent() throws {
         let base = try AnalyticsFixtures.mixedAnalysis()
         let report = RuleRuntimeReport(
             builtInRuleCount: 159,
@@ -191,7 +191,31 @@ final class StorageAnalyticsTests: XCTestCase {
             disabledCount: 4,
             loadedFiles: ["company.yaml"],
             diagnostics: [],
-            customRuleDirectory: "/Users/test/.config/owly/rules"
+            customRuleDirectory: "/Users/test/.config/owly/rules",
+            packReport: PackRuntimeReport(
+                packsDirectory: "/Users/test/.local/share/owly/packs",
+                currentOwlyVersion: "1.0.0",
+                packs: [
+                    InstalledRulePack(
+                        directoryName: "ai",
+                        directoryPath: "/Users/test/.local/share/owly/packs/ai",
+                        manifest: PackManifest(
+                            id: "owly-rules-ai",
+                            name: "AI",
+                            version: "1.0.0",
+                            description: "AI rules.",
+                            author: "Owly",
+                            license: "MIT",
+                            homepage: "https://example.com/ai",
+                            minimumOwlyVersion: "1.0.0"
+                        ),
+                        ruleCount: 28,
+                        loadedFiles: ["ollama.yaml"],
+                        status: .compatible,
+                        diagnostics: []
+                    )
+                ]
+            )
         )
         let analysis = StorageAnalysis(
             scanResult: base.scanResult,
@@ -205,6 +229,9 @@ final class StorageAnalyticsTests: XCTestCase {
 
         XCTAssertTrue(output.contains("Rule Sources"))
         XCTAssertTrue(output.contains("Built-in rules"))
+        XCTAssertTrue(output.contains("Rule packs"))
+        XCTAssertTrue(output.contains("Pack rules"))
+        XCTAssertTrue(output.contains("28"))
         XCTAssertTrue(output.contains("Custom rules"))
         XCTAssertTrue(output.contains("Overrides"))
         XCTAssertTrue(output.contains("Disabled"))

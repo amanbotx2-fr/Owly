@@ -11,6 +11,9 @@ struct RecommendationExplanation: Equatable, Sendable {
     /// The runtime registry source of the authoritative rule.
     let ruleSource: RuleSource?
 
+    /// The supplying Rule Pack identifier, when the rule came from a pack.
+    let ruleSourceIdentifier: String?
+
     /// The rule-authored display name for the recognized storage.
     let displayName: String?
 

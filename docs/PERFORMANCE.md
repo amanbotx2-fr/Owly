@@ -276,6 +276,14 @@ loads bundled rules as parent metadata but does not compile or publish a runtime
 not initialize `StorageEngine`. Complexity is `O(B + C + P)` for bundled rules, custom documents,
 and declared patterns; memory is `O(B + C + P)`. No work carries into later scans.
 
+Rule Pack benchmarks cover 25 deterministic packs containing 500 total YAML rules. Discovery is
+one direct pass over the pack root and one direct pass over each `rules/` directory. Every manifest
+and rule file is read and decoded once, semantic checks use dictionary-backed identifier and
+pattern ownership indexes, and only the final merged runtime registry is compiled. Startup
+complexity is `O(B + K + R + P)`, where `K` is installed packs, `R` is pack and custom rule
+documents, and `P` is active patterns. `StorageEngine` caches the resulting registry and pack
+report; scanning performs no pack filesystem access, parsing, validation, or compilation.
+
 Future optimization proposals must include:
 
 - before and after results from the same environment;

@@ -21,6 +21,9 @@ public struct RuleRuntimeReport: Codable, Equatable, Hashable, Sendable {
     /// The custom rule directory inspected during startup.
     public let customRuleDirectory: String
 
+    /// Installed Rule Pack startup details, when pack discovery was configured.
+    public let packReport: PackRuntimeReport?
+
     /// Whether startup found custom files, applied operations, or produced diagnostics.
     public var hasCustomActivity: Bool {
         customRuleCount > 0
@@ -28,6 +31,11 @@ public struct RuleRuntimeReport: Codable, Equatable, Hashable, Sendable {
             || disabledCount > 0
             || !loadedFiles.isEmpty
             || !diagnostics.isEmpty
+    }
+
+    /// Whether installed packs or user custom rules affected startup reporting.
+    public var hasExternalActivity: Bool {
+        hasCustomActivity || packReport?.hasActivity == true
     }
 
     /// Creates an immutable runtime registry report.
@@ -38,7 +46,8 @@ public struct RuleRuntimeReport: Codable, Equatable, Hashable, Sendable {
         disabledCount: Int,
         loadedFiles: [String],
         diagnostics: [CustomRuleDiagnostic],
-        customRuleDirectory: String
+        customRuleDirectory: String,
+        packReport: PackRuntimeReport? = nil
     ) {
         self.builtInRuleCount = builtInRuleCount
         self.customRuleCount = customRuleCount
@@ -47,6 +56,46 @@ public struct RuleRuntimeReport: Codable, Equatable, Hashable, Sendable {
         self.loadedFiles = loadedFiles
         self.diagnostics = diagnostics
         self.customRuleDirectory = customRuleDirectory
+        self.packReport = packReport
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case builtInRuleCount
+        case customRuleCount
+        case overrideCount
+        case disabledCount
+        case loadedFiles
+        case diagnostics
+        case customRuleDirectory
+        case packReport
+    }
+
+    /// Decodes reports emitted before Rule Pack metadata was introduced.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+
+        builtInRuleCount = try container.decode(Int.self, forKey: .builtInRuleCount)
+        customRuleCount = try container.decode(Int.self, forKey: .customRuleCount)
+        overrideCount = try container.decode(Int.self, forKey: .overrideCount)
+        disabledCount = try container.decode(Int.self, forKey: .disabledCount)
+        loadedFiles = try container.decode([String].self, forKey: .loadedFiles)
+        diagnostics = try container.decode([CustomRuleDiagnostic].self, forKey: .diagnostics)
+        customRuleDirectory = try container.decode(String.self, forKey: .customRuleDirectory)
+        packReport = try container.decodeIfPresent(PackRuntimeReport.self, forKey: .packReport)
+    }
+
+    /// Encodes the existing runtime fields and optional Rule Pack report.
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+
+        try container.encode(builtInRuleCount, forKey: .builtInRuleCount)
+        try container.encode(customRuleCount, forKey: .customRuleCount)
+        try container.encode(overrideCount, forKey: .overrideCount)
+        try container.encode(disabledCount, forKey: .disabledCount)
+        try container.encode(loadedFiles, forKey: .loadedFiles)
+        try container.encode(diagnostics, forKey: .diagnostics)
+        try container.encode(customRuleDirectory, forKey: .customRuleDirectory)
+        try container.encodeIfPresent(packReport, forKey: .packReport)
     }
 }
 

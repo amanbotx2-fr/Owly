@@ -96,6 +96,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   directory, another directory, or one JSON/YAML file without performing a storage scan.
 - Versioned rule-validation JSON, severity-typed diagnostics, verbose inheritance and override
   details, CI-specific exit codes, unreadable-input handling, and a 500-file validation benchmark.
+- First-class installable Rule Packs discovered from `~/.local/share/owly/packs/`, with versioned
+  manifests, semantic Owly compatibility checks, atomic validation, deterministic loading, and
+  isolated failures.
+- Immutable Rule Pack provenance, manifest identifiers in terminal explainability, pack/custom
+  override and disable precedence, startup analytics counts, and the `owly packs` terminal command.
+- A stable version-one `owly packs --json` schema plus regression coverage for malformed and
+  missing manifests, incompatible versions, duplicate packs and rules, empty and multiple packs,
+  custom precedence, deterministic ordering, explainability, analytics, CLI output, and startup
+  caching.
+- A deterministic 25-pack, 500-rule startup benchmark proving pack work remains initialization-only.
 
 ### Improved
 

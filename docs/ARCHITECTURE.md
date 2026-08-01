@@ -162,6 +162,7 @@ Responsibilities:
 - Adapt schema version one and require complete schema version two metadata
 - Compile patterns once into an immutable indexed registry
 - Discover and merge user-defined startup overlays
+- Discover and validate installed, versioned Rule Packs
 - Match filesystem paths
 - Assign categories
 - Calculate confidence
@@ -189,7 +190,16 @@ rules only as immutable merge parents, and returns deterministic file metadata p
 diagnostics. It deliberately stops before `RuleRegistry` compilation. The `validate-rules` CLI is a
 presentation adapter over this report and does not initialize `StorageEngine`.
 
-Rule provenance is immutable metadata: `built-in`, `custom`, or `custom-override`. It flows through
+`PackDiscovery`, `PackValidator`, `PackCompatibility`, and `PackLoader` form a startup-only layer
+over the custom-rule parser, validator, and merger. Pack directories are visited in literal name
+order, manifests are decoded once, and direct rule files are parsed once in literal filename
+order. A pack is atomic: an error rejects that pack's entire rule collection while compatible
+siblings continue. Unknown manifest fields are warnings. Compatible pack rules are inserted after
+built-ins and before user custom operations; user overrides and disables can therefore target
+pack rules without a new matching or precedence engine.
+
+Rule provenance is immutable metadata: `built-in`, `rule-pack`, `custom`, or `custom-override`. A
+pack rule also retains its stable manifest identifier. Provenance flows through
 existing compiled rules and resolutions so terminal explainability can name the source without a
 new match or filesystem lookup. Existing JSON projections omit this optional provenance and retain
 their version-one schemas.
@@ -365,8 +375,9 @@ The façade does not implement presentation, command behavior, cleanup, reportin
 logic. Frontends should not coordinate its underlying components directly.
 
 Bundled rule orchestration prepares the immutable `RuleRegistry` once when `StorageEngine` is
-initialized. Built-ins load first, custom additions and overrides merge next, and disables apply
-last. The resulting precompiled rules are reused by every analysis performed by that engine.
+initialized. Built-ins load first, compatible installed packs load next, custom additions and
+overrides merge after them, and disables apply last. The resulting precompiled rules are reused by
+every analysis performed by that engine.
 Supplied in-memory rules retain the existing validate-and-compile path. No rule is reparsed and no
 custom directory is accessed during node matching.
 

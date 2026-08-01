@@ -20,12 +20,14 @@ struct CustomRuleMerger: Sendable {
     func evaluate(
         builtInRules: [Rule],
         documents: [ValidatedCustomRuleDocument],
-        diagnostics: [CustomRuleDiagnostic]
+        diagnostics: [CustomRuleDiagnostic],
+        policy: CustomRuleMergePolicy = .custom
     ) -> CustomRuleMergeEvaluation {
         var state = CustomRuleMergeState(
             builtInRules: builtInRules,
             documents: documents,
-            diagnostics: diagnostics
+            diagnostics: diagnostics,
+            policy: policy
         )
         state.prepareOperations()
         state.applyOverrides()
@@ -35,10 +37,31 @@ struct CustomRuleMerger: Sendable {
     }
 }
 
+struct CustomRuleMergePolicy {
+    let addedRuleSource: RuleSource
+    let overrideRuleSource: RuleSource
+    let sourceIdentifier: String?
+
+    static let custom = CustomRuleMergePolicy(
+        addedRuleSource: .custom,
+        overrideRuleSource: .customOverride,
+        sourceIdentifier: nil
+    )
+
+    static func rulePack(identifier: String) -> CustomRuleMergePolicy {
+        CustomRuleMergePolicy(
+            addedRuleSource: .rulePack,
+            overrideRuleSource: .rulePack,
+            sourceIdentifier: identifier
+        )
+    }
+}
+
 struct CustomRuleMergeState {
     let builtInRules: [Rule]
     let builtInIdentifiers: Set<String>
     let documents: [ValidatedCustomRuleDocument]
+    let policy: CustomRuleMergePolicy
     var diagnostics: [CustomRuleDiagnostic]
 
     var rules: [Rule]
@@ -59,11 +82,13 @@ struct CustomRuleMergeState {
     init(
         builtInRules: [Rule],
         documents: [ValidatedCustomRuleDocument],
-        diagnostics: [CustomRuleDiagnostic]
+        diagnostics: [CustomRuleDiagnostic],
+        policy: CustomRuleMergePolicy
     ) {
         self.builtInRules = builtInRules
         builtInIdentifiers = Set(builtInRules.map(\.id))
         self.documents = documents
+        self.policy = policy
         self.diagnostics = diagnostics
         rules = builtInRules
         indexesByIdentifier = Dictionary(
@@ -112,7 +137,7 @@ struct CustomRuleMergeState {
             appendDiagnostic(
                 .duplicateIdentifier,
                 document: document,
-                reason: "Custom rule '\(identifier)' duplicates a built-in identifier.",
+                reason: "Rule '\(identifier)' duplicates an existing registry identifier.",
                 field: "id"
             )
             return
@@ -187,7 +212,8 @@ struct CustomRuleMergeState {
                 identifier: identifier,
                 base: rules[index],
                 document: document,
-                source: .customOverride
+                source: policy.overrideRuleSource,
+                sourceIdentifier: policy.sourceIdentifier
             )
             guard registerPatterns(candidate, replacing: rules[index]) else {
                 appendPatternConflict(for: candidate, document: document)
@@ -231,7 +257,7 @@ struct CustomRuleMergeState {
                     .missingParent,
                     document: document,
                     reason:
-                        "Built-in rule '\(identifier)' cannot be disabled because it does not exist.",
+                        "Registry rule '\(identifier)' cannot be disabled because it does not exist.",
                     field: "disable"
                 )
                 continue
@@ -308,6 +334,53 @@ struct CustomRuleMergeEvaluation {
                 loadedFiles: loadedFiles,
                 diagnostics: diagnostics,
                 customRuleDirectory: directory
+            )
+        )
+    }
+
+    mutating func runtime(
+        fallbackRules: [Rule],
+        builtInRuleCount: Int,
+        packReport: PackRuntimeReport,
+        documents: [ValidatedCustomRuleDocument],
+        directory: String
+    ) throws -> RuleRuntime {
+        let registry: RuleRegistry
+        do {
+            registry = try RuleRegistry(rules: rules)
+        } catch {
+            diagnostics.append(
+                CustomRuleDiagnostic(
+                    code: .invalidOperation,
+                    file: directory,
+                    reason:
+                        "The merged custom registry was inconsistent; bundled and pack rules remain active."
+                )
+            )
+            registry = try RuleRegistry(rules: fallbackRules)
+            customRuleCount = 0
+            overrideCount = 0
+            disabledCount = 0
+            successfulFiles.removeAll()
+        }
+
+        let loadedFiles = documents.compactMap { document -> String? in
+            guard successfulFiles.contains(document.parsed.filePath) else {
+                return nil
+            }
+            return document.parsed.fileURL.lastPathComponent
+        }
+        return RuleRuntime(
+            registry: registry,
+            report: RuleRuntimeReport(
+                builtInRuleCount: builtInRuleCount,
+                customRuleCount: customRuleCount,
+                overrideCount: overrideCount,
+                disabledCount: disabledCount,
+                loadedFiles: loadedFiles,
+                diagnostics: diagnostics,
+                customRuleDirectory: directory,
+                packReport: packReport
             )
         )
     }

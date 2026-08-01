@@ -59,7 +59,7 @@ extension ContextualCommand {
 @main
 public struct OwlyCLI: Sendable {
     /// The semantic version exposed by the executable.
-    public static let version = "1.0.0"
+    public static let version = OwlyCore.version
 
     private let context: CLIContext
 

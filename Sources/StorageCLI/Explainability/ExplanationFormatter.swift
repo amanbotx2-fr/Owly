@@ -109,6 +109,9 @@ struct ExplanationFormatter: Sendable {
         )
         if let source = explanation.ruleSource, source != .builtIn {
             rows.append(("Source", source.displayName))
+            if source == .rulePack, let identifier = explanation.ruleSourceIdentifier {
+                rows.append(("Pack", identifier))
+            }
         }
         rows.append(
             contentsOf: [

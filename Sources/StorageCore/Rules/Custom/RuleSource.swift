@@ -6,6 +6,9 @@ public enum RuleSource: String, Codable, CaseIterable, Equatable, Hashable, Send
     /// A user-defined rule loaded from the custom rule directory.
     case custom
 
+    /// A curated rule loaded from an installed, versioned Rule Pack.
+    case rulePack = "rule-pack"
+
     /// A built-in rule whose explicitly selected fields were replaced by a custom document.
     case customOverride = "custom-override"
 
@@ -16,6 +19,8 @@ public enum RuleSource: String, Codable, CaseIterable, Equatable, Hashable, Send
             "Built-in Rule"
         case .custom:
             "Custom Rule"
+        case .rulePack:
+            "Rule Pack"
         case .customOverride:
             "Custom Override"
         }

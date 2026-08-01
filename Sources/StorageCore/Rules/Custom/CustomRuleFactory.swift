@@ -3,7 +3,8 @@ struct CustomRuleFactory {
         identifier: String,
         base: Rule?,
         document: ValidatedCustomRuleDocument,
-        source: RuleSource
+        source: RuleSource,
+        sourceIdentifier: String? = nil
     ) -> Rule {
         let fields = document.parsed.document
         let profile = recommendationProfile(document.recommendation)
@@ -40,6 +41,7 @@ struct CustomRuleFactory {
             description: text.description,
             priority: fields.priority ?? base?.priority ?? RuleSchema.version1Priority,
             source: source,
+            sourceIdentifier: sourceIdentifier,
             estimatedRecoverableBytes: base?.estimatedRecoverableBytes
         )
     }

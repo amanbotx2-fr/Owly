@@ -572,6 +572,81 @@ and deterministic message.
 Built-in rules ship with Owly and remain the source of truth. Users may install declarative
 overlays without recompiling Owly.
 
+## Installable Rule Packs
+
+Rule Packs are curated, versioned collections built on the same JSON/YAML document format,
+parser, validator, and merger as custom rules. Install each pack as one direct child of:
+
+```text
+~/.local/share/owly/packs/
+```
+
+Required layout:
+
+```text
+packs/
+└── ai/
+    ├── manifest.json
+    └── rules/
+        ├── lmstudio.yaml
+        └── ollama.yaml
+```
+
+The `rules/` directory may be empty. Its supported direct `.json`, `.yaml`, and `.yml` files are
+processed in literal filename order. Hidden files, symbolic links, nested directories, and other
+extensions are ignored.
+
+### Manifest schema version 1
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "owly-rules-ai",
+  "name": "AI & Machine Learning",
+  "version": "1.0.0",
+  "description": "Curated storage knowledge for local AI tooling.",
+  "author": "Owly contributors",
+  "license": "MIT",
+  "homepage": "https://example.com/owly-rules-ai",
+  "minimumOwlyVersion": "1.0.0"
+}
+```
+
+All fields are required. `version` and `minimumOwlyVersion` use semantic versioning. The homepage
+must be an absolute HTTP or HTTPS URL. Unknown top-level manifest fields produce warnings rather
+than errors, which allows older Owly releases to inspect metadata introduced by newer tooling.
+
+Owly rejects a pack requiring a newer application version and continues loading compatible packs.
+A missing or malformed manifest, unsupported manifest schema, duplicate pack identifier, missing
+`rules/` directory, malformed rule, duplicate identifier or pattern, or other rule validation
+error makes that pack invalid. Packs are atomic: no rules from an invalid pack become active.
+
+Pack documents may add or inherit rules. Override and disable documents belong in the user's
+custom-rule directory, keeping distributed packs self-contained and local policy visibly separate.
+The runtime order is:
+
+1. Built-in rules
+2. Compatible Rule Packs, ordered by installed directory name
+3. User custom additions
+4. User overrides
+5. User disables
+
+User overrides and disables may target either a built-in or a pack rule. Rule matching and final
+precedence do not change. Pack rules retain `Rule Pack` provenance plus the manifest identifier;
+custom overrides retain `Custom Override` provenance.
+
+Inspect the cached startup result without scanning storage:
+
+```bash
+owly packs
+owly packs --verbose
+owly packs --json --pretty
+```
+
+The JSON contract is documented in `docs/PACKS_OUTPUT_SCHEMA.md`. Pack discovery, manifest and
+rule parsing, validation, merging, and compilation finish during `StorageEngine` initialization.
+No pack directory is accessed during matching or scanning.
+
 ## Custom Rules
 
 Owly discovers direct files in this per-user directory:
@@ -606,8 +681,8 @@ packs.
 
 ### Override
 
-An in-place override identifies one existing built-in with `extends`. Only declared fields replace
-the built-in values:
+An in-place override identifies one existing built-in or Rule Pack rule with `extends`. Only
+declared fields replace the inherited values:
 
 ```yaml
 extends: chrome-cache
@@ -627,8 +702,8 @@ Disable is applied after valid overrides and additions:
 disable: chrome-cache
 ```
 
-Only built-in rules may be disabled. A disable document cannot contain rule fields. Disabled rules
-are absent from the final compiled registry and never participate in matching.
+Built-in and Rule Pack rules may be disabled. A disable document cannot contain rule fields.
+Disabled rules are absent from the final compiled registry and never participate in matching.
 
 ### Recommendations
 

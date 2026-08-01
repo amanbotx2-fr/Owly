@@ -282,12 +282,13 @@ Reports can also be written as versioned JSON or spreadsheet-friendly CSV.
 | `clean` | Build a dry-run cleanup plan or explicitly apply it | `owly clean --dry-run` |
 | `report` | Render the current directory's analysis as Markdown, JSON, or CSV | `owly report --csv --output report.csv` |
 | `rules` | Inspect built-in rules, custom rules, overrides, disables, and validation warnings | `owly rules` |
+| `packs` | Inspect installed Rule Packs, compatibility, versions, and validation status | `owly packs --json` |
 | `validate-rules [path]` | Validate a custom rule file or directory without scanning storage | `owly validate-rules ./rules --json` |
 | `config` | Show the registered configuration command surface | `owly config` |
 | `version` | Print the Owly version | `owly version` |
 
-`config` remains a reserved command surface. `rules` is read-only and reports the
-immutable registry Owly prepared at startup; it never changes files or rule state.
+`config` remains a reserved command surface. `rules` and `packs` are read-only and report the
+immutable registry Owly prepared at startup; neither changes files or rule state.
 
 ### Shared presentation options
 
@@ -442,11 +443,14 @@ owly report --csv --output report.csv
 
 `rules` reports the built-in rule count, successfully loaded custom rules,
 overrides, disabled built-ins, source files, and nonfatal validation warnings.
+`packs` reports curated installable collections independently from user-authored custom rules.
 `config` remains reserved for future persistent settings. Neither command mutates
 rule files.
 
 ```bash
 owly rules
+owly packs
+owly packs --json --pretty
 owly validate-rules
 owly validate-rules ./company.yaml --verbose
 owly validate-rules ./rules --json --pretty
@@ -882,8 +886,8 @@ Owly loads user-defined `.yaml`, `.yml`, and `.json` documents from:
 ```
 
 Files are read once at startup in deterministic alphabetical order. Custom rules
-may add a rule, override explicitly selected fields of one built-in rule, or
-disable a built-in rule. Invalid files produce diagnostics but do not prevent
+may add a rule, override explicitly selected fields of one built-in or Rule Pack rule, or
+disable a built-in or Rule Pack rule. Invalid files produce diagnostics but do not prevent
 independent valid files from loading.
 
 Add a rule:
@@ -897,7 +901,7 @@ confidence: 97
 reason: MyCompany recreates this cache when needed.
 ```
 
-Override selected built-in metadata:
+Override selected registry metadata:
 
 ```yaml
 extends: chrome-cache
@@ -905,7 +909,7 @@ confidence: 95
 reason: Company policy permits removing Chrome cache.
 ```
 
-Disable a built-in rule:
+Disable a built-in or Rule Pack rule:
 
 ```yaml
 disable: chrome-cache
@@ -930,6 +934,57 @@ checks, and merge checks without compiling a runtime registry or initializing `S
 Errors exit with status `2`; filesystem input failures use `77`. Warnings remain successful. The
 versioned JSON contract is documented in
 [docs/RULE_VALIDATION_SCHEMA.md](docs/RULE_VALIDATION_SCHEMA.md).
+
+### Installable Rule Packs
+
+Curated Rule Packs extend Owly without recompilation. Each installed pack occupies one directory
+beneath:
+
+```text
+~/.local/share/owly/packs/
+```
+
+```text
+packs/
+└── ai/
+    ├── manifest.json
+    └── rules/
+        ├── lmstudio.yaml
+        └── ollama.yaml
+```
+
+The version-one manifest declares a stable identifier, display name, semantic pack version,
+description, author, license, homepage, and minimum Owly version. Unknown manifest fields are
+reported as warnings. Incompatible or invalid packs are rejected atomically without preventing
+independent compatible packs from loading.
+
+Runtime precedence is deterministic:
+
+```text
+Built-in rules
+    ↓
+Installed Rule Packs
+    ↓
+User custom additions
+    ↓
+User overrides
+    ↓
+User disables
+```
+
+This lets local policy override or disable a pack rule using the same custom-rule syntax. Pack
+rules retain `Rule Pack` provenance and the manifest identifier in terminal explanations. Files
+are discovered and parsed only during engine initialization; scanning performs no pack-directory
+access.
+
+```bash
+owly packs
+owly packs --verbose
+owly packs --json --pretty
+```
+
+See [the Rule Packs JSON schema](docs/PACKS_OUTPUT_SCHEMA.md) and
+[the rule authoring guide](Resources/rules/README.md#installable-rule-packs).
 
 The bundled browser pack recognizes stable storage locations for Google Chrome,
 Chromium, Microsoft Edge, Brave, Firefox, Safari, and Arc. Reproducible caches and

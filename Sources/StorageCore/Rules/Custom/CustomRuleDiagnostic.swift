@@ -68,6 +68,33 @@ public enum CustomRuleDiagnosticCode: String, Codable, CaseIterable, Hashable, S
 
     /// A directly supplied validation file has an unsupported extension or type.
     case unsupportedFile = "unsupported-file"
+
+    /// An installed pack directory does not contain `manifest.json`.
+    case missingPackManifest = "missing-pack-manifest"
+
+    /// An installed pack manifest cannot be decoded.
+    case malformedPackManifest = "malformed-pack-manifest"
+
+    /// An installed pack uses an unsupported manifest schema version.
+    case unsupportedPackSchemaVersion = "unsupported-pack-schema-version"
+
+    /// An installed pack manifest contains invalid metadata.
+    case invalidPackManifest = "invalid-pack-manifest"
+
+    /// More than one installed pack declares the same identifier.
+    case duplicatePackIdentifier = "duplicate-pack-identifier"
+
+    /// An installed pack requires a newer Owly release.
+    case incompatiblePackVersion = "incompatible-pack-version"
+
+    /// An installed pack does not contain its required rules directory.
+    case missingPackRulesDirectory = "missing-pack-rules-directory"
+
+    /// A manifest contains a field unknown to the current schema.
+    case unsupportedManifestField = "unsupported-manifest-field"
+
+    /// A pack document attempts a user-only override or disable operation.
+    case invalidPackOperation = "invalid-pack-operation"
 }
 
 /// One nonfatal failure encountered while loading a custom rule document.

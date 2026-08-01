@@ -275,6 +275,40 @@ explicit inputs exit `77`.
 
 ---
 
+## 5.2 Rule Packs
+
+Command
+
+```bash
+owly packs
+```
+
+Purpose
+
+Inspect curated Rule Packs discovered from `~/.local/share/owly/packs/` during startup.
+
+Outputs
+
+- Installed and compatible pack counts
+- Active pack-rule count
+- Manifest identifier, name, version, author, license, and minimum Owly version
+- Compatible, incompatible, or invalid status
+- Isolated manifest and rule diagnostics
+
+Options
+
+```bash
+owly packs
+owly packs --verbose
+owly packs --json
+owly packs --json --pretty
+```
+
+The command reads the cached startup report and never scans storage. Version-one packs JSON is
+documented in `docs/PACKS_OUTPUT_SCHEMA.md`; existing command schemas remain unchanged.
+
+---
+
 ## 6. Clean
 
 Command

@@ -23,6 +23,12 @@ public struct StorageAnalysis: Codable, Equatable, Hashable, Sendable {
     }
 }
 
+private struct RuleRuntimeLocations {
+    let customRulesDirectory: URL
+    let rulePacksDirectory: URL
+    let currentOwlyVersion: String
+}
+
 /// A high-level façade over Owly's scanner, tree, rule, and intelligence layers.
 ///
 /// Frontends use this type instead of coordinating individual StorageCore components. The façade
@@ -59,7 +65,9 @@ public struct StorageEngine: Sendable {
         resultIdentifier: @escaping @Sendable () -> UUID = { UUID() },
         currentDate: @escaping @Sendable () -> Date = { Date() },
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
-        customRulesDirectory: URL? = nil
+        customRulesDirectory: URL? = nil,
+        rulePacksDirectory: URL? = nil,
+        currentOwlyVersion: String = OwlyCore.version
     ) {
         self.configuration = configuration
         self.scanner = scanner
@@ -71,11 +79,18 @@ public struct StorageEngine: Sendable {
         let customDirectory =
             customRulesDirectory
             ?? CustomRuleLoader.defaultDirectory(homeDirectory: homeDirectory)
+        let packsDirectory =
+            rulePacksDirectory
+            ?? PackLoader.defaultDirectory(homeDirectory: homeDirectory)
         ruleRuntimeResult = Self.prepareRuleRuntime(
             configuration: configuration,
             ruleLoader: ruleLoader,
             ruleCompiler: ruleCompiler,
-            customRulesDirectory: customDirectory
+            locations: RuleRuntimeLocations(
+                customRulesDirectory: customDirectory,
+                rulePacksDirectory: packsDirectory,
+                currentOwlyVersion: currentOwlyVersion
+            )
         )
     }
 
@@ -118,7 +133,7 @@ public struct StorageEngine: Sendable {
         return StorageAnalysis(
             scanResult: scanResult,
             intelligenceResult: intelligenceResult,
-            ruleRuntimeReport: runtime.report.hasCustomActivity ? runtime.report : nil
+            ruleRuntimeReport: runtime.report.hasExternalActivity ? runtime.report : nil
         )
     }
 
@@ -150,47 +165,91 @@ public struct StorageEngine: Sendable {
         configuration: StorageEngineConfiguration,
         ruleLoader: RuleLoader,
         ruleCompiler: RuleCompiler,
-        customRulesDirectory: URL
+        locations: RuleRuntimeLocations
     ) -> Result<RuleRuntime, StorageEngineError> {
         switch configuration.ruleSource {
         case .bundled:
-            do {
-                let builtInRegistry = try ruleLoader.loadBundledRegistry()
-                return .success(
-                    CustomRuleLoader().load(
-                        builtInRegistry: builtInRegistry,
-                        from: customRulesDirectory
-                    )
-                )
-            } catch let error as RuleError {
-                return .failure(.ruleLoading(error))
-            } catch {
-                return .failure(.unexpected(stage: .ruleLoading))
-            }
+            prepareBundledRuleRuntime(
+                ruleLoader: ruleLoader,
+                locations: locations
+            )
         case .provided(let rules):
-            do {
-                let compiledRules = try ruleCompiler.compile(rules)
-                let registry = try RuleRegistry(compiledRules: compiledRules)
-                return .success(
-                    RuleRuntime(
-                        registry: registry,
-                        report: RuleRuntimeReport(
-                            builtInRuleCount: registry.count,
-                            customRuleCount: 0,
-                            overrideCount: 0,
-                            disabledCount: 0,
-                            loadedFiles: [],
-                            diagnostics: [],
-                            customRuleDirectory: customRulesDirectory.path
-                        )
+            prepareProvidedRuleRuntime(
+                rules: rules,
+                ruleCompiler: ruleCompiler,
+                locations: locations
+            )
+        }
+    }
+
+    private static func prepareBundledRuleRuntime(
+        ruleLoader: RuleLoader,
+        locations: RuleRuntimeLocations
+    ) -> Result<RuleRuntime, StorageEngineError> {
+        do {
+            let builtInRules = try ruleLoader.loadBundledRules()
+            let packResult = PackLoader().load(
+                baseRules: builtInRules,
+                from: locations.rulePacksDirectory,
+                currentOwlyVersion: locations.currentOwlyVersion
+            )
+            return .success(
+                try CustomRuleLoader().load(
+                    baseRules: packResult.rules,
+                    builtInRuleCount: builtInRules.count,
+                    packReport: packResult.report,
+                    from: locations.customRulesDirectory
+                )
+            )
+        } catch let error as RuleError {
+            return .failure(.ruleLoading(error))
+        } catch {
+            return .failure(.unexpected(stage: .ruleLoading))
+        }
+    }
+
+    private static func prepareProvidedRuleRuntime(
+        rules: [Rule],
+        ruleCompiler: RuleCompiler,
+        locations: RuleRuntimeLocations
+    ) -> Result<RuleRuntime, StorageEngineError> {
+        do {
+            let compiledRules = try ruleCompiler.compile(rules)
+            let registry = try RuleRegistry(compiledRules: compiledRules)
+            return .success(
+                RuleRuntime(
+                    registry: registry,
+                    report: emptyRuntimeReport(
+                        ruleCount: registry.count,
+                        locations: locations
                     )
                 )
-            } catch let error as RuleResolverError {
-                return .failure(.ruleCompilation(error))
-            } catch {
-                return .failure(.unexpected(stage: .ruleCompilation))
-            }
+            )
+        } catch let error as RuleResolverError {
+            return .failure(.ruleCompilation(error))
+        } catch {
+            return .failure(.unexpected(stage: .ruleCompilation))
         }
+    }
+
+    private static func emptyRuntimeReport(
+        ruleCount: Int,
+        locations: RuleRuntimeLocations
+    ) -> RuleRuntimeReport {
+        RuleRuntimeReport(
+            builtInRuleCount: ruleCount,
+            customRuleCount: 0,
+            overrideCount: 0,
+            disabledCount: 0,
+            loadedFiles: [],
+            diagnostics: [],
+            customRuleDirectory: locations.customRulesDirectory.path,
+            packReport: PackRuntimeReport(
+                packsDirectory: locations.rulePacksDirectory.path,
+                currentOwlyVersion: locations.currentOwlyVersion,
+                packs: []
+            )
+        )
     }
 
     private func resolve(

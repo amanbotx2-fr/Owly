@@ -49,6 +49,44 @@ public struct CustomRuleLoader: Sendable {
         )
     }
 
+    /// Merges user documents over built-in and installed-pack rules, then compiles one registry.
+    func load(
+        baseRules: [Rule],
+        builtInRuleCount: Int,
+        packReport: PackRuntimeReport,
+        from directory: URL
+    ) throws -> RuleRuntime {
+        let directoryPath = directory.standardizedFileURL.path
+        let files: [URL]
+        var initialDiagnostics: [CustomRuleDiagnostic] = []
+        do {
+            files = try discovery.discover(in: directory)
+        } catch {
+            files = []
+            initialDiagnostics.append(
+                CustomRuleDiagnostic(
+                    code: .directoryReadFailed,
+                    file: directoryPath,
+                    reason: "The custom rule directory could not be read."
+                )
+            )
+        }
+
+        let loadResult = loadDocuments(files)
+        var evaluation = merger.evaluate(
+            builtInRules: baseRules,
+            documents: loadResult.validDocuments,
+            diagnostics: initialDiagnostics + loadResult.diagnostics
+        )
+        return try evaluation.runtime(
+            fallbackRules: baseRules,
+            builtInRuleCount: builtInRuleCount,
+            packReport: packReport,
+            documents: loadResult.validDocuments,
+            directory: directoryPath
+        )
+    }
+
     func loadDocuments(
         _ files: [URL]
     ) -> CustomRuleDocumentLoadResult {

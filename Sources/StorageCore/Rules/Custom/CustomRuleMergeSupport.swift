@@ -24,7 +24,8 @@ extension CustomRuleMergeState {
             identifier: identifier,
             base: base.rule,
             document: document,
-            source: .custom
+            source: policy.addedRuleSource,
+            sourceIdentifier: policy.sourceIdentifier
         )
         resolvedCustomRules[identifier] = rule
         return rule

@@ -12,6 +12,9 @@ public enum BenchmarkTarget: String, Codable, CaseIterable, Equatable, Hashable,
     /// Custom-rule collection parsing and validation without compilation.
     case ruleValidation = "rule-validation"
 
+    /// Installed Rule Pack discovery, manifest validation, and rule merging.
+    case rulePackLoading = "rule-pack-loading"
+
     /// Compiled Rule resolution over a Tree.
     case ruleResolution = "rule-resolution"
 
