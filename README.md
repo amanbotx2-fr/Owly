@@ -269,6 +269,12 @@ flag is omitted.
 owly report --markdown --output owly-report.md
 ```
 
+Create the standalone interactive report with:
+
+```bash
+owly report --html owly-report.html --open
+```
+
 Reports can also be written as versioned JSON or spreadsheet-friendly CSV.
 
 ## Command reference
@@ -279,8 +285,9 @@ Reports can also be written as versioned JSON or spreadsheet-friendly CSV.
 | `doctor [path]` | Produce a deterministic storage-health assessment | `owly doctor ~` |
 | `explain <path>` | Explain the classification of one path | `owly explain ~/Library/Caches` |
 | `search <query>` | Search and filter the current directory's analysis | `owly search xcode --risk review` |
+| `applications [name]` | Attribute analyzed storage to applications and logical categories | `owly applications chrome` |
 | `clean` | Build a dry-run cleanup plan or explicitly apply it | `owly clean --dry-run` |
-| `report` | Render the current directory's analysis as Markdown, JSON, or CSV | `owly report --csv --output report.csv` |
+| `report` | Render analysis as Markdown, JSON, CSV, or standalone HTML | `owly report --html report.html --open` |
 | `rules` | Inspect built-in rules, custom rules, overrides, disables, and validation warnings | `owly rules` |
 | `packs` | Inspect installed Rule Packs, compatibility, versions, and validation status | `owly packs --json` |
 | `validate-rules [path]` | Validate a custom rule file or directory without scanning storage | `owly validate-rules ./rules --json` |
@@ -318,6 +325,27 @@ terminal scans conclude with rule analytics: detected applications, classificati
 coverage, recommendation-byte totals, the largest recognized applications, and
 the most frequent matched rules. Quiet and JSON output retain their existing
 stable contracts.
+
+### Applications
+
+```text
+owly applications [application]
+```
+
+`applications` performs one normal analysis of the current directory and then builds an
+in-memory attribution report. With no application argument it lists every detected application,
+ordered by total storage. A case-insensitive application argument selects the best exact, prefix,
+or substring match for a detailed category and rule breakdown.
+
+```bash
+owly applications
+owly applications chrome
+owly applications docker --verbose
+owly applications --json --pretty
+```
+
+The command never rescans paths, rematches rules, or regenerates intelligence. Its versioned JSON
+contract is documented in [docs/APPLICATIONS_OUTPUT_SCHEMA.md](docs/APPLICATIONS_OUTPUT_SCHEMA.md).
 
 Examples:
 
@@ -424,7 +452,7 @@ it.
 ### Report
 
 ```text
-owly report [--markdown | --json | --csv] [--output <file>]
+owly report [--markdown | --json | --csv | --html <file>] [--output <file>]
 ```
 
 Markdown is the default. Without `--output`, Owly writes the document to standard
@@ -437,7 +465,13 @@ owly report
 owly report --markdown --output report.md
 owly report --json --pretty --output report.json
 owly report --csv --output report.csv
+owly report --html report.html --theme auto
+owly report --html report.html --open
 ```
+
+HTML reports embed their CSS, accessible SVG charts, search, and application details in one offline
+file. `--theme` accepts `auto`, `light`, or `dark`. `--open` opens the successfully written report
+with the default macOS application.
 
 ### Rules and config
 
@@ -777,7 +811,7 @@ it does not construct or coordinate lower-level components directly.
 └──────────┬────────────────────┬──────────────────────────────┘
            │                    │                    │
            ▼                    ▼                    ▼
-    Rule analytics       Explainability       Cleanup plans and reports
+    Rule analytics       Attribution          Explainability and reports
            │                    │                    │
            └────────────────────┼────────────────────┘
                                 ▼
@@ -792,6 +826,8 @@ Important boundaries:
 - Intelligence consumes resolved rules and tree metadata; it does not match rules.
 - Commands call only `StorageEngine.analyze(path:)`.
 - Rule analytics is a terminal-only, read-only projection over the completed analysis.
+- Attribution groups completed intelligence by rule-authored application metadata in one
+  in-memory traversal.
 - Explainability is a metadata-only terminal projection over completed intelligence.
 - Reports consume existing immutable data and never recompute analysis.
 - Cleanup execution is an explicit CLI policy layered above analysis.
@@ -807,6 +843,7 @@ For the full design, invariants, and data flow, read
 ├── Sources/
 │   ├── StorageCore/
 │   │   ├── Models/
+│   │   ├── Attribution/
 │   │   ├── Scanner/
 │   │   ├── Tree/
 │   │   ├── Rules/
@@ -815,6 +852,7 @@ For the full design, invariants, and data flow, read
 │   └── StorageCLI/
 │       ├── App/
 │       ├── Analytics/
+│       ├── Applications/
 │       ├── Explainability/
 │       ├── Commands/
 │       ├── Output/
@@ -836,6 +874,7 @@ For the full design, invariants, and data flow, read
 | Path | Responsibility |
 | --- | --- |
 | `Sources/StorageCore/Models` | Immutable shared domain models |
+| `Sources/StorageCore/Attribution` | Read-only application totals, category buckets, coverage, and ordering |
 | `Sources/StorageCore/Scanner` | Native filesystem enumeration, progress, cancellation, and aggregation |
 | `Sources/StorageCore/Tree` | Read-only indexes, navigation, traversal, search, and sorting |
 | `Sources/StorageCore/Rules` | Versioned rule loading, validation, pattern compilation, matching, and resolution |
@@ -843,11 +882,12 @@ For the full design, invariants, and data flow, read
 | `Sources/StorageCore/Engine` | Stable orchestration façade and `StorageAnalysis` construction |
 | `Sources/StorageCLI/App` | Argument Parser root, context, configuration, logging, and error mapping |
 | `Sources/StorageCLI/Analytics` | Read-only rule coverage, application, frequency, and storage summaries |
+| `Sources/StorageCLI/Applications` | Applications command selection, terminal formatting, and JSON projection |
 | `Sources/StorageCLI/Explainability` | Immutable recommendation evidence and deterministic terminal formatting |
 | `Sources/StorageCLI/Commands` | Command parsing and presentation workflows |
 | `Sources/StorageCLI/Output` | Terminal styling, JSON writing, progress, and output destinations |
 | `Sources/StorageCLI/Cleanup` | Read-only plan creation and explicit apply-time safety policy |
-| `Sources/StorageCLI/Reporting` | Immutable report document and Markdown, JSON, and CSV renderers |
+| `Sources/StorageCLI/Reporting` | Immutable report projections and Markdown, JSON, CSV, and standalone HTML renderers |
 | `Tests` | Unit, integration, regression, UX snapshot, and performance validation |
 | `Resources/rules` | Documentation and resources for declarative storage rules |
 | `Formula` | Homebrew source formula |
@@ -1142,6 +1182,23 @@ assigned to an application.
 Analytics is terminal-only in this release. The scan JSON schema remains version
 1 and byte-for-byte compatible with existing consumers.
 
+## Storage attribution
+
+`StorageAttributionEngine` consumes only a completed immutable `StorageAnalysis`. It indexes the
+existing `IntelligenceAnalysis` values and visits the `ScanNode` hierarchy once without accessing
+the filesystem or invoking any rule or intelligence component.
+
+Each node contributes nonoverlapping logical bytes. Matched nodes use the application and category
+declared by their authoritative rule. An unmatched descendant can remain within the context of an
+already matched application ancestor, making unknown bytes and per-application coverage visible
+without guessing an application from a filename or path. Storage outside any matched application
+hierarchy remains unattributed.
+
+Applications sort by total bytes descending and then name. Categories sort by logical bytes
+descending and then name. Rule identifiers are unique and alphabetical. Normal terminal scans
+append compact Top Applications and Largest Recoverable Applications sections; scan JSON remains
+unchanged.
+
 ## Explainability
 
 Owly's terminal explainability layer is a read-only projection over the
@@ -1334,6 +1391,7 @@ document.
 | Markdown | Human review, issues, runbooks, and archives | GitHub-compatible headings and tables |
 | JSON | Automation and long-term structured storage | Versioned deterministic schema |
 | CSV | Spreadsheets and data tools | UTF-8, RFC 4180, CRLF records |
+| HTML | Sharing, archives, issue attachments, and PDF export | One responsive offline file with embedded CSS, search, and SVG charts |
 
 CSV contains one row per analyzed node:
 
@@ -1347,10 +1405,16 @@ Examples:
 owly report --markdown --output storage-report.md
 owly report --json --pretty --output storage-report.json
 owly report --csv --output storage-nodes.csv
+owly report --html storage-report.html --theme auto
+owly report --html storage-report.html --open
 ```
 
 Report generation never rescans the filesystem, reruns rule matching, regenerates
-intelligence, or executes cleanup.
+intelligence, or executes cleanup. HTML composes the already completed report, analytics,
+attribution, explainability, permission diagnostics, and cached rule-source summary. It includes no
+remote assets, external fonts, analytics, or telemetry. See
+[the HTML report contract](docs/HTML_REPORT.md) for the complete section, accessibility, print, and
+determinism guarantees.
 
 ## Configuration
 
@@ -1359,8 +1423,8 @@ persistent configuration file.
 
 ### Output format
 
-Use `--json` for machine output. `report` additionally supports `--markdown` and
-`--csv`.
+Use `--json` for machine output. `report` additionally supports `--markdown`, `--csv`, and
+`--html <file>`.
 
 ### Color
 

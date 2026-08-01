@@ -247,6 +247,17 @@ extension CLIError {
                 ],
                 exitCode: exitCode
             )
+        case .outputOpenFailed(let path):
+            CLIErrorPresentation(
+                title: "Report could not be opened",
+                explanation: "Owly saved the HTML report, but macOS did not open it.",
+                resource: path,
+                suggestions: [
+                    "Open the saved report from Finder or a web browser.",
+                    "Verify that macOS has a default application for HTML files.",
+                ],
+                exitCode: exitCode
+            )
         case .renderingFailed(let format):
             CLIErrorPresentation(
                 title: "Report rendering failed",

@@ -106,6 +106,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   custom precedence, deterministic ordering, explainability, analytics, CLI output, and startup
   caching.
 - A deterministic 25-pack, 500-rule startup benchmark proving pack work remains initialization-only.
+- A read-only Storage Attribution Engine that groups nonoverlapping logical bytes by authoritative
+  application metadata, recommendation, category, matched rule, and coverage in one tree pass.
+- The `owly applications [application]` list and detail views, with versioned JSON, deterministic
+  application lookup, existing explainability reuse, terminal scan highlights, and 100,000-node
+  performance coverage.
+- A standalone `owly report --html <file>` artifact with auto, light, and dark themes; embedded
+  responsive CSS; accessible SVG charts; framework-free search; collapsed application details;
+  print/PDF styling; permission warnings; and optional native opening.
+- A renderer-specific immutable HTML projection that reuses existing reporting, analytics,
+  attribution, explainability, scanner diagnostics, and cached rule provenance without rescanning,
+  reevaluating rules, changing JSON schemas, or accessing the network.
+- Deterministic HTML snapshots, theme, escaping, accessibility, chart, search, print, empty,
+  100-application, 1,000-application, CLI integration, and 100,000-node performance coverage.
 
 ### Improved
 

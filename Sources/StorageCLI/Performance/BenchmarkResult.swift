@@ -15,6 +15,9 @@ public enum BenchmarkTarget: String, Codable, CaseIterable, Equatable, Hashable,
     /// Installed Rule Pack discovery, manifest validation, and rule merging.
     case rulePackLoading = "rule-pack-loading"
 
+    /// Application attribution over completed in-memory analysis data.
+    case storageAttribution = "storage-attribution"
+
     /// Compiled Rule resolution over a Tree.
     case ruleResolution = "rule-resolution"
 
@@ -44,6 +47,9 @@ public enum BenchmarkTarget: String, Codable, CaseIterable, Equatable, Hashable,
 
     /// Report document construction and rendering.
     case reportGeneration = "report-generation"
+
+    /// Standalone HTML projection, chart generation, and rendering.
+    case htmlReportGeneration = "html-report-generation"
 }
 
 /// One measured result for a target and deterministic dataset size.

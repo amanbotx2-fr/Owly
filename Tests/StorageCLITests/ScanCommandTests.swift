@@ -116,7 +116,9 @@ final class ScanCommandTests: XCTestCase {
         XCTAssertTrue(execution.output.contains("Coverage"))
         XCTAssertTrue(execution.output.contains("Top Applications by Storage"))
         XCTAssertTrue(execution.output.contains("Most Common Rule Matches"))
-        XCTAssertTrue(execution.output.hasSuffix("fixture-cache  1 match"))
+        XCTAssertTrue(execution.output.contains("fixture-cache  1 match"))
+        XCTAssertTrue(execution.output.contains("Application Attribution"))
+        XCTAssertTrue(execution.output.contains("Largest Recoverable Applications"))
         XCTAssertFalse(execution.output.contains("Recommendation Explanations"))
     }
 

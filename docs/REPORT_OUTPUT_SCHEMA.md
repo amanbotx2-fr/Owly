@@ -4,7 +4,9 @@ Version: 1
 
 `owly report` creates one read-only `ReportDocument` from the immutable `StorageAnalysis` returned
 by `StorageEngine.analyze(path:)` and an optional immutable `CleanupPlan`. `ReportBuilder` computes
-the complete projection once. Markdown, JSON, and CSV renderers only format that document.
+the renderer-independent projection once. Markdown, JSON, and CSV renderers format that document;
+the HTML renderer composes it with existing analytics, attribution, explainability, diagnostics,
+and cached rule-runtime projections.
 
 Reporting never rescans, rebuilds the tree, reruns rules, regenerates intelligence, or executes
 cleanup.
@@ -17,14 +19,19 @@ owly report --markdown
 owly report --json
 owly report --json --pretty
 owly report --csv
+owly report --html reports/storage.html
+owly report --html reports/storage.html --theme dark
+owly report --html reports/storage.html --open
 owly report --output reports/storage.md
 owly report --markdown --verbose
 owly report --no-color
 ```
 
-Markdown is the default. `--markdown`, `--json`, and `--csv` are mutually exclusive. `--pretty`
-is valid only with `--json`. When `--output` is omitted, the rendered report is written to standard
-output. A supplied path receives one atomic UTF-8 file write.
+Markdown is the default. `--markdown`, `--json`, `--csv`, and `--html <file>` are mutually
+exclusive. `--pretty` is valid only with `--json`. Markdown, JSON, and CSV write to standard output
+when `--output` is omitted. HTML always writes one standalone UTF-8 document to its supplied path.
+`--theme auto|light|dark` and `--open` apply only to HTML. A supplied path receives one atomic file
+write.
 
 The command invokes `StorageEngine.analyze(path:)` once for the current directory and creates a
 nonexecuting cleanup plan from that completed analysis. It does not execute cleanup.
@@ -196,8 +203,21 @@ returns, or line feeds are quoted, and embedded quotes are doubled.
 CSV intentionally contains only per-node data. Report-level summaries remain available in
 Markdown and JSON.
 
+## HTML Format
+
+HTML is a standalone, offline presentation artifact. It embeds CSS, a small framework-free search
+script, and accessible SVG charts without external assets, fonts, CDNs, telemetry, or network
+requests. It reuses existing report, analytics, attribution, explainability, scanner-diagnostic,
+and rule-runtime values; the renderer does not perform analysis or filesystem access.
+
+The HTML report has its own presentation contract and does not alter the version-one JSON schema
+above. Its stable sections, theme behavior, accessibility, print behavior, and deterministic
+ordering are documented in `docs/HTML_REPORT.md`.
+
 ## Determinism
 
-`ReportBuilder` establishes section and row ordering once. Renderers preserve it and never
-calculate summaries. For identical analysis, cleanup plan, title, and generation time, repeated
-rendering produces identical content.
+`ReportBuilder` establishes the portable document section and row ordering once. Markdown, JSON,
+and CSV preserve it and never calculate summaries. The HTML builder uses existing dedicated
+projection engines and establishes its own stable presentation order without rescanning or rule
+evaluation. For identical source values and renderer options, repeated rendering produces
+identical content.

@@ -309,6 +309,45 @@ documented in `docs/PACKS_OUTPUT_SCHEMA.md`; existing command schemas remain unc
 
 ---
 
+## 5.3 Applications
+
+Command
+
+```bash
+owly applications [application]
+```
+
+Purpose
+
+Group a completed current-directory analysis by the application metadata carried by authoritative
+rules. With no argument, applications are ordered by total storage. A case-insensitive argument
+selects one deterministic detail view using exact, prefix, then substring relevance.
+
+Outputs
+
+- Total, recoverable, Safe, Review, Keep, and Unknown logical bytes
+- Matched and unknown node counts plus per-application coverage
+- Typed category totals ordered by storage and name
+- Distinct matched rules in alphabetical order
+- Existing rule-backed explanations in application detail terminal output
+- Globally unattributed storage that has no matched application context
+
+Options
+
+```bash
+owly applications
+owly applications chrome
+owly applications --json
+owly applications --json --pretty
+owly applications --verbose
+```
+
+The command calls `StorageEngine.analyze(path:)` once for the current directory. Attribution then
+uses only the returned immutable scan and intelligence values. The version-one JSON contract is
+documented in `docs/APPLICATIONS_OUTPUT_SCHEMA.md`; scan JSON remains unchanged.
+
+---
+
 ## 6. Clean
 
 Command
@@ -384,6 +423,7 @@ Formats
 - GitHub-compatible Markdown by default
 - Versioned deterministic JSON
 - RFC 4180 UTF-8 CSV with one row per analyzed node
+- Standalone offline HTML with embedded charts, search, application details, and print styling
 
 Options
 
@@ -398,6 +438,12 @@ owly report --json --pretty
 
 owly report --csv
 
+owly report --html reports/storage.html
+
+owly report --html reports/storage.html --theme dark
+
+owly report --html reports/storage.html --open
+
 owly report --output reports/storage.md
 
 owly report --markdown --verbose
@@ -407,8 +453,11 @@ owly report --no-color
 
 `ReportBuilder` creates one immutable `ReportDocument` from existing `StorageAnalysis` and
 optional `CleanupPlan` values. Renderers never rescan, match rules, regenerate intelligence, or
-execute cleanup. The version-one Markdown, JSON, and CSV contracts are documented in
-`docs/REPORT_OUTPUT_SCHEMA.md`.
+execute cleanup. HTML additionally reuses the completed analytics, attribution, explainability,
+runtime-rule, and permission-diagnostic projections. `--theme` accepts `auto`, `light`, or `dark`;
+`--open` uses the default macOS application after the file is written. The version-one portable
+format contracts are documented in `docs/REPORT_OUTPUT_SCHEMA.md`; the standalone HTML contract is
+documented in `docs/HTML_REPORT.md`.
 
 ---
 

@@ -7,6 +7,9 @@ public enum ReportError: Error, Equatable, Sendable {
 
     /// Rendered UTF-8 content could not be written to the requested path.
     case outputWriteFailed(path: String)
+
+    /// A successfully written HTML report could not be opened by macOS.
+    case outputOpenFailed(path: String)
 }
 
 extension ReportError: LocalizedError {
@@ -17,6 +20,8 @@ extension ReportError: LocalizedError {
             "Owly could not render the \(format.rawValue) report."
         case .outputWriteFailed(let path):
             "Owly could not write the report to '\(path)'."
+        case .outputOpenFailed(let path):
+            "Owly wrote the report but could not open '\(path)'."
         }
     }
 }

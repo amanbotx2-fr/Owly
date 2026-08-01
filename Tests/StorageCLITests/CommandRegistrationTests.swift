@@ -13,6 +13,7 @@ final class CommandRegistrationTests: XCTestCase {
                 "doctor",
                 "explain",
                 "search",
+                "applications",
                 "rules",
                 "packs",
                 "validate-rules",

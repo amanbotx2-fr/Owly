@@ -6,8 +6,10 @@ import StorageCore
 struct ReportCommand: ContextualCommand {
     static let configuration = CommandConfiguration(
         commandName: "report",
-        abstract: "Render an immutable storage analysis as Markdown, JSON, or CSV.",
-        usage: "owly report [--markdown | --json | --csv] [--output <file>] [options]",
+        abstract: "Render an immutable storage analysis as Markdown, JSON, CSV, or HTML.",
+        usage:
+            "owly report [--markdown | --json | --csv | --html <file>] "
+            + "[--output <file>] [options]",
         discussion: CLIHelp.discussion(
             description:
                 "Builds one read-only report from the current directory's analysis. "
@@ -17,10 +19,12 @@ struct ReportCommand: ContextualCommand {
                 "owly report --markdown --output owly-report.md",
                 "owly report --json --pretty",
                 "owly report --csv --output owly-report.csv",
+                "owly report --html owly-report.html --theme auto",
+                "owly report --html owly-report.html --open",
             ],
             output:
-                "Writes the selected report to standard output, or saves UTF-8 content "
-                + "atomically when '--output' is supplied."
+                "Writes Markdown, JSON, or CSV to standard output unless '--output' is supplied. "
+                + "HTML is always saved as one standalone UTF-8 document."
         )
     )
 
@@ -33,6 +37,9 @@ struct ReportCommand: ContextualCommand {
     @Flag(name: .long, help: "Render RFC 4180 CSV.")
     var csv = false
 
+    @Option(name: .customLong("html"), help: "Write a standalone HTML report to this file.")
+    var htmlPath: String?
+
     @Option(name: .customLong("output"), help: "Write the report to this file instead of stdout.")
     var outputPath: String?
 
@@ -44,6 +51,12 @@ struct ReportCommand: ContextualCommand {
 
     @Flag(name: .customLong("no-color"), help: "Disable ANSI colors in confirmation output.")
     var noColor = false
+
+    @Flag(name: .customLong("open"), help: "Open the written HTML report with the default app.")
+    var openAfterWriting = false
+
+    @Option(name: .customLong("theme"), help: "HTML theme: auto, light, or dark.")
+    var themeName: String?
 
     var globalOptions: GlobalOptions {
         var options = GlobalOptions()
@@ -63,13 +76,28 @@ struct ReportCommand: ContextualCommand {
 
     mutating func validate() throws {
         if selectedFormatCount > 1 {
-            throw ValidationError("Select only one of --markdown, --json, or --csv.")
+            throw ValidationError("Select only one of --markdown, --json, --csv, or --html.")
         }
         if pretty && selectedFormat != .json {
             throw ValidationError("--pretty can only be used with --json.")
         }
         if outputPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true {
             throw ValidationError("The report output path cannot be empty.")
+        }
+        if htmlPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true {
+            throw ValidationError("The HTML report path cannot be empty.")
+        }
+        if htmlPath != nil, outputPath != nil {
+            throw ValidationError("--html already specifies its output file; do not add --output.")
+        }
+        if openAfterWriting, htmlPath == nil {
+            throw ValidationError("--open can only be used with --html.")
+        }
+        if themeName != nil, htmlPath == nil {
+            throw ValidationError("--theme can only be used with --html.")
+        }
+        if let themeName, HTMLTheme(rawValue: themeName) == nil {
+            throw ValidationError("--theme must be one of: auto, light, or dark.")
         }
     }
 
@@ -84,9 +112,13 @@ struct ReportCommand: ContextualCommand {
             cleanupPlan: cleanupPlan,
             generatedAt: context.currentDate()
         )
-        let report = try render(document)
+        let report = try render(
+            document,
+            analysis: analysis,
+            ruleRuntimeReport: try runtimeReportIfNeeded(context: context)
+        )
 
-        guard let outputPath else {
+        guard let destinationPath else {
             return outputDocument(
                 message: report,
                 document: document
@@ -94,7 +126,7 @@ struct ReportCommand: ContextualCommand {
         }
 
         let outputURL = resolvedOutputURL(
-            outputPath,
+            destinationPath,
             in: context
         )
         try await write(
@@ -102,6 +134,12 @@ struct ReportCommand: ContextualCommand {
             to: outputURL,
             context: context
         )
+        if openAfterWriting {
+            try await openReport(
+                at: outputURL,
+                context: context
+            )
+        }
         return outputDocument(
             message: fileConfirmation(
                 outputURL,
@@ -112,6 +150,9 @@ struct ReportCommand: ContextualCommand {
     }
 
     private var selectedFormat: ReportFormat {
+        if htmlPath != nil {
+            return .html
+        }
         if json {
             return .json
         }
@@ -122,9 +163,19 @@ struct ReportCommand: ContextualCommand {
     }
 
     private var selectedFormatCount: Int {
-        [markdown, json, csv].filter { $0 }.count
+        [markdown, json, csv, htmlPath != nil].filter { $0 }.count
     }
 
+    private var destinationPath: String? {
+        htmlPath ?? outputPath
+    }
+
+    private var selectedTheme: HTMLTheme {
+        HTMLTheme(rawValue: themeName ?? HTMLTheme.auto.rawValue) ?? .auto
+    }
+}
+
+private extension ReportCommand {
     private func analyze(context: CLIContext) async throws -> StorageAnalysis {
         do {
             return try await context.engine.analyze(
@@ -137,7 +188,11 @@ struct ReportCommand: ContextualCommand {
         }
     }
 
-    private func render(_ document: ReportDocument) throws -> String {
+    private func render(
+        _ document: ReportDocument,
+        analysis: StorageAnalysis,
+        ruleRuntimeReport: RuleRuntimeReport?
+    ) throws -> String {
         do {
             switch selectedFormat {
             case .markdown:
@@ -150,9 +205,33 @@ struct ReportCommand: ContextualCommand {
                 ).render(document)
             case .csv:
                 return try CSVReportRenderer().render(document)
+            case .html:
+                let htmlDocument = HTMLReportBuilder().build(
+                    report: document,
+                    from: analysis,
+                    ruleRuntimeReport: ruleRuntimeReport
+                )
+                return try HTMLReportRenderer(
+                    theme: selectedTheme
+                ).render(htmlDocument)
             }
         } catch let error as ReportError {
             throw CLIError.report(error)
+        } catch {
+            throw CLIError.internalFailure
+        }
+    }
+
+    private func runtimeReportIfNeeded(
+        context: CLIContext
+    ) throws -> RuleRuntimeReport? {
+        guard selectedFormat == .html else {
+            return nil
+        }
+        do {
+            return try context.engine.ruleRuntimeReport()
+        } catch let error as StorageEngineError {
+            throw CLIError.engine(error)
         } catch {
             throw CLIError.internalFailure
         }
@@ -173,6 +252,17 @@ struct ReportCommand: ContextualCommand {
         } catch {
             throw CLIError.report(
                 .outputWriteFailed(path: url.path)
+            )
+        }
+    }
+
+    private func openReport(
+        at url: URL,
+        context: CLIContext
+    ) async throws {
+        guard await context.reportOpener.openReport(at: url) else {
+            throw CLIError.report(
+                .outputOpenFailed(path: url.path)
             )
         }
     }
@@ -214,6 +304,10 @@ struct ReportCommand: ContextualCommand {
             rows.append(
                 ("Analyzed nodes", String(document.statistics.analyzedNodes))
             )
+        }
+        if selectedFormat == .html {
+            rows.append(("Theme", selectedTheme.rawValue.capitalized))
+            rows.append(("Opened", openAfterWriting ? "Yes" : "No"))
         }
         return TerminalLayout.document(
             title: "Report",

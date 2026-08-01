@@ -85,6 +85,9 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
     /// The versioned output of `owly packs`.
     case packs(PackCommandOutput)
 
+    /// The versioned output of `owly applications`.
+    case applications(ApplicationsCommandOutput)
+
     private enum CodingKeys: String, CodingKey {
         case command
     }
@@ -108,6 +111,8 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
             self = .ruleValidation(try RuleValidationCommandOutput(from: decoder))
         case "packs":
             self = .packs(try PackCommandOutput(from: decoder))
+        case "applications":
+            self = .applications(try ApplicationsCommandOutput(from: decoder))
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .command,
@@ -133,6 +138,8 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
         case .ruleValidation(let output):
             try output.encode(to: encoder)
         case .packs(let output):
+            try output.encode(to: encoder)
+        case .applications(let output):
             try output.encode(to: encoder)
         }
     }

@@ -28,6 +28,7 @@ public struct CLIContext: Sendable {
 
     let cleanupFileSystem: any CleanupFileSystem
     let reportFileWriter: any ReportFileWriter
+    let reportOpener: any ReportOpener
     private let terminalProgressWriter: any ScanProgressWriter
     private let loggingEnvironment: [String: String]
     private let loggingSink: @Sendable (String) -> Void
@@ -67,6 +68,7 @@ public struct CLIContext: Sendable {
             progressWriter: progressWriter,
             cleanupFileSystem: NativeCleanupFileSystem(),
             reportFileWriter: NativeReportFileWriter(),
+            reportOpener: NativeReportOpener(),
             loggingEnvironment: loggingEnvironment,
             loggingSink: CLILogger.standardErrorSink
         )
@@ -95,6 +97,7 @@ public struct CLIContext: Sendable {
             progressWriter: progressWriter,
             cleanupFileSystem: NativeCleanupFileSystem(),
             reportFileWriter: NativeReportFileWriter(),
+            reportOpener: NativeReportOpener(),
             loggingEnvironment: loggingEnvironment,
             loggingSink: CLILogger.standardErrorSink
         )
@@ -124,6 +127,7 @@ public struct CLIContext: Sendable {
             progressWriter: progressWriter,
             cleanupFileSystem: NativeCleanupFileSystem(),
             reportFileWriter: NativeReportFileWriter(),
+            reportOpener: NativeReportOpener(),
             loggingEnvironment: loggingEnvironment,
             loggingSink: CLILogger.standardErrorSink
         )
@@ -137,6 +141,7 @@ public struct CLIContext: Sendable {
         progressWriter: any ScanProgressWriter = SilentScanProgressWriter(),
         cleanupFileSystem: any CleanupFileSystem = NativeCleanupFileSystem(),
         reportFileWriter: any ReportFileWriter = NativeReportFileWriter(),
+        reportOpener: any ReportOpener = NativeReportOpener(),
         loggingEnvironment: [String: String] = [:],
         loggingSink: @escaping @Sendable (String) -> Void = { _ in }
     ) {
@@ -150,6 +155,7 @@ public struct CLIContext: Sendable {
             progressWriter: progressWriter,
             cleanupFileSystem: cleanupFileSystem,
             reportFileWriter: reportFileWriter,
+            reportOpener: reportOpener,
             loggingEnvironment: loggingEnvironment,
             loggingSink: loggingSink
         )
@@ -173,6 +179,7 @@ public struct CLIContext: Sendable {
             progressWriter: SilentScanProgressWriter(),
             cleanupFileSystem: NativeCleanupFileSystem(),
             reportFileWriter: NativeReportFileWriter(),
+            reportOpener: NativeReportOpener(),
             loggingEnvironment: loggingEnvironment,
             loggingSink: loggingSink
         )
@@ -189,6 +196,7 @@ public struct CLIContext: Sendable {
             progressWriter: terminalProgressWriter,
             cleanupFileSystem: cleanupFileSystem,
             reportFileWriter: reportFileWriter,
+            reportOpener: reportOpener,
             loggingEnvironment: loggingEnvironment,
             loggingSink: loggingSink
         )
@@ -204,6 +212,7 @@ public struct CLIContext: Sendable {
         progressWriter: any ScanProgressWriter,
         cleanupFileSystem: any CleanupFileSystem,
         reportFileWriter: any ReportFileWriter,
+        reportOpener: any ReportOpener,
         loggingEnvironment: [String: String],
         loggingSink: @escaping @Sendable (String) -> Void
     ) {
@@ -223,6 +232,7 @@ public struct CLIContext: Sendable {
         self.currentDate = currentDate
         self.cleanupFileSystem = cleanupFileSystem
         self.reportFileWriter = reportFileWriter
+        self.reportOpener = reportOpener
         terminalProgressWriter = progressWriter
         self.loggingEnvironment = loggingEnvironment
         self.loggingSink = loggingSink

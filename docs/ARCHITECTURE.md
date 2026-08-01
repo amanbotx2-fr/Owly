@@ -452,6 +452,36 @@ compatibility.
 
 ---
 
+## Storage Attribution Engine
+
+Purpose:
+
+Provide immutable per-application storage breakdowns from a completed analysis without changing
+discovery, matching, precedence, intelligence, or existing analytics.
+
+Responsibilities:
+
+- Consume `ScanResult` and its already-generated `IntelligenceResult`
+- Attribute application identity only from authoritative matched-rule metadata
+- Assign nonoverlapping logical bytes to Safe, Review, Keep, Unknown, and typed categories
+- Preserve unmatched descendants beneath an explicitly matched application as unknown coverage
+- Keep storage outside a matched application hierarchy globally unattributed
+- Return applications ordered by total bytes and categories ordered by category bytes
+- Expose distinct alphabetical rule identifiers and deterministic node coverage
+
+`StorageAttributionEngine` lives in `StorageCore/Attribution` as a read-only projection suitable
+for CLI and future frontends. It builds one node-identifier index and performs one iterative scan-
+tree traversal. It never opens a path, rebuilds a tree, parses a rule, matches a pattern, resolves
+precedence, or regenerates intelligence.
+
+The `owly applications` command calls `StorageEngine.analyze(path:)` once and consumes only the
+returned value. Application detail explanations reuse `ExplanationBuilder` and the existing
+terminal explanation formatter. The new Applications JSON schema is isolated from every existing
+command schema. Normal terminal scans append a separate attribution highlight after the unchanged
+analytics document; quiet and JSON scan output remain unchanged.
+
+---
+
 ## Explainability Engine
 
 Purpose:
@@ -591,7 +621,7 @@ Responsibilities:
 - Reuse the existing Doctor projection for storage, health, recommendation, risk, and confidence
   aggregates
 - Copy optional cleanup totals without executing the plan
-- Render GitHub-compatible Markdown, versioned JSON, or RFC 4180 CSV
+- Render GitHub-compatible Markdown, versioned JSON, RFC 4180 CSV, or standalone HTML
 - Write UTF-8 content to standard output or an injected atomic file boundary
 
 `ReportBuilder` is the only reporting component that creates summaries. Renderers consume the
@@ -599,8 +629,18 @@ completed document unchanged and never scan, query the tree, evaluate rules, gen
 intelligence, plan cleanup, or execute cleanup. Per-node rows use only existing
 `IntelligenceAnalysis` values and have stable full-path ordering.
 
+HTML remains a StorageCLI presentation module. `HTMLReportBuilder` composes the existing
+`ReportDocument`, rule analytics, application attribution, explainability, scanner diagnostics,
+and cached rule-runtime report into an immutable renderer-specific document. `HTMLReportRenderer`
+then emits one self-contained file with embedded CSS, framework-free search, and accessible inline
+SVG. This composition performs no filesystem discovery, rule evaluation, intelligence generation,
+or cleanup execution. The existing report JSON contract is unchanged.
+
+Native opening is isolated behind the injected `ReportOpener` boundary and occurs only after a
+successful write. The report builder and renderer remain deterministic and filesystem-independent.
+
 The complete format, versioning, and ordering contracts are documented in
-`docs/REPORT_OUTPUT_SCHEMA.md`.
+`docs/REPORT_OUTPUT_SCHEMA.md` and `docs/HTML_REPORT.md`.
 
 ---
 

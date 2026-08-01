@@ -166,9 +166,28 @@ actor ReportFileWriterStub: ReportFileWriter {
     }
 }
 
+actor ReportOpenerStub: ReportOpener {
+    private let result: Bool
+    private var openedURLs: [URL] = []
+
+    init(result: Bool = true) {
+        self.result = result
+    }
+
+    func openReport(at url: URL) async -> Bool {
+        openedURLs.append(url)
+        return result
+    }
+
+    func urls() -> [URL] {
+        openedURLs
+    }
+}
+
 func makeReportCLI(
     scanner: SequentialCleanScannerStub,
-    reportFileWriter: any ReportFileWriter = ReportFileWriterStub()
+    reportFileWriter: any ReportFileWriter = ReportFileWriterStub(),
+    reportOpener: any ReportOpener = ReportOpenerStub()
 ) -> OwlyCLI {
     OwlyCLI(
         context: CLIContext(
@@ -179,7 +198,8 @@ func makeReportCLI(
                 isDirectory: true
             ),
             currentDate: { ReportTestFixtures.generatedAt },
-            reportFileWriter: reportFileWriter
+            reportFileWriter: reportFileWriter,
+            reportOpener: reportOpener
         )
     )
 }

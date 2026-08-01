@@ -8,6 +8,9 @@ public enum ReportFormat: String, Codable, CaseIterable, Equatable, Hashable, Se
 
     /// RFC 4180 spreadsheet-oriented CSV.
     case csv
+
+    /// Standalone responsive HTML with embedded assets.
+    case html
 }
 
 /// One immutable report projection consumed unchanged by every renderer.

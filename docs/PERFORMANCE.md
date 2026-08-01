@@ -124,6 +124,26 @@ analytics builds and verifies that unknown-node and byte totals remain exact. Th
 scaling guard supplements the existing timed benchmark target without changing its published
 baseline table.
 
+## Storage Attribution Complexity
+
+Application attribution builds a node-identifier lookup over existing intelligence and visits each
+immutable scan node once. Folder contributions use aggregate size minus immediate child aggregate
+sizes, so the traversal never counts the same logical bytes twice. No filesystem, JSON parsing,
+rule compilation, matching, precedence, or intelligence work occurs.
+
+For `N` scan nodes, `M` matched analyses, `A` applications, `C` application/category pairs, and
+`R` distinct application/rule pairs:
+
+- indexing and aggregation are `O(N + M)` time;
+- the intelligence index is `O(M)` space;
+- application, category, and rule accumulators use `O(A + C + R)` space;
+- application ordering is `O(A log A)`; and
+- per-application category and rule ordering is `O(C log C + R log R)` overall.
+
+The `storage-attribution` benchmark measures deterministic datasets from 10 through 100,000 nodes.
+The command performs this projection only after `StorageEngine` returns, and scanning performance
+is otherwise unchanged.
+
 ## Explainability Complexity
 
 The terminal Explainability Engine consumes only existing `IntelligenceAnalysis` values.
@@ -142,6 +162,28 @@ No filesystem call, node traversal, path normalization, JSON parse, pattern matc
 evaluation, intelligence generation, or recovery calculation occurs. Normal and quiet scans do
 not construct per-node explanations. The 10,000-node deterministic test runs two builds and
 compares every value and output position.
+
+## HTML Report Complexity
+
+The standalone HTML pipeline consumes one completed analysis. It reuses the existing report,
+analytics, attribution, explainability, scanner-diagnostic, and cached rule-runtime projections;
+it performs no scan, path lookup, rule evaluation, or network access. Projection and markup
+generation are `O(N + E)` for `N` analyzed nodes and `E` emitted report entries, plus the stable
+ordering already defined by those projections. The final UTF-8 file is written once.
+
+An August 1, 2026 debug diagnostic on the Apple Silicon development host measured:
+
+| Analyzed nodes | Average render | Node throughput | Process peak RSS |
+| ---: | ---: | ---: | ---: |
+| 10 | 1.052 ms | 9,508/s | 24.5 MB |
+| 100 | 1.467 ms | 68,180/s | 25.3 MB |
+| 1,000 | 6.333 ms | 157,901/s | 29.9 MB |
+| 10,000 | 57.056 ms | 175,266/s | 64.3 MB |
+| 100,000 | 631.840 ms | 158,268/s | 444.0 MB |
+
+These are debug-test diagnostics, not release promises. The linear scaling shape and stable output
+checksums are the relevant regression signals. The largest fixture intentionally retains the
+completed analysis, immutable HTML projection, and final HTML string simultaneously.
 
 ## Initial Baseline
 
@@ -317,6 +359,8 @@ Avoid:
   threshold in the checked-in baseline.
 - Explainability has a deterministic 10,000-node functional scaling guard but no independent
   hardware-specific timing baseline.
+- HTML report peak memory includes the completed synthetic analysis, attribution and explanation
+  projections, XCTest process, and complete rendered string; it is not the artifact size alone.
 - Permission diagnostics add constant work per skipped descendant and one `O(k log k)` final sort
   over `k` skipped paths; they add no traversal, retries, or filesystem calls.
 - Custom-rule startup timing includes local filesystem latency for up to 500 small documents and

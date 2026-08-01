@@ -140,6 +140,11 @@ struct ScanCommand: ContextualCommand {
             )
         }
         sections.append(AnalyticsFormatter().render(analytics))
+        sections.append(
+            AttributionSummaryFormatter().render(
+                StorageAttributionEngine().attribute(analysis)
+            )
+        )
         return sections.joined(separator: "\n\n")
     }
 
