@@ -69,6 +69,345 @@ No layer may depend on a higher layer.
 
 ---
 
+# Subsystem Diagrams
+
+These diagrams show ownership and data flow. Arrows represent dependency or immutable-value flow,
+not inheritance. Filesystem boundaries are called out explicitly.
+
+## Scanner flow diagram
+
+```text
+Scan request
+    |
+    v
++--------------------------+
+| FileSystemScanner        |
+| coordination only        |
++------------+-------------+
+             |
+             v
++--------------------------+       cancellation
+| FileEnumerator           | <----------------------+
+| FileManager + URL        |                        |
++------------+-------------+                        |
+             | metadata                             |
+             +--------------------+                 |
+             |                    |                 |
+             v                    v                 |
++--------------------+  +--------------------+      |
+| ScanNode hierarchy |  | ScannerProgress    | -----+
+| discovered nodes   |  | immutable updates  |
++---------+----------+  +--------------------+
+          |
+          v
++--------------------------+
+| FolderAggregator         |
+| existing child sizes only|
++------------+-------------+
+             |
+             v
+ScanResult
+  - immutable root tree
+  - deterministic summary
+  - skipped-descendant diagnostics
+
+Root access failure --------> fatal ScannerError
+Descendant access failure --> ordered ScannerDiagnostic; siblings continue
+```
+
+The scanner is the only analysis layer that discovers filesystem contents. It uses native Swift,
+`FileManager`, and `URL`; it never invokes a shell command or subprocess.
+
+## StorageEngine
+
+```text
+Frontend request: analyze(path:)
+             |
+             v
++-------------------------------+
+| StorageEngine facade          |
+| owns orchestration and errors |
++---------------+---------------+
+                |
+                v
+          Scanner.scan
+                |
+                v
+      immutable ScanNode tree
+                |
+                v
+           Tree indexes
+                |
+                v
+    compiled RuleResolver matches
+                |
+                v
+       RuleConflictResolver
+                |
+                v
+       IntelligenceEngine
+                |
+                v
++-------------------------------+
+| immutable StorageAnalysis     |
+| ScanResult + intelligence     |
++---------------+---------------+
+                |
+       +--------+---------+------------------+
+       |                  |                  |
+       v                  v                  v
+  CLI commands       Attribution       Reports/analytics
+```
+
+Frontends call the facade rather than coordinating Scanner, Tree, Rules, or Intelligence. The
+facade preserves typed errors and returns one completed immutable value.
+
+## Rule loading
+
+```text
+Bundled JSON resources
+        |
+        v
+RuleDiscovery -- stable recursive path order
+        |
+        v
+JSON decode into RuleFile
+        |
+        v
+RuleValidator
+  - schema and required fields
+  - metadata and enum values
+  - path syntax
+  - identifier/pattern uniqueness
+        |
+        v
+validated PathPattern values
+        |
+        v
+RuleCompiler -- no reparsing
+        |
+        v
+RuleRegistry
+  - rules in stable order
+  - compiled rules
+  - identifier/application/author/category/pattern indexes
+        |
+        v
+cached resolver input
+```
+
+The full field contract is documented in [Rule Schema](RULE_SCHEMA.md); author judgment and review
+are documented in [Rule Authoring](RULE_AUTHORING.md).
+
+## Rule Packs
+
+```text
+~/.local/share/owly/packs/
+        |
+        v
+PackDiscovery -- literal directory order
+        |
+        +--> pack-a/manifest.json
+        |          |
+        |          v
+        |    PackValidator + compatibility
+        |          |
+        |          v
+        |    pack-a/rules/* -- literal file order
+        |          |
+        |          v
+        |    shared Custom Rule parser/validator/merger
+        |          |
+        |          v
+        |    atomic compatible pack rules
+        |
+        +--> pack-b/... -- isolated result
+        |
+        v
+Built-ins + compatible packs in stable order
+        |
+        v
+Custom Rule layer
+```
+
+An error rejects one entire pack but does not stop independent packs. Packs may add or inherit;
+user overrides and disables remain outside distributed packs. See
+[Rule Pack Author Guide](RULE_PACKS.md).
+
+## Custom Rules
+
+```text
+~/.config/owly/rules/
+        |
+        v
+CustomRuleDiscovery -- direct JSON/YAML files, literal order
+        |
+        v
+parse each file once
+        |
+        +--> invalid document ----> ordered diagnostic
+        |
+        +--> add -----------------+
+        +--> inherit -------------+--> CustomRuleMerger
+        +--> override ------------+      |
+        +--> disable -------------+      v
+                                      final active rules
+                                             |
+                                             v
+                                      immutable registry
+```
+
+The merge base contains built-ins and compatible pack rules. Invalid files are isolated. No rule
+file is read during scanning or matching. See [Custom Rules](CUSTOM_RULES.md).
+
+## Configuration
+
+```text
+built-in defaults -----------------------------+
+                                                |
+~/.config/owly/config.yaml -- one optional read +
+                                                |
+OWLY_* environment -----------------------------+
+                                                v
+                                    ConfigurationValidator
+                                                |
+                                                v
+                                  immutable ConfigurationState
+                                                |
+                                                v
+                                       CLIContext startup
+                                                |
+command flags ----------------------------------+
+                                                |
+                                                v
+                                  command-specific CLIConfiguration
+
+Precedence: flags > environment > file > defaults
+```
+
+Mutation commands write canonical YAML for the next process; they do not mutate the current
+snapshot. StorageCore has no dependency on persistent configuration. See
+[Persistent Configuration](CONFIGURATION.md).
+
+## Analytics
+
+```text
+completed StorageAnalysis
+        |
+        v
+single deterministic node pass
+        |
+        +--> recognized/unknown node counts
+        +--> application totals
+        +--> rule frequencies
+        +--> recommendation bytes
+        +--> registry source counts
+        |
+        v
+immutable StorageAnalytics
+        |
+        v
+terminal AnalyticsFormatter
+
+No filesystem access
+No rule matching
+No JSON schema change
+```
+
+Folder aggregate sizes are converted to nonoverlapping exclusive bytes before totals are summed.
+Normal JSON output bypasses this terminal-only projection.
+
+## Attribution
+
+```text
+completed StorageAnalysis
+        |
+        +--> ScanNode identifier index
+        |
+        +--> authoritative IntelligenceAnalysis values
+        |
+        v
+StorageAttributionEngine -- one iterative tree pass
+        |
+        +--> application identity from rule metadata only
+        +--> category byte buckets
+        +--> Safe / Review / Keep / Unknown bytes
+        +--> matched rule and node counts
+        +--> per-application coverage
+        |
+        v
+ApplicationAttributionReport
+        |
+        +--> applications command
+        +--> scan highlights
+        +--> HTML report projection
+```
+
+Attribution does not infer application ownership for unmatched storage and does not reevaluate a
+rule.
+
+## Explainability
+
+```text
+completed intelligence + selected RuleResolution metadata
+        |
+        v
+ExplanationBuilder
+        |
+        +--> application / owner
+        +--> matched rule and provenance
+        +--> recommendation / risk / confidence
+        +--> reason / purpose / cleanup impact
+        +--> existing recoverable-byte estimate
+        |
+        v
+immutable RecommendationExplanation
+        |
+        +--> explain command terminal output
+        +--> verbose scan output
+        +--> application detail
+        +--> HTML report detail
+```
+
+Every sentence comes from existing rule metadata or a fixed formatter. There is no AI, path
+inference, rescan, or external data source.
+
+## HTML Reports
+
+```text
+completed StorageAnalysis
+        |
+        +--> ReportBuilder ------------> ReportDocument
+        +--> StorageAnalyticsBuilder --> StorageAnalytics
+        +--> AttributionEngine --------> ApplicationAttributionReport
+        +--> ExplanationBuilder -------> explanations
+        +--> scanner diagnostics ------> warnings
+        +--> cached runtime report ----> rule provenance counts
+        |
+        v
+HTMLReportBuilder
+        |
+        v
+immutable HTMLReportDocument
+        |
+        v
+HTMLReportRenderer -- single render pass
+        |
+        +--> semantic HTML
+        +--> embedded CSS and themes
+        +--> accessible inline SVG charts
+        +--> framework-free local search
+        +--> print stylesheet
+        |
+        v
+one self-contained UTF-8 file
+```
+
+Rendering performs no scan, rule evaluation, intelligence generation, network request, or cleanup.
+The complete artifact contract is documented in [HTML Report](HTML_REPORT.md).
+
+---
+
 # Layer Responsibilities
 
 ## Models
@@ -857,3 +1196,16 @@ Completed
 - ✅ Performance Validation
 - ✅ CLI Polish
 - ✅ Release Engineering
+
+---
+
+# Related Documentation
+
+- [Documentation Index](README.md)
+- [Rule Authoring Guide](RULE_AUTHORING.md)
+- [Rule Schema](RULE_SCHEMA.md)
+- [Custom Rules](CUSTOM_RULES.md)
+- [Rule Pack Author Guide](RULE_PACKS.md)
+- [Persistent Configuration](CONFIGURATION.md)
+- [Performance](PERFORMANCE.md)
+- [Contributing](../CONTRIBUTING.md)

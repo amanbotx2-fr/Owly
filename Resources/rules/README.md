@@ -4,6 +4,16 @@ This directory contains Owly's built-in storage intelligence rules.
 
 Each rule describes a known application, tool, or system component so Owly can explain storage usage and make safe recommendations.
 
+Authoring documentation:
+
+| Guide | Use it for |
+| --- | --- |
+| [Rule Authoring](../../docs/RULE_AUTHORING.md) | Philosophy, safety decisions, examples, tests, and review |
+| [Rule Schema](../../docs/RULE_SCHEMA.md) | Canonical schema v1/v2 fields, validation, defaults, and compatibility |
+| [Custom Rules](../../docs/CUSTOM_RULES.md) | Per-user additions, inheritance, overrides, disables, and troubleshooting |
+| [Rule Packs](../../docs/RULE_PACKS.md) | Pack manifests, compatibility, publishing, installation, and distribution |
+| [Documentation Index](../../docs/README.md) | All user, contributor, schema, and architecture documentation |
+
 ## Directory Structure
 
 ```
@@ -45,6 +55,10 @@ Rules never scan the disk.
 They only describe known paths and their meaning.
 
 ## Schema Versions
+
+The canonical field-by-field contract is maintained in
+[Rule Schema](../../docs/RULE_SCHEMA.md). The summary below describes how bundled resources use
+that contract.
 
 Every rule file must contain:
 
@@ -574,6 +588,10 @@ overlays without recompiling Owly.
 
 ## Installable Rule Packs
 
+The complete maintainer workflow is documented in the
+[Rule Pack Author Guide](../../docs/RULE_PACKS.md). This section records the runtime resource
+contract alongside the bundled knowledge inventory.
+
 Rule Packs are curated, versioned collections built on the same JSON/YAML document format,
 parser, validator, and merger as custom rules. Install each pack as one direct child of:
 
@@ -648,6 +666,9 @@ rule parsing, validation, merging, and compilation finish during `StorageEngine`
 No pack directory is accessed during matching or scanning.
 
 ## Custom Rules
+
+See [Custom Rules](../../docs/CUSTOM_RULES.md) for the complete additions, inheritance, override,
+disable, precedence, validation, JSON/YAML, and troubleshooting guide.
 
 Owly discovers direct files in this per-user directory:
 

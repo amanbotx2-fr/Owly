@@ -6,7 +6,7 @@
 
 [![Release](https://img.shields.io/github/v/release/amanbotx2-fr/Owly?display_name=tag&sort=semver&style=flat-square)](https://github.com/amanbotx2-fr/Owly/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/amanbotx2-fr/Owly/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-401%20passing-2ea44f?style=flat-square)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-600%20passing-2ea44f?style=flat-square)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white&style=flat-square)](https://www.swift.org/)
 [![macOS](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white&style=flat-square)](#requirements)
 [![Homebrew](https://img.shields.io/badge/Homebrew-available-FBB040?logo=homebrew&logoColor=black&style=flat-square)](#homebrew)
@@ -15,6 +15,8 @@
 [Install](#installation) ·
 [Quick start](#quick-start) ·
 [Commands](#command-reference) ·
+[Documentation](docs/README.md) ·
+[Extend](#extend-owly) ·
 [Safety](#safety) ·
 [Architecture](#architecture) ·
 [Contributing](#contributing)
@@ -94,6 +96,22 @@ and estimates. You remain responsible for the final decision.
 | ✓ | Zero background services | No daemon, menu bar process, telemetry, or scheduled task |
 | ✓ | Native distribution | Universal release binary, architecture-specific binaries, and Homebrew |
 
+## Documentation
+
+Use the [documentation index](docs/README.md) to browse every user guide, extension guide,
+architecture document, JSON schema, performance reference, and release procedure.
+
+| I want to... | Start here |
+| --- | --- |
+| Install and use Owly | [Installation](docs/INSTALLATION.md) and [Quick start](#quick-start) |
+| Configure default CLI behavior | [Persistent Configuration](docs/CONFIGURATION.md) |
+| Understand architecture and data flow | [Architecture](docs/ARCHITECTURE.md) |
+| Add bundled storage knowledge | [Rule Authoring Guide](docs/RULE_AUTHORING.md) |
+| Add local organization policy | [Custom Rules](docs/CUSTOM_RULES.md) |
+| Publish an installable rules collection | [Rule Pack Author Guide](docs/RULE_PACKS.md) |
+| Integrate JSON output | [Command output schemas](docs/README.md#command-output-schemas) |
+| Contribute code or documentation | [Contributing](CONTRIBUTING.md) |
+
 ## Screenshots
 
 The examples below use deterministic, privacy-safe sample data. No personal paths
@@ -122,6 +140,18 @@ engine.
 
 Cleanup begins as a plan. Reporting is a read-only projection over analysis data
 and never rescans, reclassifies, or executes cleanup.
+
+### Extension illustration placeholders
+
+The repository reserves the following privacy-safe documentation assets for future contributor
+illustrations. Until those assets are produced, the corresponding guides use source-controlled
+ASCII diagrams that render in terminals, forks, and offline checkouts.
+
+| Planned illustration | Canonical text alternative |
+| --- | --- |
+| Rule authoring lifecycle | [Rule lifecycle diagram](docs/RULE_AUTHORING.md#rule-lifecycle) |
+| Rule source and merge precedence | [Custom Rule loading flow](docs/CUSTOM_RULES.md#loading-flow) |
+| Rule Pack validation and distribution | [Rule Pack architecture](docs/ARCHITECTURE.md#rule-packs) |
 
 ## Installation
 
@@ -850,10 +880,12 @@ For the full design, invariants, and data flow, read
 │   │   ├── Scanner/
 │   │   ├── Tree/
 │   │   ├── Rules/
+│   │   ├── RulePacks/
 │   │   ├── Intelligence/
 │   │   └── Engine/
 │   └── StorageCLI/
 │       ├── App/
+│       ├── Configuration/
 │       ├── Analytics/
 │       ├── Applications/
 │       ├── Explainability/
@@ -861,6 +893,7 @@ For the full design, invariants, and data flow, read
 │       ├── Output/
 │       ├── Cleanup/
 │       ├── Reporting/
+│       ├── Validation/
 │       └── Performance/
 ├── Tests/
 │   ├── StorageCoreTests/
@@ -881,9 +914,11 @@ For the full design, invariants, and data flow, read
 | `Sources/StorageCore/Scanner` | Native filesystem enumeration, progress, cancellation, and aggregation |
 | `Sources/StorageCore/Tree` | Read-only indexes, navigation, traversal, search, and sorting |
 | `Sources/StorageCore/Rules` | Versioned rule loading, validation, pattern compilation, matching, and resolution |
+| `Sources/StorageCore/RulePacks` | Installed pack discovery, manifest compatibility, atomic validation, and provenance |
 | `Sources/StorageCore/Intelligence` | Deterministic explanations, ownership, recommendations, and recovery estimates |
 | `Sources/StorageCore/Engine` | Stable orchestration façade and `StorageAnalysis` construction |
 | `Sources/StorageCLI/App` | Argument Parser root, context, configuration, logging, and error mapping |
+| `Sources/StorageCLI/Configuration` | Immutable startup configuration, validation, environment precedence, and persistence |
 | `Sources/StorageCLI/Analytics` | Read-only rule coverage, application, frequency, and storage summaries |
 | `Sources/StorageCLI/Applications` | Applications command selection, terminal formatting, and JSON projection |
 | `Sources/StorageCLI/Explainability` | Immutable recommendation evidence and deterministic terminal formatting |
@@ -891,11 +926,48 @@ For the full design, invariants, and data flow, read
 | `Sources/StorageCLI/Output` | Terminal styling, JSON writing, progress, and output destinations |
 | `Sources/StorageCLI/Cleanup` | Read-only plan creation and explicit apply-time safety policy |
 | `Sources/StorageCLI/Reporting` | Immutable report projections and Markdown, JSON, CSV, and standalone HTML renderers |
+| `Sources/StorageCLI/Validation` | Rule-validation terminal and JSON projections |
 | `Tests` | Unit, integration, regression, UX snapshot, and performance validation |
 | `Resources/rules` | Documentation and resources for declarative storage rules |
 | `Formula` | Homebrew source formula |
 | `Scripts` | Release builds, artifact verification, installation, and validation |
-| `docs` | Architecture, schemas, performance methodology, release, and security documentation |
+| `docs` | User, extension, architecture, schema, performance, and release documentation |
+
+## Extend Owly
+
+Owly has three extension paths. They share one deterministic parser, validator, immutable registry,
+matching engine, precedence policy, and explainability pipeline.
+
+| Goal | Extension type | Canonical guide |
+| --- | --- | --- |
+| Contribute stable knowledge maintained with Owly | Bundled schema-v2 JSON rule | [Rule Authoring Guide](docs/RULE_AUTHORING.md) |
+| Add local or organization-specific policy | Custom Rule | [Custom Rules](docs/CUSTOM_RULES.md) |
+| Distribute a curated, versioned ecosystem collection | Rule Pack | [Rule Pack Author Guide](docs/RULE_PACKS.md) |
+
+Recommended contributor workflow:
+
+```text
+Choose the extension boundary
+        |
+        v
+Research a stable documented path
+        |
+        v
+Author the narrowest safe classification
+        |
+        v
+Validate with the production pipeline
+        |
+        v
+Test positive, negative, and precedence behavior
+        |
+        v
+Review metadata, explanation, and provenance
+```
+
+The complete bundled field contract is in [Rule Schema](docs/RULE_SCHEMA.md). CI and editor
+integrations can consume the stable
+[Rule Validation JSON Schema](docs/RULE_VALIDATION_SCHEMA.md).
 
 ## Rules and classification coverage
 
@@ -915,10 +987,10 @@ The current pattern engine supports:
 It intentionally does not infer rules from filesystem behavior. Glob, regex, and
 plugin matching are not part of the v1 contract.
 
-Classification coverage depends on the rule pack available to the build. A path
-without a matching, validated rule is reported as unknown. See
-[Resources/rules/README.md](Resources/rules/README.md) for the schema and authoring
-contract.
+Classification coverage depends on the active registry. A path without a matching, validated rule
+is reported as unknown. See the [Rule Authoring Guide](docs/RULE_AUTHORING.md) for design and
+review, the [Rule Schema](docs/RULE_SCHEMA.md) for fields and validation, and
+[Resources/rules/README.md](Resources/rules/README.md) for bundled coverage.
 
 ### Custom rules
 
@@ -960,8 +1032,9 @@ disable: chrome-cache
 
 Owly compiles the merged registry once. Matching, precedence, scanning, terminal
 analytics, and versioned JSON schemas retain their existing behavior. Run
-`owly rules` to inspect what loaded. Detailed authoring and validation rules are in
-[Resources/rules/README.md](Resources/rules/README.md#custom-rules).
+`owly rules` to inspect what loaded. Complete additions, inheritance, overrides, disables,
+precedence, examples, and troubleshooting are documented in
+[Custom Rules](docs/CUSTOM_RULES.md).
 
 Validate the default collection, a separate directory, or one file without starting a scan:
 
@@ -1026,8 +1099,9 @@ owly packs --verbose
 owly packs --json --pretty
 ```
 
-See [the Rule Packs JSON schema](docs/PACKS_OUTPUT_SCHEMA.md) and
-[the rule authoring guide](Resources/rules/README.md#installable-rule-packs).
+See the [Rule Pack Author Guide](docs/RULE_PACKS.md), the
+[Rule Packs JSON Schema](docs/PACKS_OUTPUT_SCHEMA.md), and the
+[Rule Authoring Guide](docs/RULE_AUTHORING.md).
 
 The bundled browser pack recognizes stable storage locations for Google Chrome,
 Chromium, Microsoft Edge, Brave, Firefox, Safari, and Arc. Reproducible caches and
@@ -1596,6 +1670,17 @@ command failed and the output should not be treated as a successful analysis.
 
 ## Development
 
+Developer documentation:
+
+| Area | Guide |
+| --- | --- |
+| Repository workflow, tests, lint, commits, and pull requests | [Contributing](CONTRIBUTING.md) |
+| Layer ownership and dependency direction | [Architecture](docs/ARCHITECTURE.md) |
+| Rule contribution review | [Rule Authoring Guide](docs/RULE_AUTHORING.md) |
+| Deterministic benchmark methodology | [Performance](docs/PERFORMANCE.md) |
+| Release artifacts and validation | [Releasing](docs/RELEASING.md) |
+| Complete documentation navigation | [Documentation Index](docs/README.md) |
+
 ### Clone and resolve dependencies
 
 ```bash
@@ -1667,7 +1752,7 @@ formula auditing, sanitizers, leak checks, and command smoke tests.
 
 ## Testing
 
-Owly's current main-branch validation suite contains 429 automated tests.
+Owly's current main-branch validation suite contains 600 automated tests.
 
 | Layer | Coverage |
 | --- | --- |

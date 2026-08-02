@@ -127,6 +127,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Deterministic configuration diagnostics for malformed YAML, duplicate keys, wrong types,
   invalid enums and ranges, and forward-compatible unknown-key warnings, plus concurrency,
   precedence, persistence, failure-path, snapshot, and single-read tests.
+- A complete contributor documentation suite with canonical guides for schema-v2 rule authoring,
+  Custom Rule additions and policy overlays, Rule Pack manifests and distribution, and every
+  bundled rule-schema field and compatibility default.
+- A repository documentation index, expanded contribution workflow and rule review process,
+  subsystem architecture diagrams, README extension navigation, and future illustration
+  placeholders for third-party authoring workflows.
 
 ### Improved
 
