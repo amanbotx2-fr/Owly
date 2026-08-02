@@ -15,6 +15,9 @@ public enum BenchmarkTarget: String, Codable, CaseIterable, Equatable, Hashable,
     /// Installed Rule Pack discovery, manifest validation, and rule merging.
     case rulePackLoading = "rule-pack-loading"
 
+    /// One-time persistent configuration parsing, validation, and resolution.
+    case configurationLoading = "configuration-loading"
+
     /// Application attribution over completed in-memory analysis data.
     case storageAttribution = "storage-attribution"
 

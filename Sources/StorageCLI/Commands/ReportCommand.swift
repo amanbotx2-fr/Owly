@@ -52,8 +52,13 @@ struct ReportCommand: ContextualCommand {
     @Flag(name: .customLong("no-color"), help: "Disable ANSI colors in confirmation output.")
     var noColor = false
 
-    @Flag(name: .customLong("open"), help: "Open the written HTML report with the default app.")
-    var openAfterWriting = false
+    @Flag(
+        name: .customLong("open"),
+        inversion: .prefixedNo,
+        exclusivity: .exclusive,
+        help: "Open the written HTML report with the default app."
+    )
+    var openAfterWriting: Bool?
 
     @Option(name: .customLong("theme"), help: "HTML theme: auto, light, or dark.")
     var themeName: String?
@@ -78,9 +83,6 @@ struct ReportCommand: ContextualCommand {
         if selectedFormatCount > 1 {
             throw ValidationError("Select only one of --markdown, --json, --csv, or --html.")
         }
-        if pretty && selectedFormat != .json {
-            throw ValidationError("--pretty can only be used with --json.")
-        }
         if outputPath?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == true {
             throw ValidationError("The report output path cannot be empty.")
         }
@@ -90,19 +92,38 @@ struct ReportCommand: ContextualCommand {
         if htmlPath != nil, outputPath != nil {
             throw ValidationError("--html already specifies its output file; do not add --output.")
         }
-        if openAfterWriting, htmlPath == nil {
-            throw ValidationError("--open can only be used with --html.")
-        }
-        if themeName != nil, htmlPath == nil {
-            throw ValidationError("--theme can only be used with --html.")
-        }
         if let themeName, HTMLTheme(rawValue: themeName) == nil {
             throw ValidationError("--theme must be one of: auto, light, or dark.")
         }
     }
 
     func execute(in context: CLIContext) async throws -> OutputDocument {
+        let settings = effectiveSettings(in: context)
+        try validate(settings)
         let analysis = try await analyze(context: context)
+        return try await buildReport(
+            analysis: analysis,
+            settings: settings,
+            context: context
+        )
+    }
+
+    private func validate(_ settings: EffectiveReportSettings) throws {
+        if pretty && settings.format != .json {
+            throw CLIError.invalidArguments(message: "--pretty can only be used with JSON reports.")
+        }
+        if openAfterWriting != nil || themeName != nil, settings.format != .html {
+            throw CLIError.invalidArguments(
+                message: "--open, --no-open, and --theme can only be used with HTML reports."
+            )
+        }
+    }
+
+    private func buildReport(
+        analysis: StorageAnalysis,
+        settings: EffectiveReportSettings,
+        context: CLIContext
+    ) async throws -> OutputDocument {
         let cleanupPlan = CleanupPlanner().plan(
             from: analysis,
             isDryRun: true
@@ -115,13 +136,15 @@ struct ReportCommand: ContextualCommand {
         let report = try render(
             document,
             analysis: analysis,
-            ruleRuntimeReport: try runtimeReportIfNeeded(context: context)
+            ruleRuntimeReport: try runtimeReportIfNeeded(context: context, format: settings.format),
+            settings: settings
         )
 
-        guard let destinationPath else {
+        guard let destinationPath = settings.destinationPath else {
             return outputDocument(
                 message: report,
-                document: document
+                document: document,
+                format: settings.format
             )
         }
 
@@ -134,7 +157,7 @@ struct ReportCommand: ContextualCommand {
             to: outputURL,
             context: context
         )
-        if openAfterWriting {
+        if settings.openAfterWriting {
             try await openReport(
                 at: outputURL,
                 context: context
@@ -143,42 +166,63 @@ struct ReportCommand: ContextualCommand {
         return outputDocument(
             message: fileConfirmation(
                 outputURL,
-                document: document
+                document: document,
+                settings: settings
             ),
-            document: document
+            document: document,
+            format: settings.format
         )
     }
 
-    private var selectedFormat: ReportFormat {
+    private var explicitlySelectedFormat: ReportFormat? {
         if htmlPath != nil {
-            return .html
+            return .some(.html)
         }
         if json {
-            return .json
+            return .some(.json)
         }
         if csv {
-            return .csv
+            return .some(.csv)
         }
-        return .markdown
+        if markdown {
+            return .some(.markdown)
+        }
+        return nil
     }
 
     private var selectedFormatCount: Int {
         [markdown, json, csv, htmlPath != nil].filter { $0 }.count
     }
 
-    private var destinationPath: String? {
-        htmlPath ?? outputPath
+    private func effectiveSettings(in context: CLIContext) -> EffectiveReportSettings {
+        let configuration = context.persistentConfiguration.configuration
+        let format = explicitlySelectedFormat ?? configuration.report.defaultFormat.reportFormat
+        let destinationPath: String? =
+            format == .html
+            ? htmlPath ?? outputPath ?? "owly-report.html"
+            : outputPath
+        return EffectiveReportSettings(
+            format: format,
+            destinationPath: destinationPath,
+            theme: HTMLTheme(
+                rawValue: themeName ?? configuration.report.html.theme.rawValue
+            ) ?? .auto,
+            openAfterWriting: openAfterWriting ?? configuration.report.html.open
+        )
     }
+}
 
-    private var selectedTheme: HTMLTheme {
-        HTMLTheme(rawValue: themeName ?? HTMLTheme.auto.rawValue) ?? .auto
-    }
+private struct EffectiveReportSettings {
+    let format: ReportFormat
+    let destinationPath: String?
+    let theme: HTMLTheme
+    let openAfterWriting: Bool
 }
 
 private extension ReportCommand {
     private func analyze(context: CLIContext) async throws -> StorageAnalysis {
         do {
-            return try await context.engine.analyze(
+            return try await context.analyze(
                 path: context.currentDirectory
             )
         } catch let error as StorageEngineError {
@@ -191,10 +235,11 @@ private extension ReportCommand {
     private func render(
         _ document: ReportDocument,
         analysis: StorageAnalysis,
-        ruleRuntimeReport: RuleRuntimeReport?
+        ruleRuntimeReport: RuleRuntimeReport?,
+        settings: EffectiveReportSettings
     ) throws -> String {
         do {
-            switch selectedFormat {
+            switch settings.format {
             case .markdown:
                 return try MarkdownReportRenderer(
                     verbose: verbose
@@ -212,7 +257,7 @@ private extension ReportCommand {
                     ruleRuntimeReport: ruleRuntimeReport
                 )
                 return try HTMLReportRenderer(
-                    theme: selectedTheme
+                    theme: settings.theme
                 ).render(htmlDocument)
             }
         } catch let error as ReportError {
@@ -223,13 +268,14 @@ private extension ReportCommand {
     }
 
     private func runtimeReportIfNeeded(
-        context: CLIContext
+        context: CLIContext,
+        format: ReportFormat
     ) throws -> RuleRuntimeReport? {
-        guard selectedFormat == .html else {
+        guard format == .html else {
             return nil
         }
         do {
-            return try context.engine.ruleRuntimeReport()
+            return try context.ruleRuntimeReport()
         } catch let error as StorageEngineError {
             throw CLIError.engine(error)
         } catch {
@@ -279,14 +325,15 @@ private extension ReportCommand {
 
     private func outputDocument(
         message: String,
-        document: ReportDocument
+        document: ReportDocument,
+        format: ReportFormat
     ) -> OutputDocument {
         OutputDocument(
             status: .success,
             message: message,
             fields: [
                 "command": frameworkCommandName,
-                "format": selectedFormat.rawValue,
+                "format": format.rawValue,
                 "schemaVersion": String(document.schemaVersion),
             ]
         )
@@ -294,20 +341,21 @@ private extension ReportCommand {
 
     private func fileConfirmation(
         _ url: URL,
-        document: ReportDocument
+        document: ReportDocument,
+        settings: EffectiveReportSettings
     ) -> String {
         var rows = [
             ("Path", url.path),
-            ("Format", selectedFormat.rawValue.uppercased()),
+            ("Format", settings.format.rawValue.uppercased()),
         ]
         if verbose {
             rows.append(
                 ("Analyzed nodes", String(document.statistics.analyzedNodes))
             )
         }
-        if selectedFormat == .html {
-            rows.append(("Theme", selectedTheme.rawValue.capitalized))
-            rows.append(("Opened", openAfterWriting ? "Yes" : "No"))
+        if settings.format == .html {
+            rows.append(("Theme", settings.theme.rawValue.capitalized))
+            rows.append(("Opened", settings.openAfterWriting ? "Yes" : "No"))
         }
         return TerminalLayout.document(
             title: "Report",

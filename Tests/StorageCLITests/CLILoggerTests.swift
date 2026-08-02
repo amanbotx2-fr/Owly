@@ -46,6 +46,23 @@ final class CLILoggerTests: XCTestCase {
         )
     }
 
+    func testConfiguredTimestampsUseTheInjectedClock() {
+        let sink = LogTextSink()
+        let logger = CLILogger(
+            minimumLevel: .error,
+            includeTimestamps: true,
+            currentDate: { Date(timeIntervalSince1970: 0) },
+            sink: { sink.append($0) }
+        )
+
+        logger.log(.error, "operation.failed")
+
+        XCTAssertEqual(
+            sink.values,
+            ["[1970-01-01T00:00:00Z] [error] operation.failed"]
+        )
+    }
+
     func testVerboseCommandEnablesStructuredDebugLogging() throws {
         let sink = LogTextSink()
         let execution = try runVersion(

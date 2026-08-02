@@ -51,7 +51,7 @@ final class OwlyCLITests: XCTestCase {
         XCTAssertEqual(subcommand, root)
     }
 
-    func testBehaviorFreeConfigCommandExecutesThroughSharedContext() throws {
+    func testConfigCommandShowsResolvedConfigurationThroughSharedContext() throws {
         let cli = makeCLI()
         let invocations = [
             ["config"]
@@ -63,8 +63,8 @@ final class OwlyCLITests: XCTestCase {
             }
 
             XCTAssertEqual(execution.exitCode, .success)
-            XCTAssertTrue(execution.output.contains("ℹ Command available"))
-            XCTAssertTrue(execution.output.contains("Registered"))
+            XCTAssertTrue(execution.output.contains("Owly Configuration"))
+            XCTAssertTrue(execution.output.contains("Using built-in defaults"))
         }
     }
 

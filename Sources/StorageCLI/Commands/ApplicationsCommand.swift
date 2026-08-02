@@ -54,7 +54,7 @@ struct ApplicationsCommand: ContextualCommand {
 
         let analysis: StorageAnalysis
         do {
-            analysis = try await context.engine.analyze(
+            analysis = try await context.analyze(
                 path: context.currentDirectory,
                 progress: progressHandler
             )

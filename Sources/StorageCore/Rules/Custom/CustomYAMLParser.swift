@@ -1,8 +1,9 @@
 import Foundation
 
-struct CustomYAMLParseResult {
-    let object: [String: Any]
-    let linesByField: [String: Int]
+@_spi(Configuration)
+public struct CustomYAMLParseResult {
+    public let object: [String: Any]
+    public let linesByField: [String: Int]
 }
 
 private struct CustomYAMLState {
@@ -12,8 +13,11 @@ private struct CustomYAMLState {
     var documentMarkerSeen = false
 }
 
-struct CustomYAMLParser {
-    func parse(_ source: String) throws -> CustomYAMLParseResult {
+@_spi(Configuration)
+public struct CustomYAMLParser {
+    public init() {}
+
+    public func parse(_ source: String) throws -> CustomYAMLParseResult {
         var state = CustomYAMLState()
 
         for (offset, rawLine) in source.components(separatedBy: .newlines).enumerated() {

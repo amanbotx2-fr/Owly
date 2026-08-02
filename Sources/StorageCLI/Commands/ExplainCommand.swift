@@ -59,7 +59,7 @@ struct ExplainCommand: ContextualCommand {
 
         let analysis: StorageAnalysis
         do {
-            analysis = try await context.engine.analyze(
+            analysis = try await context.analyze(
                 path: resolvedURL(in: context),
                 progress: progressHandler
             )
@@ -92,13 +92,18 @@ struct ExplainCommand: ContextualCommand {
         analysis: StorageAnalysis,
         context: CLIContext
     ) -> String {
+        let verbosity: Verbosity =
+            context.configuration.verbosity == .normal
+                && context.persistentConfiguration.configuration.explain.verbose
+            ? .verbose
+            : context.configuration.verbosity
         guard
             context.configuration.outputFormat == .terminal,
             context.configuration.verbosity != .quiet
         else {
             return ExplainTerminalFormatter().render(
                 output,
-                verbosity: context.configuration.verbosity
+                verbosity: verbosity
             )
         }
 
@@ -106,7 +111,7 @@ struct ExplainCommand: ContextualCommand {
             .buildRequestedExplanation(from: analysis)
         return ExplanationFormatter().render(
             explanation,
-            verbosity: context.configuration.verbosity
+            verbosity: verbosity
         )
     }
 

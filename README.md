@@ -291,11 +291,11 @@ Reports can also be written as versioned JSON or spreadsheet-friendly CSV.
 | `rules` | Inspect built-in rules, custom rules, overrides, disables, and validation warnings | `owly rules` |
 | `packs` | Inspect installed Rule Packs, compatibility, versions, and validation status | `owly packs --json` |
 | `validate-rules [path]` | Validate a custom rule file or directory without scanning storage | `owly validate-rules ./rules --json` |
-| `config` | Show the registered configuration command surface | `owly config` |
+| `config` | Inspect, validate, and manage persistent CLI defaults | `owly config show` |
 | `version` | Print the Owly version | `owly version` |
 
-`config` remains a reserved command surface. `rules` and `packs` are read-only and report the
-immutable registry Owly prepared at startup; neither changes files or rule state.
+`rules` and `packs` are read-only and report the immutable registry Owly prepared at startup.
+`config` manages only `~/.config/owly/config.yaml`; it never changes storage, rules, or analysis.
 
 ### Shared presentation options
 
@@ -478,8 +478,7 @@ with the default macOS application.
 `rules` reports the built-in rule count, successfully loaded custom rules,
 overrides, disabled built-ins, source files, and nonfatal validation warnings.
 `packs` reports curated installable collections independently from user-authored custom rules.
-`config` remains reserved for future persistent settings. Neither command mutates
-rule files.
+`config` shows and manages persistent CLI defaults. It never mutates rule files.
 
 ```bash
 owly rules
@@ -489,6 +488,10 @@ owly validate-rules
 owly validate-rules ./company.yaml --verbose
 owly validate-rules ./rules --json --pretty
 owly rules --help
+owly config show
+owly config set theme dark
+owly config get report.html.theme
+owly config validate
 owly config --help
 ```
 
@@ -1418,8 +1421,53 @@ determinism guarantees.
 
 ## Configuration
 
-Owly v1 uses explicit command-line configuration. It does not read or write a
-persistent configuration file.
+Owly optionally loads `~/.config/owly/config.yaml` once during CLI startup. If the file does not
+exist, the established built-in defaults apply. The validated configuration is immutable for the
+lifetime of the process and is never watched or reread during a scan.
+
+```yaml
+theme: auto
+report:
+  default: html
+  html:
+    theme: auto
+    open: false
+output:
+  color: auto
+  progress: true
+  unicode: true
+  timestamps: false
+logging:
+  level: error
+analytics:
+  enabled: true
+  applicationLimit: 10
+explain:
+  verbose: false
+packs:
+  enabled: true
+customRules:
+  enabled: true
+validation:
+  strict: true
+```
+
+Manage it without hand-editing YAML:
+
+```bash
+owly config show
+owly config set theme dark
+owly config set report.html.theme auto
+owly config get report.html.theme
+owly config unset report.html.theme
+owly config validate
+owly config reset
+```
+
+Precedence is command-line flags, then environment variables, then the file, then built-in
+defaults. Supported variables are `OWLY_THEME`, `OWLY_LOG_LEVEL`, `OWLY_REPORT_THEME`,
+`OWLY_PROGRESS`, and `OWLY_COLOR`. See the complete
+[configuration reference](docs/CONFIGURATION.md) for values, validation, and mutation semantics.
 
 ### Output format
 

@@ -30,7 +30,7 @@ struct RulesCommand: ContextualCommand {
     }
 
     func execute(in context: CLIContext) async throws -> OutputDocument {
-        let report = try context.engine.ruleRuntimeReport()
+        let report = try context.ruleRuntimeReport()
         let message =
             context.configuration.outputFormat == .json
             ? compatibilityMessage

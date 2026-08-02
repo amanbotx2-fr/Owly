@@ -61,7 +61,7 @@ struct DoctorCommand: ContextualCommand {
 
         let analysis: StorageAnalysis
         do {
-            analysis = try await context.engine.analyze(
+            analysis = try await context.analyze(
                 path: resolvedURL(in: context),
                 progress: progressHandler
             )

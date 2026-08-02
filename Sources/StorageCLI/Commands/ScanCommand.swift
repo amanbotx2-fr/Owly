@@ -75,7 +75,7 @@ struct ScanCommand: ContextualCommand {
 
         let analysis: StorageAnalysis
         do {
-            analysis = try await context.engine.analyze(
+            analysis = try await context.analyze(
                 path: resolvedURL(in: context),
                 progress: progressHandler
             )
@@ -123,7 +123,10 @@ struct ScanCommand: ContextualCommand {
             return scanMessage
         }
 
-        let analytics = StorageAnalyticsBuilder().build(from: analysis)
+        let persistent = context.persistentConfiguration.configuration
+        let analytics = StorageAnalyticsBuilder(
+            topApplicationLimit: persistent.analytics.applicationLimit
+        ).build(from: analysis)
         var sections = [scanMessage]
         if !analysis.scanResult.diagnostics.isEmpty {
             sections.append(
@@ -139,7 +142,9 @@ struct ScanCommand: ContextualCommand {
                 ExplanationFormatter().renderForScan(explanations)
             )
         }
-        sections.append(AnalyticsFormatter().render(analytics))
+        if persistent.analytics.enabled {
+            sections.append(AnalyticsFormatter().render(analytics))
+        }
         sections.append(
             AttributionSummaryFormatter().render(
                 StorageAttributionEngine().attribute(analysis)

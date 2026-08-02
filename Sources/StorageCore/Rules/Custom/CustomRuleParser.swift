@@ -151,8 +151,9 @@ struct CustomRuleParser: Sendable {
     private static let macOSVersionFields: Set<String> = ["minimum", "maximum"]
 }
 
-struct CustomRuleParsingError: Error {
-    let code: CustomRuleDiagnosticCode
-    let reason: String
-    let line: Int?
+@_spi(Configuration)
+public struct CustomRuleParsingError: Error {
+    public let code: CustomRuleDiagnosticCode
+    public let reason: String
+    public let line: Int?
 }

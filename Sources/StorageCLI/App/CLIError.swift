@@ -27,6 +27,9 @@ public enum CLIError: Error, Equatable, Sendable {
     /// Custom-rule validation could not complete because of an internal failure.
     case ruleValidationInternalFailure
 
+    /// Persistent configuration could not be read, written, reset, or opened.
+    case persistentConfiguration(ConfigurationStoreError)
+
     /// An unknown implementation failure reached the application boundary.
     case internalFailure
 
@@ -43,6 +46,8 @@ public enum CLIError: Error, Equatable, Sendable {
             .noPermission
         case .ruleValidationInternalFailure:
             .generalFailure
+        case .persistentConfiguration:
+            .noPermission
         case .outputEncodingFailed, .report, .internalFailure:
             .software
         }
@@ -86,6 +91,15 @@ extension CLIError: LocalizedError {
             }
         case .ruleValidationInternalFailure:
             "Owly could not complete rule validation."
+        case .persistentConfiguration(let error):
+            switch error {
+            case .readFailed(let path):
+                "Owly could not read the configuration file: \(path)"
+            case .writeFailed(let path):
+                "Owly could not write the configuration file: \(path)"
+            case .resetFailed(let path):
+                "Owly could not reset the configuration file: \(path)"
+            }
         case .internalFailure:
             "Owly could not complete the command."
         }

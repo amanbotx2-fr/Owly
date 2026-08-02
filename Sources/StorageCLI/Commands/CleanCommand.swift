@@ -124,7 +124,7 @@ struct CleanCommand: ContextualCommand {
         progress: ScannerProgressHandler?
     ) async throws -> StorageAnalysis {
         do {
-            return try await context.engine.analyze(
+            return try await context.analyze(
                 path: context.currentDirectory,
                 progress: progress
             )

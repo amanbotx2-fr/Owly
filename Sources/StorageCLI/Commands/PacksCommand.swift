@@ -30,7 +30,7 @@ struct PacksCommand: ContextualCommand {
     }
 
     func execute(in context: CLIContext) async throws -> OutputDocument {
-        let runtimeReport = try context.engine.ruleRuntimeReport()
+        let runtimeReport = try context.ruleRuntimeReport()
         let report =
             runtimeReport.packReport
             ?? PackRuntimeReport(

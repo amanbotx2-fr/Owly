@@ -119,6 +119,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   reevaluating rules, changing JSON schemas, or accessing the network.
 - Deterministic HTML snapshots, theme, escaping, accessibility, chart, search, print, empty,
   100-application, 1,000-application, CLI integration, and 100,000-node performance coverage.
+- An optional XDG-compatible persistent CLI configuration at `~/.config/owly/config.yaml`, loaded
+  once into an immutable startup snapshot with built-in defaults, environment overrides, and
+  command-line precedence.
+- Complete `owly config` workflows for showing, locating, editing, validating, resetting, getting,
+  setting, and unsetting configuration with canonical atomic YAML persistence.
+- Deterministic configuration diagnostics for malformed YAML, duplicate keys, wrong types,
+  invalid enums and ranges, and forward-compatible unknown-key warnings, plus concurrency,
+  precedence, persistence, failure-path, snapshot, and single-read tests.
 
 ### Improved
 

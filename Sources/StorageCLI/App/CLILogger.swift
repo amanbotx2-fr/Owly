@@ -42,15 +42,21 @@ public struct CLILogger: Sendable {
     public let isEnabled: Bool
 
     private let sink: @Sendable (String) -> Void
+    private let includeTimestamps: Bool
+    private let currentDate: @Sendable () -> Date
 
     /// Creates a structured logger with an injectable destination.
     public init(
         minimumLevel: LogLevel = .error,
         isEnabled: Bool = true,
+        includeTimestamps: Bool = false,
+        currentDate: @escaping @Sendable () -> Date = { Date() },
         sink: @escaping @Sendable (String) -> Void = CLILogger.standardErrorSink
     ) {
         self.minimumLevel = minimumLevel
         self.isEnabled = isEnabled
+        self.includeTimestamps = includeTimestamps
+        self.currentDate = currentDate
         self.sink = sink
     }
 
@@ -67,7 +73,11 @@ public struct CLILogger: Sendable {
             return
         }
 
-        var parts = ["[\(level.rawValue)]", sanitized(event)]
+        var parts: [String] = []
+        if includeTimestamps {
+            parts.append("[\(ISO8601DateFormatter().string(from: currentDate()))]")
+        }
+        parts.append(contentsOf: ["[\(level.rawValue)]", sanitized(event)])
         parts.append(
             contentsOf: metadata.keys.sorted().map { key in
                 "\(sanitized(key))=\(sanitized(metadata[key] ?? ""))"
@@ -79,12 +89,14 @@ public struct CLILogger: Sendable {
     static func configured(
         for configuration: CLIConfiguration,
         environment: [String: String],
+        currentDate: @escaping @Sendable () -> Date,
         sink: @escaping @Sendable (String) -> Void
     ) -> CLILogger {
         guard configuration.outputFormat == .terminal else {
             return CLILogger(
                 minimumLevel: .error,
                 isEnabled: false,
+                currentDate: currentDate,
                 sink: sink
             )
         }
@@ -94,10 +106,14 @@ public struct CLILogger: Sendable {
         let defaultLevel: LogLevel =
             configuration.verbosity == .verbose
             ? .debug
-            : .error
+            : configuration.logLevel
 
         return CLILogger(
-            minimumLevel: environmentLevel ?? defaultLevel,
+            minimumLevel: configuration.verbosity == .verbose
+                ? defaultLevel
+                : environmentLevel ?? defaultLevel,
+            includeTimestamps: configuration.timestamps,
+            currentDate: currentDate,
             sink: sink
         )
     }

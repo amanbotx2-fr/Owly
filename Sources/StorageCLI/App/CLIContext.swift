@@ -8,7 +8,7 @@ public struct CLIContext: Sendable {
 
     /// The lazily initialized StorageCore entrypoint available to analysis commands.
     public var engine: StorageEngine {
-        storageEngineProvider.resolve()
+        storageEngineProvider.resolve().storageEngine
     }
 
     /// The renderer selected for the configured output format.
@@ -23,16 +23,21 @@ public struct CLIContext: Sendable {
     /// The user home directory used for conventional Owly configuration paths.
     public let homeDirectory: URL
 
+    /// The immutable persistent configuration snapshot loaded at startup.
+    let persistentConfiguration: ConfigurationState
+
     /// A clock used for command-level timing.
     public let currentDate: @Sendable () -> Date
 
     let cleanupFileSystem: any CleanupFileSystem
     let reportFileWriter: any ReportFileWriter
     let reportOpener: any ReportOpener
+    let configurationStore: any ConfigurationStore
+    let configurationEditor: any ConfigurationEditor
     private let terminalProgressWriter: any ScanProgressWriter
     private let loggingEnvironment: [String: String]
     private let loggingSink: @Sendable (String) -> Void
-    private let storageEngineProvider: StorageEngineProvider
+    let storageEngineProvider: StorageEngineProvider
     let loggingConfigurationError: CLIError?
 
     /// The progress writer selected for the current output format and verbosity.
@@ -40,6 +45,7 @@ public struct CLIContext: Sendable {
         guard
             configuration.outputFormat == .terminal,
             configuration.verbosity != .quiet
+                && persistentConfiguration.configuration.output.progress
         else {
             return SilentScanProgressWriter()
         }
@@ -58,6 +64,7 @@ public struct CLIContext: Sendable {
         progressWriter: any ScanProgressWriter = TerminalScanProgressWriter()
     ) {
         let loggingEnvironment = ProcessInfo.processInfo.environment
+        let state = Self.defaultConfigurationState(homeDirectory: homeDirectory)
         self.init(
             configuration: configuration,
             storageEngineProvider: StorageEngineProvider { StorageEngine() },
@@ -69,6 +76,9 @@ public struct CLIContext: Sendable {
             cleanupFileSystem: NativeCleanupFileSystem(),
             reportFileWriter: NativeReportFileWriter(),
             reportOpener: NativeReportOpener(),
+            persistentConfiguration: state,
+            configurationStore: NativeConfigurationStore(),
+            configurationEditor: NativeConfigurationEditor(),
             loggingEnvironment: loggingEnvironment,
             loggingSink: CLILogger.standardErrorSink
         )
@@ -87,6 +97,7 @@ public struct CLIContext: Sendable {
         progressWriter: any ScanProgressWriter = TerminalScanProgressWriter()
     ) {
         let loggingEnvironment = ProcessInfo.processInfo.environment
+        let state = Self.defaultConfigurationState(homeDirectory: homeDirectory)
         self.init(
             configuration: configuration,
             storageEngineProvider: StorageEngineProvider(engine: engine),
@@ -98,6 +109,9 @@ public struct CLIContext: Sendable {
             cleanupFileSystem: NativeCleanupFileSystem(),
             reportFileWriter: NativeReportFileWriter(),
             reportOpener: NativeReportOpener(),
+            persistentConfiguration: state,
+            configurationStore: NativeConfigurationStore(),
+            configurationEditor: NativeConfigurationEditor(),
             loggingEnvironment: loggingEnvironment,
             loggingSink: CLILogger.standardErrorSink
         )
@@ -117,6 +131,7 @@ public struct CLIContext: Sendable {
         progressWriter: any ScanProgressWriter = TerminalScanProgressWriter()
     ) {
         let loggingEnvironment = ProcessInfo.processInfo.environment
+        let state = Self.defaultConfigurationState(homeDirectory: homeDirectory)
         self.init(
             configuration: configuration,
             storageEngineProvider: StorageEngineProvider(engine: engine),
@@ -128,6 +143,9 @@ public struct CLIContext: Sendable {
             cleanupFileSystem: NativeCleanupFileSystem(),
             reportFileWriter: NativeReportFileWriter(),
             reportOpener: NativeReportOpener(),
+            persistentConfiguration: state,
+            configurationStore: NativeConfigurationStore(),
+            configurationEditor: NativeConfigurationEditor(),
             loggingEnvironment: loggingEnvironment,
             loggingSink: CLILogger.standardErrorSink
         )
@@ -143,7 +161,10 @@ public struct CLIContext: Sendable {
         reportFileWriter: any ReportFileWriter = NativeReportFileWriter(),
         reportOpener: any ReportOpener = NativeReportOpener(),
         loggingEnvironment: [String: String] = [:],
-        loggingSink: @escaping @Sendable (String) -> Void = { _ in }
+        loggingSink: @escaping @Sendable (String) -> Void = { _ in },
+        persistentConfiguration: ConfigurationState? = nil,
+        configurationStore: any ConfigurationStore = NativeConfigurationStore(),
+        configurationEditor: any ConfigurationEditor = NativeConfigurationEditor()
     ) {
         self.init(
             configuration: configuration,
@@ -156,6 +177,12 @@ public struct CLIContext: Sendable {
             cleanupFileSystem: cleanupFileSystem,
             reportFileWriter: reportFileWriter,
             reportOpener: reportOpener,
+            persistentConfiguration: persistentConfiguration
+                ?? Self.defaultConfigurationState(
+                    homeDirectory: FileManager.default.homeDirectoryForCurrentUser
+                ),
+            configurationStore: configurationStore,
+            configurationEditor: configurationEditor,
             loggingEnvironment: loggingEnvironment,
             loggingSink: loggingSink
         )
@@ -180,6 +207,9 @@ public struct CLIContext: Sendable {
             cleanupFileSystem: NativeCleanupFileSystem(),
             reportFileWriter: NativeReportFileWriter(),
             reportOpener: NativeReportOpener(),
+            persistentConfiguration: Self.defaultConfigurationState(homeDirectory: homeDirectory),
+            configurationStore: NativeConfigurationStore(),
+            configurationEditor: NativeConfigurationEditor(),
             loggingEnvironment: loggingEnvironment,
             loggingSink: loggingSink
         )
@@ -189,7 +219,10 @@ public struct CLIContext: Sendable {
         CLIContext(
             configuration: configuration,
             storageEngineProvider: storageEngineProvider,
-            outputWriter: Self.writer(for: configuration),
+            outputWriter: Self.writer(
+                for: configuration,
+                unicode: persistentConfiguration.configuration.output.unicode
+            ),
             currentDirectory: currentDirectory,
             homeDirectory: homeDirectory,
             currentDate: currentDate,
@@ -197,12 +230,15 @@ public struct CLIContext: Sendable {
             cleanupFileSystem: cleanupFileSystem,
             reportFileWriter: reportFileWriter,
             reportOpener: reportOpener,
+            persistentConfiguration: persistentConfiguration,
+            configurationStore: configurationStore,
+            configurationEditor: configurationEditor,
             loggingEnvironment: loggingEnvironment,
             loggingSink: loggingSink
         )
     }
 
-    private init(
+    init(
         configuration: CLIConfiguration,
         storageEngineProvider: StorageEngineProvider,
         outputWriter: any OutputWriter,
@@ -213,6 +249,9 @@ public struct CLIContext: Sendable {
         cleanupFileSystem: any CleanupFileSystem,
         reportFileWriter: any ReportFileWriter,
         reportOpener: any ReportOpener,
+        persistentConfiguration: ConfigurationState,
+        configurationStore: any ConfigurationStore,
+        configurationEditor: any ConfigurationEditor,
         loggingEnvironment: [String: String],
         loggingSink: @escaping @Sendable (String) -> Void
     ) {
@@ -222,6 +261,7 @@ public struct CLIContext: Sendable {
         logger = CLILogger.configured(
             for: configuration,
             environment: loggingEnvironment,
+            currentDate: currentDate,
             sink: loggingSink
         )
         loggingConfigurationError = CLILogger.configurationError(
@@ -233,17 +273,12 @@ public struct CLIContext: Sendable {
         self.cleanupFileSystem = cleanupFileSystem
         self.reportFileWriter = reportFileWriter
         self.reportOpener = reportOpener
+        self.persistentConfiguration = persistentConfiguration
+        self.configurationStore = configurationStore
+        self.configurationEditor = configurationEditor
         terminalProgressWriter = progressWriter
         self.loggingEnvironment = loggingEnvironment
         self.loggingSink = loggingSink
     }
 
-    private static func writer(for configuration: CLIConfiguration) -> any OutputWriter {
-        switch configuration.outputFormat {
-        case .terminal:
-            TerminalPrinter(colorMode: configuration.colorMode)
-        case .json:
-            JSONPrinter(prettyPrinted: configuration.prettyPrinted)
-        }
-    }
 }

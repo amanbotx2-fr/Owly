@@ -79,22 +79,7 @@ public struct OwlyCLI: Sendable {
 
         do {
             let parsedCommand = try OwlyCommand.parseAsRoot(arguments)
-
-            guard let command = parsedCommand as? any ContextualCommand else {
-                return renderHelp(for: arguments)
-            }
-
-            let configuration = command.globalOptions.configuration(
-                overriding: context.configuration
-            )
-            let commandContext = context.replacingConfiguration(configuration)
-            if let loggingError = commandContext.loggingConfigurationError {
-                return render(
-                    error: loggingError,
-                    context: commandContext
-                )
-            }
-            return await execute(command, in: commandContext)
+            return await run(parsedCommand, arguments: arguments)
         } catch let cleanExit as CleanExit {
             return render(
                 OutputDocument(
@@ -122,13 +107,54 @@ public struct OwlyCLI: Sendable {
         }
     }
 
+    private func run(
+        _ parsedCommand: any ParsableCommand,
+        arguments: [String]
+    ) async -> CLIExecution {
+        guard let command = parsedCommand as? any ContextualCommand else {
+            return renderHelp(for: arguments)
+        }
+        let configuration = command.globalOptions.configuration(
+            overriding: context.configuration
+        )
+        let commandContext = context.replacingConfiguration(configuration)
+        let hasInvalidConfiguration =
+            !commandContext.persistentConfiguration.isValid
+            && !(command is any ConfigurationCommand)
+        if hasInvalidConfiguration {
+            return render(
+                error: configurationStartupError(commandContext.persistentConfiguration),
+                context: commandContext
+            )
+        }
+        if let loggingError = commandContext.loggingConfigurationError {
+            return render(error: loggingError, context: commandContext)
+        }
+        return await execute(command, in: commandContext)
+    }
+
     /// Parses process arguments, writes one rendered response, and exits deterministically.
     public static func main() async {
-        let execution = await OwlyCLI().run(
+        let execution = await OwlyCLI(
+            context: CLIContext.loadingPersistentConfiguration()
+        ).run(
             arguments: Array(CommandLine.arguments.dropFirst())
         )
         emit(execution)
         Darwin.exit(execution.exitCode.rawValue)
+    }
+
+    private func configurationStartupError(_ state: ConfigurationState) -> CLIError {
+        if state.errors.contains(where: { $0.code == .unreadableFile }) {
+            return .persistentConfiguration(.readFailed(state.fileURL.path))
+        }
+        let details = state.errors.map { diagnostic in
+            let line = diagnostic.line.map { "line \($0): " } ?? ""
+            return line + diagnostic.message
+        }.joined(separator: " ")
+        return .invalidConfiguration(
+            message: details.isEmpty ? "The persistent configuration is invalid." : details
+        )
     }
 
     private func helpMessage(

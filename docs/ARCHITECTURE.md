@@ -356,6 +356,20 @@ The CLI receives an immutable `CLIContext` containing presentation configuration
 `OutputWriter`, and a `StorageEngine`. Commands never construct scanners, tree indexes, rule
 components, or intelligence components.
 
+### Persistent configuration
+
+Persistent configuration belongs exclusively to `StorageCLI`. `ConfigurationLoader` performs one
+optional read of `~/.config/owly/config.yaml`, delegates YAML scalar parsing to the existing
+dependency-free custom-rule parser, validates the flattened keys, applies supported environment
+overrides, and publishes one immutable `ConfigurationState`. `CLIContext` retains that snapshot;
+commands never reread the file and `StorageCore` has no configuration dependency.
+
+Resolution is `CLI flags → environment → file → built-in defaults`. `ConfigurationStore` writes
+canonical YAML atomically for `config set` and `config unset`; `config reset` explicitly removes
+the file. Mutations do not alter the current context, so every command observes one consistent
+process-lifetime snapshot. Unknown keys remain ordered warnings while syntax, duplicate, type,
+enum, and range failures are ordered errors. See `docs/CONFIGURATION.md` for the public contract.
+
 ---
 
 ## StorageEngine Façade

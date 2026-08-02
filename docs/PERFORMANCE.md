@@ -326,6 +326,13 @@ complexity is `O(B + K + R + P)`, where `K` is installed packs, `R` is pack and 
 documents, and `P` is active patterns. `StorageEngine` caches the resulting registry and pack
 report; scanning performs no pack filesystem access, parsing, validation, or compilation.
 
+Persistent configuration performs one optional native file read, one dependency-free YAML parse,
+one validation pass, and one environment-overlay pass during CLI startup. The immutable resolved
+snapshot is retained in `CLIContext`; command execution and scanning perform no configuration-file
+lookups, reparsing, synchronization, or background observation. Complexity is `O(K)` in the small
+number of declared configuration keys and memory is `O(K)`. The test suite verifies the reader is
+invoked exactly once and that concurrent consumers observe identical values.
+
 Future optimization proposals must include:
 
 - before and after results from the same environment;

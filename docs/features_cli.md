@@ -481,13 +481,23 @@ Displays
 owly config
 ```
 
-Configure
+Manage the optional immutable startup configuration:
 
-- Scan depth
-- Output format
-- Theme
-- AI
-- Notifications
+```bash
+owly config show
+owly config path
+owly config edit
+owly config validate
+owly config get <key>
+owly config set <key> <value>
+owly config unset <key>
+owly config reset
+```
+
+The file lives at `~/.config/owly/config.yaml`. It controls presentation, report defaults,
+logging, analytics presentation, explain verbosity, and rule-source preferences. CLI flags and
+supported `OWLY_*` environment variables take precedence. Configuration never changes storage
+analysis algorithms or portable output schemas.
 
 ---
 

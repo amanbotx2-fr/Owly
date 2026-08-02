@@ -123,6 +123,8 @@ extension CLIError {
                 ],
                 exitCode: exitCode
             )
+        case .persistentConfiguration(let error):
+            configurationPresentation(error)
         case .internalFailure:
             CLIErrorPresentation(
                 title: "Command failed",
@@ -135,6 +137,34 @@ extension CLIError {
                 exitCode: exitCode
             )
         }
+    }
+
+    private func configurationPresentation(
+        _ error: ConfigurationStoreError
+    ) -> CLIErrorPresentation {
+        let title: String
+        let resource: String
+        switch error {
+        case .readFailed(let path):
+            title = "Configuration could not be read"
+            resource = path
+        case .writeFailed(let path):
+            title = "Configuration could not be written"
+            resource = path
+        case .resetFailed(let path):
+            title = "Configuration could not be reset"
+            resource = path
+        }
+        return CLIErrorPresentation(
+            title: title,
+            explanation: "Owly could not update the persistent configuration safely.",
+            resource: resource,
+            suggestions: [
+                "Check that the configuration directory is writable.",
+                "Run 'owly config path' to inspect the configured location.",
+            ],
+            exitCode: exitCode
+        )
     }
 
     private func validationInputPresentation(

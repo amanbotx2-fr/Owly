@@ -40,17 +40,27 @@ public struct CLIConfiguration: Codable, Equatable, Hashable, Sendable {
     /// Whether machine-readable output should use human-friendly indentation.
     public let prettyPrinted: Bool
 
+    /// The configured internal logging threshold.
+    public let logLevel: LogLevel
+
+    /// Whether structured internal logs include ISO 8601 timestamps.
+    public let timestamps: Bool
+
     /// Creates immutable command presentation configuration.
     public init(
         outputFormat: OutputFormat = .terminal,
         colorMode: ColorMode = .automatic,
         verbosity: Verbosity = .normal,
-        prettyPrinted: Bool = false
+        prettyPrinted: Bool = false,
+        logLevel: LogLevel = .error,
+        timestamps: Bool = false
     ) {
         self.outputFormat = outputFormat
         self.colorMode = colorMode
         self.verbosity = verbosity
         self.prettyPrinted = prettyPrinted
+        self.logLevel = logLevel
+        self.timestamps = timestamps
     }
 }
 
@@ -104,7 +114,9 @@ struct GlobalOptions: ParsableArguments {
             outputFormat: outputFormat,
             colorMode: noColor ? .never : color ?? defaults.colorMode,
             verbosity: verbosity,
-            prettyPrinted: pretty || defaults.prettyPrinted
+            prettyPrinted: pretty || defaults.prettyPrinted,
+            logLevel: defaults.logLevel,
+            timestamps: defaults.timestamps
         )
     }
 }
