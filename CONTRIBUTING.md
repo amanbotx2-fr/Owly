@@ -77,6 +77,7 @@ swift package resolve
 │   ├── StorageCLITests/
 │   └── Performance/
 ├── Resources/rules/
+├── examples/
 ├── Formula/
 ├── Scripts/
 └── docs/
@@ -90,6 +91,7 @@ swift package resolve
 | `Tests/StorageCLITests` | Commands, output snapshots, errors, configuration, and presentation |
 | `Tests/Performance` | Deterministic synthetic performance fixtures and regression checks |
 | `Resources/rules` | Bundled declarative knowledge files |
+| `examples` | Deterministic, privacy-safe report and terminal artifacts |
 | `docs` | Architecture, authoring guides, schemas, UX, release, and performance documentation |
 | `Scripts` | Release artifact, installation, smoke, and validation automation |
 | `Formula` | Homebrew source formula |
@@ -166,6 +168,7 @@ swift format lint --recursive --strict Sources Tests Package.swift
 swiftlint lint --strict
 swift build
 swift test
+Scripts/validate-release-readiness.sh
 ```
 
 ### 7. Review the diff
@@ -179,6 +182,10 @@ git status --short
 
 Confirm that generated files, local reports, fixture paths, credentials, and unrelated edits are
 not included.
+
+The release-readiness command is the authoritative pre-merge gate for release-bound work. It also
+checks public symbol graphs, documentation links, rule resources, benchmarks, whitespace, and
+implementation markers. See [Continuous Integration](docs/CI.md) for local and CI parity.
 
 ## Formatting
 

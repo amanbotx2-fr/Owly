@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-08-02
+
 ### Added
 
 - Schema version 2 rule metadata with display name, content version, author, macOS compatibility,
@@ -133,6 +135,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A repository documentation index, expanded contribution workflow and rule review process,
   subsystem architecture diagrams, README extension navigation, and future illustration
   placeholders for third-party authoring workflows.
+- A deterministic release-readiness pipeline covering debug and release builds, tests, lint,
+  formatting, public symbol graphs, Markdown links, JSON rule resources, duplicate identifiers and
+  paths, benchmarks, whitespace, and implementation markers.
+- A canonical v2 release guide, CI reference, deterministic example reports, five screenshot slots,
+  GitHub issue and pull-request templates, support guidance, and a project Code of Conduct.
 
 ### Improved
 
@@ -158,6 +165,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `StorageEngine` now prepares and caches its merged rule registry at initialization, limiting
   custom-rule filesystem work to startup while leaving scan-time matching and JSON output
   unchanged.
+- Release packaging now derives versions consistently, includes all community files in source
+  archives, validates the correct public version constant, and uses version-independent installer
+  and smoke-test logic.
+
+### Breaking Changes
+
+- None. Existing command names, exit codes, rule matching, and version-one JSON schemas remain
+  compatible.
 
 ## [1.0.0] - 2026-07-29
 
@@ -201,5 +216,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - None. This is the first stable public release.
 
-[Unreleased]: https://github.com/amanbotx2-fr/Owly/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/amanbotx2-fr/Owly/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/amanbotx2-fr/Owly/releases/tag/v2.0.0
 [1.0.0]: https://github.com/amanbotx2-fr/Owly/releases/tag/v1.0.0

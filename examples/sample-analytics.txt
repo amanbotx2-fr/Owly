@@ -1,0 +1,38 @@
+Owly Storage Intelligence Summary
+
+Applications Detected
+  Docker Desktop
+  Google Chrome
+  Xcode
+
+Recognition
+  Recognized applications    3
+  Unique matched rules      12
+  Rule matches             960
+  Recognized nodes         960
+  Unknown nodes             40
+  Coverage              96.00%
+
+Recommendation Summary
+  Safe      5.00 GiB
+  Review    8.25 GiB
+  Keep      2.75 GiB
+  Unknown   1.00 GiB
+
+Top Applications by Storage
+  Xcode            8.00 GiB
+  Docker Desktop   5.00 GiB
+  Google Chrome    3.00 GiB
+
+Largest Recoverable Applications
+  Xcode            3.00 GiB
+  Google Chrome    1.25 GiB
+  Docker Desktop  768.00 MiB
+
+Most Common Rule Matches
+  chrome-profile-data       320 matches
+  xcode-derived-data        240 matches
+  docker-engine-storage     180 matches
+  chrome-cache              120 matches
+  xcode-archives             60 matches
+  docker-buildkit-cache      40 matches

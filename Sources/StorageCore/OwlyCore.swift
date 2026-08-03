@@ -4,5 +4,5 @@ public enum OwlyCore {
     public static let productName = "Owly"
 
     /// The semantic application version used by interfaces and Rule Pack compatibility checks.
-    public static let version = "1.0.0"
+    public static let version = "2.0.0"
 }

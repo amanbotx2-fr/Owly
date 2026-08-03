@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/amanbotx2-fr/Owly/security/advisories/new
+    about: Report cleanup-safety and security issues privately.
+  - name: Support guide
+    url: https://github.com/amanbotx2-fr/Owly/blob/main/SUPPORT.md
+    about: Review troubleshooting and diagnostic guidance before opening an issue.

@@ -1,0 +1,53 @@
+name: Feature request
+description: Propose a focused improvement that preserves Owly's safety and determinism.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Owly favors deterministic, offline, explainable behavior. Describe the user problem before proposing an implementation.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is difficult today, and who encounters it?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: Describe observable behavior without assuming an architecture.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Include existing commands, Custom Rules, Rule Packs, or documentation workarounds.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - CLI experience
+        - Rules and Rule Packs
+        - Reporting
+        - Configuration
+        - Performance
+        - Documentation
+        - Release engineering
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: contracts
+    attributes:
+      label: Compatibility
+      options:
+        - label: The proposal can remain deterministic and offline.
+          required: true
+        - label: I identified any command, JSON schema, exit-code, safety, or performance impact.
+          required: true

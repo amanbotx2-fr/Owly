@@ -96,7 +96,7 @@ final class HTMLReportRendererTests: XCTestCase {
     func testHTMLMatchesDeterministicSnapshot() throws {
         let output = try render()
 
-        XCTAssertEqual(stableChecksum(output), 8_342_409_480_825_796_953)
+        XCTAssertEqual(stableChecksum(output), 9_335_714_723_329_117_480)
     }
 
     private func render() throws -> String {

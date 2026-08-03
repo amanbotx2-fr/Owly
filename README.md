@@ -5,6 +5,7 @@
 **A deterministic, developer-first macOS storage intelligence CLI.**
 
 [![Release](https://img.shields.io/github/v/release/amanbotx2-fr/Owly?display_name=tag&sort=semver&style=flat-square)](https://github.com/amanbotx2-fr/Owly/releases/latest)
+[![v2 readiness](https://img.shields.io/badge/v2.0.0-release%20candidate-2563eb?style=flat-square)](docs/RELEASE.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/amanbotx2-fr/Owly/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/tests-600%20passing-2ea44f?style=flat-square)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white&style=flat-square)](https://www.swift.org/)
@@ -16,9 +17,11 @@
 [Quick start](#quick-start) ·
 [Commands](#command-reference) ·
 [Documentation](docs/README.md) ·
+[Examples](examples/README.md) ·
 [Extend](#extend-owly) ·
 [Safety](#safety) ·
 [Architecture](#architecture) ·
+[Release](docs/RELEASE.md) ·
 [Contributing](#contributing)
 
 </div>
@@ -50,6 +53,21 @@ Owly is designed for developers, system administrators, technical support teams,
 and macOS users who want an inspectable alternative to opaque cleanup utilities.
 Analysis stays local, output is reproducible, and every destructive action requires
 an explicit request.
+
+## Release status
+
+Owly v2.0.0 is release-ready at the repository level. Version metadata, packaging, community
+templates, deterministic examples, native CI definitions, and the offline readiness pipeline are
+prepared. Publishing the stable tag, GitHub assets, and Homebrew archive remains a
+maintainer-controlled release action.
+
+Run the same gate used by CI:
+
+```bash
+Scripts/validate-release-readiness.sh
+```
+
+See the [Release Guide](docs/RELEASE.md) for the evidence required before publication.
 
 ## Why Owly?
 
@@ -111,6 +129,8 @@ architecture document, JSON schema, performance reference, and release procedure
 | Publish an installable rules collection | [Rule Pack Author Guide](docs/RULE_PACKS.md) |
 | Integrate JSON output | [Command output schemas](docs/README.md#command-output-schemas) |
 | Contribute code or documentation | [Contributing](CONTRIBUTING.md) |
+| Review deterministic sample artifacts | [Examples](examples/README.md) |
+| Prepare or verify a release | [Release Guide](docs/RELEASE.md) and [CI](docs/CI.md) |
 
 ## Screenshots
 
@@ -153,6 +173,24 @@ ASCII diagrams that render in terminals, forks, and offline checkouts.
 | Rule source and merge precedence | [Custom Rule loading flow](docs/CUSTOM_RULES.md#loading-flow) |
 | Rule Pack validation and distribution | [Rule Pack architecture](docs/ARCHITECTURE.md#rule-packs) |
 
+### Owly v2 release screenshot slots
+
+These privacy-safe SVG placeholders reserve consistent 16:9 layouts for final release captures.
+They are intentionally labeled as placeholders and must be replaced only with sanitized output.
+
+| Scan | Applications |
+| --- | --- |
+| ![Owly v2 scan screenshot placeholder](docs/screenshots/v2-scan-placeholder.svg) | ![Owly v2 applications screenshot placeholder](docs/screenshots/v2-applications-placeholder.svg) |
+
+| Explain | Report |
+| --- | --- |
+| ![Owly v2 explain screenshot placeholder](docs/screenshots/v2-explain-placeholder.svg) | ![Owly v2 report screenshot placeholder](docs/screenshots/v2-report-placeholder.svg) |
+
+![Owly v2 standalone HTML report screenshot placeholder](docs/screenshots/v2-html-report-placeholder.svg)
+
+Capture requirements and replacement steps are documented in
+[Screenshot Sources](docs/screenshots/README.md).
+
 ## Installation
 
 ### Requirements
@@ -165,7 +203,7 @@ ASCII diagrams that render in terminals, forks, and offline checkouts.
 | Package manager | Swift Package Manager |
 | Homebrew | Homebrew 6 or later recommended |
 
-Owly does not support Linux or Windows in v1. Its scanner and terminal behavior
+Owly does not support Linux or Windows in v2. Its scanner and terminal behavior
 are intentionally designed and tested for macOS.
 
 ### Homebrew
@@ -212,11 +250,11 @@ Download the archive appropriate for your Mac from
 checksum, and install the binary:
 
 ```bash
-curl -LO https://github.com/amanbotx2-fr/Owly/releases/download/v1.0.0/owly-1.0.0-universal-apple-darwin.tar.gz
-curl -LO https://github.com/amanbotx2-fr/Owly/releases/download/v1.0.0/SHA256SUMS
-grep 'owly-1.0.0-universal-apple-darwin.tar.gz' SHA256SUMS | shasum -a 256 -c -
-tar -xzf owly-1.0.0-universal-apple-darwin.tar.gz
-cd owly-1.0.0
+curl -LO https://github.com/amanbotx2-fr/Owly/releases/download/v2.0.0/owly-2.0.0-universal-apple-darwin.tar.gz
+curl -LO https://github.com/amanbotx2-fr/Owly/releases/download/v2.0.0/SHA256SUMS
+grep 'owly-2.0.0-universal-apple-darwin.tar.gz' SHA256SUMS | shasum -a 256 -c -
+tar -xzf owly-2.0.0-universal-apple-darwin.tar.gz
+cd owly-2.0.0
 sudo ./install.sh
 owly --version
 ```
@@ -284,7 +322,17 @@ owly search cache
 Search analyzes the current directory once and filters that immutable result. It
 does not perform a second filesystem search.
 
-### 5. Preview safe cleanup
+### 5. Attribute storage to applications
+
+```bash
+owly applications
+owly applications xcode
+```
+
+Attribution groups completed analysis by rule-authored application metadata. It performs no second
+scan or rule-matching pass.
+
+### 6. Preview safe cleanup
 
 ```bash
 owly clean --dry-run
@@ -293,7 +341,7 @@ owly clean --dry-run
 `clean` operates on the current directory. Dry-run is the default even when the
 flag is omitted.
 
-### 6. Generate a report
+### 7. Generate a report
 
 ```bash
 owly report --markdown --output owly-report.md
@@ -464,7 +512,7 @@ owly clean [--dry-run | --apply]
 ```
 
 `clean` analyzes the current working directory. It accepts only the `safe`
-recommendation class in v1.
+recommendation class under the current cleanup contract.
 
 Examples:
 
@@ -985,7 +1033,7 @@ The current pattern engine supports:
 - directory prefixes with component-boundary matching.
 
 It intentionally does not infer rules from filesystem behavior. Glob, regex, and
-plugin matching are not part of the v1 contract.
+plugin matching are not part of the v2 contract.
 
 Classification coverage depends on the active registry. A path without a matching, validated rule
 is reported as unknown. See the [Rule Authoring Guide](docs/RULE_AUTHORING.md) for design and
@@ -1358,7 +1406,7 @@ out to `du` or another process.
 the filesystem.
 
 A candidate qualifies only when its analysis is internally consistent with a safe
-operation. In v1 that includes:
+operation. Under the current contract that includes:
 
 - recommendation is `Safe to clean`;
 - deletion safety is true;
@@ -1740,15 +1788,16 @@ Scripts/build-release.sh
 
 Archives and checksums are written to `.build/release-artifacts`.
 
-### Run the release validation suite
+### Run the release-readiness suite
 
 ```bash
-Scripts/validate-release.sh
+Scripts/validate-release-readiness.sh
 ```
 
-Release validation covers debug and release builds, all tests, linting,
-formatting, symbol graphs, architecture checks, artifact checksums, Homebrew
-formula auditing, sanitizers, leak checks, and command smoke tests.
+Release readiness covers debug and release builds, all tests, linting, formatting, symbol graphs,
+Markdown links, JSON rules, duplicate identifiers and paths, benchmarks, whitespace, and
+implementation markers. Artifact, Homebrew, native-platform, sanitizer, and leak checks remain
+explicit publication gates in the [Release Guide](docs/RELEASE.md).
 
 ## Testing
 
@@ -1764,17 +1813,20 @@ Owly's current main-branch validation suite contains 600 automated tests.
 | Concurrency tests | Cancellation, progress, thread safety, and selected Thread Sanitizer cases |
 | Release smoke tests | Universal, Apple Silicon, Intel, archive, and installed-command checks |
 
-The v1.0.0 release validation completed:
+The v2.0.0 repository readiness validation covers:
 
-- all 357 tests with zero failures;
-- native Apple Silicon and Intel build/test CI jobs;
-- 37 concurrency-sensitive tests under Thread Sanitizer;
-- zero reported leaks in the release smoke workflow;
-- zero compiler warnings in the validated build;
-- strict SwiftLint and swift-format checks.
+- all 600 tests, including deterministic performance fixtures;
+- native Apple Silicon and Intel CI jobs;
+- debug and release builds with compiler warnings treated as release blockers;
+- strict SwiftLint and swift-format checks;
+- public symbol graphs, documentation links, and bundled JSON resources; and
+- duplicate rule, duplicate path, whitespace, and implementation-marker audits.
+
+Published-asset, fresh Homebrew, Thread Sanitizer, and memory-leak evidence is recorded during final
+platform QA rather than claimed by the repository-only gate.
 
 Hardware- and OS-specific release validation is documented in
-[docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
+[docs/RELEASE.md](docs/RELEASE.md).
 
 ## Contributing
 
@@ -1891,8 +1943,7 @@ documentation.
 Yes. Place a supported YAML or JSON document in `~/.config/owly/rules/`, then run
 `owly rules` to verify it. Custom documents can add rules, override selected
 built-in fields, or disable built-in rules. Owly reports invalid files without
-discarding other valid custom rules. See
-[Resources/rules/README.md](Resources/rules/README.md#custom-rules).
+discarding other valid custom rules. See the [Custom Rule Guide](docs/CUSTOM_RULES.md).
 
 ### Why does `search` analyze the current directory?
 
@@ -1902,7 +1953,7 @@ the command.
 
 ### Why does `clean` not accept a path argument?
 
-The v1 cleanup contract operates on the current working directory so planning,
+The cleanup contract operates on the current working directory so planning,
 reanalysis, and apply-time revalidation share one unambiguous root.
 
 ### Are reports stable across runs?
@@ -1913,10 +1964,10 @@ change the underlying analysis.
 
 ### How do I report a bug?
 
-Open a [GitHub issue](https://github.com/amanbotx2-fr/Owly/issues) with the command,
-expected result, actual result, Owly version, macOS version, architecture, and a
-minimal sanitized reproduction. Use the private security process for
-vulnerabilities.
+Open a [bug report](https://github.com/amanbotx2-fr/Owly/issues/new?template=bug_report.yml) with the
+command, expected result, actual result, Owly version, macOS version, architecture, and a minimal
+sanitized reproduction. Read [SUPPORT.md](SUPPORT.md) first, and use the private security process
+for vulnerabilities.
 
 ## Acknowledgements
 

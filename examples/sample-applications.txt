@@ -1,0 +1,40 @@
+Owly Applications
+✓ 3 applications detected
+
+Applications Detected
+
+Xcode
+  Total        8.00 GiB
+  Recoverable  3.00 GiB
+  Coverage     100.00%
+
+────────────────────────────────────────
+
+Docker Desktop
+  Total        5.00 GiB
+  Recoverable  768.00 MiB
+  Coverage     100.00%
+
+────────────────────────────────────────
+
+Google Chrome
+  Total        3.00 GiB
+  Recoverable  1.25 GiB
+  Coverage     100.00%
+
+Detail example: owly applications xcode
+
+Xcode
+  Total        8.00 GiB
+  Recoverable  3.00 GiB
+  Matched rules  3
+
+Breakdown
+  Archives        4.00 GiB
+  Derived Data    3.00 GiB
+  User Data       1.00 GiB
+
+Rules
+  xcode-archives
+  xcode-derived-data
+  xcode-managed-data

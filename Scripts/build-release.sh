@@ -15,14 +15,14 @@ package_config="${build_root}/swiftpm-config"
 package_security="${build_root}/swiftpm-security"
 fixed_timestamp="202601010000.00"
 
-if [[ "${release_version}" != "1.0.0" ]]; then
-    echo "Unsupported release version: ${release_version}" >&2
+if [[ ! "${release_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "VERSION is not a stable semantic version: ${release_version}" >&2
     exit 65
 fi
 
 if ! grep -F "public static let version = \"${release_version}\"" \
-    "${repository_root}/Sources/StorageCLI/App/OwlyCLI.swift" >/dev/null; then
-    echo "VERSION and OwlyCLI.version do not match." >&2
+    "${repository_root}/Sources/StorageCore/OwlyCore.swift" >/dev/null; then
+    echo "VERSION and OwlyCore.version do not match." >&2
     exit 65
 fi
 
@@ -104,12 +104,13 @@ prepare_source_stage() {
     local destination="${stage_root}/source/${release_name}"
 
     mkdir -p "${destination}"
-    for path in Sources Tests Resources docs Scripts Formula .github; do
+    for path in Sources Tests Resources docs examples Scripts Formula .github; do
         ditto "${repository_root}/${path}" "${destination}/${path}"
     done
     for file in \
-        Package.swift Package.resolved README.md CHANGELOG.md CONTRIBUTING.md \
-        SECURITY.md LICENSE VERSION .gitignore .swift-format .swiftlint.yml; do
+        Package.swift Package.resolved README.md PRODUCT.md CHANGELOG.md CONTRIBUTING.md \
+        SECURITY.md SUPPORT.md CODE_OF_CONDUCT.md LICENSE VERSION .gitignore \
+        .swift-format .swiftlint.yml; do
         cp "${repository_root}/${file}" "${destination}/${file}"
     done
 }

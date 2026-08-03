@@ -12,6 +12,8 @@ fi
 binary_input=$1
 binary_directory=$(CDPATH='' cd -- "$(dirname -- "${binary_input}")" && pwd)
 binary="${binary_directory}/$(basename -- "${binary_input}")"
+repository_root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+expected_version=${OWLY_EXPECTED_VERSION:-$(tr -d '[:space:]' <"${repository_root}/VERSION")}
 
 if [ ! -x "${binary}" ]; then
     echo "Owly smoke test requires an executable binary: ${binary}" >&2
@@ -32,7 +34,7 @@ mkdir -p "${fixture_root}/project/cache" "${fixture_root}/project/reports"
 printf 'deterministic fixture\n' >"${fixture_root}/project/README.txt"
 printf 'cached fixture\n' >"${fixture_root}/project/cache/item.cache"
 
-"${binary}" --version | grep -F "1.0.0" >/dev/null
+test "$("${binary}" --version)" = "${expected_version}"
 "${binary}" --help | grep -F "USAGE:" >/dev/null
 "${binary}" scan "${fixture_root}/project" --json | grep -F '"schemaVersion":1' >/dev/null
 "${binary}" doctor "${fixture_root}/project" --json | grep -F '"schemaVersion":1' >/dev/null
@@ -49,8 +51,8 @@ printf 'cached fixture\n' >"${fixture_root}/project/cache/item.cache"
 )
 
 "${binary}" rules --json | grep -F '"command":"rules"' >/dev/null
-"${binary}" config --json | grep -F '"command":"config"' >/dev/null
-"${binary}" version --json | grep -F '"version":"1.0.0"' >/dev/null
+"${binary}" config show --json | grep -F '"command":"config show"' >/dev/null
+"${binary}" version --json | grep -F "\"version\":\"${expected_version}\"" >/dev/null
 
 set +e
 "${binary}" scan "${fixture_root}/missing" --json >/dev/null 2>&1

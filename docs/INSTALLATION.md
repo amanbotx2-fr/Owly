@@ -1,6 +1,6 @@
 # Installing Owly
 
-Owly 1.0.0 supports macOS 13 or newer on Apple Silicon and 64-bit Intel Macs.
+Owly 2.0.0 supports macOS 13 or newer on Apple Silicon and 64-bit Intel Macs.
 
 ## Homebrew
 
@@ -33,19 +33,19 @@ brew untap amanbotx2-fr/owly
 
 ## Release archives
 
-Choose one archive from the [v1.0.0 release](https://github.com/amanbotx2-fr/Owly/releases/tag/v1.0.0):
+Choose one archive from the [v2.0.0 release](https://github.com/amanbotx2-fr/Owly/releases/tag/v2.0.0):
 
 | Archive | Architecture |
 | --- | --- |
-| `owly-1.0.0-universal-apple-darwin.tar.gz` | Apple Silicon and Intel |
-| `owly-1.0.0-arm64-apple-darwin.tar.gz` | Apple Silicon |
-| `owly-1.0.0-x86_64-apple-darwin.tar.gz` | Intel |
-| `owly-1.0.0-source.tar.gz` | Portable source package |
+| `owly-2.0.0-universal-apple-darwin.tar.gz` | Apple Silicon and Intel |
+| `owly-2.0.0-arm64-apple-darwin.tar.gz` | Apple Silicon |
+| `owly-2.0.0-x86_64-apple-darwin.tar.gz` | Intel |
+| `owly-2.0.0-source.tar.gz` | Portable source package |
 
 Verify the download before extracting:
 
 ```bash
-curl -LO https://github.com/amanbotx2-fr/Owly/releases/download/v1.0.0/SHA256SUMS
+curl -LO https://github.com/amanbotx2-fr/Owly/releases/download/v2.0.0/SHA256SUMS
 grep 'universal-apple-darwin' SHA256SUMS | shasum -a 256 -c -
 ```
 
@@ -88,7 +88,7 @@ Review both explicit paths before running removal commands.
 Source builds require Swift 6:
 
 ```bash
-git clone --branch v1.0.0 https://github.com/amanbotx2-fr/Owly.git
+git clone --branch v2.0.0 https://github.com/amanbotx2-fr/Owly.git
 cd Owly
 swift package resolve
 swift build -c release

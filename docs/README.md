@@ -29,6 +29,7 @@ release.
 | [HTML Report](HTML_REPORT.md) | Standalone report command, themes, embedded assets, charts, search, print, and accessibility |
 | [Feature Reference](features_cli.md) | Detailed command and capability reference |
 | [Screenshot Sources](screenshots/README.md) | Privacy-safe README image sources and rendering instructions |
+| [Deterministic Examples](../examples/README.md) | Sanitized Markdown, HTML, CSV, applications, explain, and analytics output |
 
 ## Architecture and engineering
 
@@ -39,6 +40,8 @@ release.
 | [Project Plan](PLAN.md) | Original phased architecture plan and design intent |
 | [Contributing](../CONTRIBUTING.md) | Repository workflow, formatting, lint, tests, rule review, performance, and commits |
 | [Security](../SECURITY.md) | Supported versions and responsible disclosure |
+| [Support](../SUPPORT.md) | Issue routing, diagnostics, privacy guidance, and support boundaries |
+| [Code of Conduct](../CODE_OF_CONDUCT.md) | Community expectations and enforcement |
 
 ## Command output schemas
 
@@ -62,8 +65,11 @@ document's `schemaVersion` and should not parse terminal output.
 
 | Document | Purpose |
 | --- | --- |
-| [Releasing](RELEASING.md) | Release preparation, artifacts, tags, and publication workflow |
-| [Release Checklist](RELEASE_CHECKLIST.md) | Platform, Homebrew, artifact, test, and manual validation gates |
+| [Release Guide](RELEASE.md) | Canonical version, validation, packaging, installation, Homebrew, publication, and QA checklist |
+| [Continuous Integration](CI.md) | Native architecture matrix, offline boundaries, release workflow, and local parity |
+| [Releasing compatibility link](RELEASING.md) | Pointer retained for older contributor links |
+| [Release Checklist compatibility link](RELEASE_CHECKLIST.md) | Pointer retained for older contributor links |
+| [v2.0.0 Release Notes](releases/v2.0.0.md) | Knowledge platform, reports, configuration, compatibility, and verification |
 | [v1.0.0 Release Notes](releases/v1.0.0.md) | First stable release highlights and installation |
 | [Changelog](../CHANGELOG.md) | Versioned project changes following Keep a Changelog |
 

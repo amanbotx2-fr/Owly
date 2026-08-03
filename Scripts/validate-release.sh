@@ -56,6 +56,12 @@ mkdir -p "${source_destination}"
 tar -xzf "${artifact_root}/${release_name}-source.tar.gz" -C "${source_destination}"
 test -f "${source_destination}/${release_name}/Package.swift"
 test -f "${source_destination}/${release_name}/LICENSE"
+test -f "${source_destination}/${release_name}/SECURITY.md"
+test -f "${source_destination}/${release_name}/SUPPORT.md"
+test -f "${source_destination}/${release_name}/CODE_OF_CONDUCT.md"
+test -f "${source_destination}/${release_name}/docs/RELEASE.md"
+test -f "${source_destination}/${release_name}/examples/sample-report.html"
+test -x "${source_destination}/${release_name}/Scripts/validate-release-readiness.sh"
 
 formula_sha=$(sed -n 's/^[[:space:]]*sha256 "\([[:xdigit:]]*\)"/\1/p' \
     "${repository_root}/Formula/owly.rb")

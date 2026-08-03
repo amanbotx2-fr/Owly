@@ -6,7 +6,7 @@ on:
       tag:
         description: Existing stable tag to publish
         required: true
-        default: v1.0.0
+        default: v2.0.0
         type: string
 
 permissions:
@@ -37,11 +37,11 @@ jobs:
           test "$(uname -m)" = "${{ matrix.architecture }}"
           swift --version
 
-      - name: Build release
-        run: swift build --configuration release
+      - name: Install SwiftLint
+        run: brew install swiftlint
 
-      - name: Run release tests
-        run: swift test --configuration release
+      - name: Run release-readiness validation
+        run: Scripts/validate-release-readiness.sh
 
       - name: Run command smoke test
         run: Scripts/smoke-test.sh .build/release/owly
@@ -82,9 +82,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          release_version="${{ inputs.tag }}"
+          release_version="${release_version#v}"
           gh release edit "${{ inputs.tag }}" \
             --repo "${{ github.repository }}" \
-            --title "Owly 1.0.0" \
-            --notes-file docs/releases/v1.0.0.md \
+            --title "Owly ${release_version}" \
+            --notes-file "docs/releases/v${release_version}.md" \
             --draft=false \
             --latest

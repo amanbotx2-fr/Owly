@@ -27,11 +27,11 @@ final class OwlyCLITests: XCTestCase {
             ])
         }
 
-        XCTAssertEqual(terminal, CLIExecution(exitCode: .success, output: "Owly 1.0.0"))
+        XCTAssertEqual(terminal, CLIExecution(exitCode: .success, output: "Owly 2.0.0"))
         XCTAssertEqual(json.exitCode, .success)
         XCTAssertEqual(
             json.output,
-            #"{"fields":{"command":"version","version":"1.0.0"},"message":"Owly 1.0.0","status":"success"}"#
+            #"{"fields":{"command":"version","version":"2.0.0"},"message":"Owly 2.0.0","status":"success"}"#
         )
     }
 
@@ -46,7 +46,7 @@ final class OwlyCLITests: XCTestCase {
 
         XCTAssertEqual(
             root,
-            CLIExecution(exitCode: .success, output: "1.0.0")
+            CLIExecution(exitCode: .success, output: "2.0.0")
         )
         XCTAssertEqual(subcommand, root)
     }
