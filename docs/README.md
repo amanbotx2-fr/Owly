@@ -68,7 +68,7 @@ document's `schemaVersion` and should not parse terminal output.
 | [Release Guide](RELEASE.md) | Canonical version, validation, packaging, installation, Homebrew, publication, and QA checklist |
 | [Continuous Integration](CI.md) | Native architecture matrix, offline boundaries, release workflow, and local parity |
 | [Releasing compatibility link](RELEASING.md) | Pointer retained for older contributor links |
-| [Release Checklist compatibility link](RELEASE_CHECKLIST.md) | Pointer retained for older contributor links |
+| [v2.0.0 Publication Checklist](RELEASE_CHECKLIST.md) | Ordered tag, asset, checksum, publication, Homebrew, screenshot, and announcement runbook |
 | [v2.0.0 Release Notes](releases/v2.0.0.md) | Knowledge platform, reports, configuration, compatibility, and verification |
 | [v1.0.0 Release Notes](releases/v1.0.0.md) | First stable release highlights and installation |
 | [Changelog](../CHANGELOG.md) | Versioned project changes following Keep a Changelog |

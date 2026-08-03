@@ -5,7 +5,7 @@
 **A deterministic, developer-first macOS storage intelligence CLI.**
 
 [![Release](https://img.shields.io/github/v/release/amanbotx2-fr/Owly?display_name=tag&sort=semver&style=flat-square)](https://github.com/amanbotx2-fr/Owly/releases/latest)
-[![v2 readiness](https://img.shields.io/badge/v2.0.0-release%20candidate-2563eb?style=flat-square)](docs/RELEASE.md)
+[![v2 readiness](https://img.shields.io/badge/v2.0.0-ready%20to%20publish-16803c?style=flat-square)](docs/RELEASE_CHECKLIST.md)
 [![CI](https://img.shields.io/github/actions/workflow/status/amanbotx2-fr/Owly/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
 [![Tests](https://img.shields.io/badge/tests-600%20passing-2ea44f?style=flat-square)](https://github.com/amanbotx2-fr/Owly/actions/workflows/ci.yml)
 [![Swift](https://img.shields.io/badge/Swift-6-F05138?logo=swift&logoColor=white&style=flat-square)](https://www.swift.org/)
@@ -56,10 +56,9 @@ an explicit request.
 
 ## Release status
 
-Owly v2.0.0 is release-ready at the repository level. Version metadata, packaging, community
+Owly v2.0.0 is ready for public publication. Version metadata, packaging, checksums, community
 templates, deterministic examples, native CI definitions, and the offline readiness pipeline are
-prepared. Publishing the stable tag, GitHub assets, and Homebrew archive remains a
-maintainer-controlled release action.
+prepared. The remaining steps are maintainer-controlled tag, GitHub Release, and Homebrew actions.
 
 Run the same gate used by CI:
 
@@ -161,35 +160,33 @@ engine.
 Cleanup begins as a plan. Reporting is a read-only projection over analysis data
 and never rescans, reclassifies, or executes cleanup.
 
-### Extension illustration placeholders
+### Extension architecture diagrams
 
-The repository reserves the following privacy-safe documentation assets for future contributor
-illustrations. Until those assets are produced, the corresponding guides use source-controlled
-ASCII diagrams that render in terminals, forks, and offline checkouts.
+The extension guides use source-controlled ASCII diagrams that render consistently in terminals,
+forks, and offline checkouts.
 
-| Planned illustration | Canonical text alternative |
+| Workflow | Canonical diagram |
 | --- | --- |
 | Rule authoring lifecycle | [Rule lifecycle diagram](docs/RULE_AUTHORING.md#rule-lifecycle) |
 | Rule source and merge precedence | [Custom Rule loading flow](docs/CUSTOM_RULES.md#loading-flow) |
 | Rule Pack validation and distribution | [Rule Pack architecture](docs/ARCHITECTURE.md#rule-packs) |
 
-### Owly v2 release screenshot slots
+### Owly v2 release gallery
 
-These privacy-safe SVG placeholders reserve consistent 16:9 layouts for final release captures.
-They are intentionally labeled as placeholders and must be replaced only with sanitized output.
+These privacy-safe SVG compositions use the deterministic fixture under [`examples/`](examples/).
+They contain no personal paths, runtime credentials, or live storage data.
 
 | Scan | Applications |
 | --- | --- |
-| ![Owly v2 scan screenshot placeholder](docs/screenshots/v2-scan-placeholder.svg) | ![Owly v2 applications screenshot placeholder](docs/screenshots/v2-applications-placeholder.svg) |
+| ![Owly v2 scan summary](docs/screenshots/v2-scan.svg) | ![Owly v2 application attribution](docs/screenshots/v2-applications.svg) |
 
 | Explain | Report |
 | --- | --- |
-| ![Owly v2 explain screenshot placeholder](docs/screenshots/v2-explain-placeholder.svg) | ![Owly v2 report screenshot placeholder](docs/screenshots/v2-report-placeholder.svg) |
+| ![Owly v2 explanation](docs/screenshots/v2-explain.svg) | ![Owly v2 report generation](docs/screenshots/v2-report.svg) |
 
-![Owly v2 standalone HTML report screenshot placeholder](docs/screenshots/v2-html-report-placeholder.svg)
+![Owly v2 standalone HTML report](docs/screenshots/v2-html-report.svg)
 
-Capture requirements and replacement steps are documented in
-[Screenshot Sources](docs/screenshots/README.md).
+Asset provenance and privacy requirements are documented in [Screenshot Sources](docs/screenshots/README.md).
 
 ## Installation
 

@@ -46,8 +46,9 @@ The manually dispatched `Release` workflow accepts an existing stable tag. It:
 5. creates GitHub build-provenance attestations; and
 6. publishes the draft only after every required job succeeds.
 
-Publication credentials are limited to the publish job. Normal CI has read-only repository
-permissions.
+Publication credentials are limited to the publish job. Its `attestations`, `artifact-metadata`,
+`contents`, and `id-token` write permissions are the minimum set used by artifact attestation and
+release publication. Normal CI has read-only repository permissions.
 
 ## Determinism
 

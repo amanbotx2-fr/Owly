@@ -1,6 +1,6 @@
 # Owly Architecture
 
-Version: 1.0
+Owly version: 2.0.0
 
 ---
 

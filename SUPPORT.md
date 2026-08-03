@@ -46,7 +46,7 @@ Owly output can contain usernames, application names, mounted-volume names, and 
 Before posting output:
 
 - replace your username with `developer`;
-- replace organization and project names with neutral placeholders;
+- replace organization and project names with neutral example names;
 - remove credentials, tokens, cookies, and configuration contents;
 - do not attach a complete home-directory report unless every path has been reviewed; and
 - prefer deterministic fixtures such as those under [`examples/`](examples/).

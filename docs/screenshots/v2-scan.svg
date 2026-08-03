@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title description">
+  <title id="title">Owly v2 scan summary</title>
+  <desc id="description">A deterministic terminal composition showing a completed Owly scan with storage, coverage, and application totals.</desc>
+  <rect width="1200" height="675" rx="24" fill="#101419"/>
+  <rect x="48" y="48" width="1104" height="579" rx="16" fill="#181e25" stroke="#303844" stroke-width="2"/>
+  <circle cx="82" cy="82" r="7" fill="#ff5f57"/><circle cx="106" cy="82" r="7" fill="#febc2e"/><circle cx="130" cy="82" r="7" fill="#28c840"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19">
+    <text x="84" y="142" fill="#a9b2bf">$ owly scan ~/Library</text>
+    <text x="84" y="194" fill="#78b7ff" font-size="27" font-weight="700">Owly Scan</text>
+    <text x="84" y="229" fill="#58d083">✓ Analysis complete</text>
+    <text x="84" y="286" fill="#edf2f7" font-weight="700">Overview</text>
+    <text x="84" y="320" fill="#a9b2bf">Path</text><text x="250" y="320" fill="#edf2f7">/Users/developer/Library</text>
+    <text x="84" y="354" fill="#a9b2bf">Logical size</text><text x="250" y="354" fill="#edf2f7">17.00 GiB</text>
+    <text x="84" y="388" fill="#a9b2bf">Recoverable</text><text x="250" y="388" fill="#58d083">5.00 GiB</text>
+    <text x="84" y="442" fill="#edf2f7" font-weight="700">Recognition</text>
+    <text x="84" y="476" fill="#a9b2bf">Applications</text><text x="250" y="476" fill="#edf2f7">3</text>
+    <text x="84" y="510" fill="#a9b2bf">Coverage</text><text x="250" y="510" fill="#edf2f7">96.00%</text>
+    <text x="590" y="286" fill="#edf2f7" font-weight="700">Top applications</text>
+    <text x="590" y="330" fill="#edf2f7">Xcode</text><text x="1000" y="330" fill="#a9b2bf" text-anchor="end">8.00 GiB</text>
+    <text x="590" y="370" fill="#edf2f7">Docker Desktop</text><text x="1000" y="370" fill="#a9b2bf" text-anchor="end">5.00 GiB</text>
+    <text x="590" y="410" fill="#edf2f7">Google Chrome</text><text x="1000" y="410" fill="#a9b2bf" text-anchor="end">3.00 GiB</text>
+    <text x="590" y="476" fill="#edf2f7" font-weight="700">Recommendations</text>
+    <text x="590" y="516" fill="#58d083">Safe  5.00 GiB</text><text x="840" y="516" fill="#f2b84b">Review  8.25 GiB</text>
+  </g>
+</svg>

@@ -12,7 +12,7 @@ period, fixes are applied to `main` and included in the next candidate or stable
 | Version | Supported |
 | --- | --- |
 | 2.x | Yes |
-| 1.x | Critical fixes only until v2.0.0 is published |
+| 1.x | No |
 | Earlier versions | No |
 
 ## Report privately

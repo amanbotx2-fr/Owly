@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title description">
+  <title id="title">Owly v2 standalone HTML report</title>
+  <desc id="description">A deterministic light-theme report composition showing analyzed, recoverable, coverage, and application totals.</desc>
+  <rect width="1200" height="675" rx="24" fill="#f5f7fa"/><rect x="48" y="48" width="1104" height="579" rx="16" fill="#ffffff" stroke="#dfe4ea" stroke-width="2"/>
+  <text x="84" y="128" fill="#667085" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18">OWLY 2.0.0 · STORAGE REPORT</text>
+  <text x="84" y="194" fill="#17202a" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="46" font-weight="700">/Users/developer/Library</text>
+  <text x="84" y="232" fill="#667085" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="18">Generated 2026-01-01T00:00:00Z · deterministic fixture</text>
+  <rect x="84" y="278" width="216" height="126" rx="12" fill="#f8fafc" stroke="#dfe4ea"/><rect x="324" y="278" width="216" height="126" rx="12" fill="#f8fafc" stroke="#dfe4ea"/><rect x="564" y="278" width="216" height="126" rx="12" fill="#f8fafc" stroke="#dfe4ea"/><rect x="804" y="278" width="216" height="126" rx="12" fill="#f8fafc" stroke="#dfe4ea"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, sans-serif">
+    <text x="108" y="324" fill="#667085" font-size="17">Analyzed</text><text x="108" y="372" fill="#17202a" font-size="30" font-weight="700">17.00 GiB</text>
+    <text x="348" y="324" fill="#667085" font-size="17">Recoverable</text><text x="348" y="372" fill="#16803c" font-size="30" font-weight="700">5.00 GiB</text>
+    <text x="588" y="324" fill="#667085" font-size="17">Coverage</text><text x="588" y="372" fill="#17202a" font-size="30" font-weight="700">96.00%</text>
+    <text x="828" y="324" fill="#667085" font-size="17">Applications</text><text x="828" y="372" fill="#17202a" font-size="30" font-weight="700">3</text>
+    <text x="84" y="470" fill="#17202a" font-size="23" font-weight="700">Storage distribution</text>
+  </g>
+  <rect x="84" y="502" width="302" height="24" rx="6" fill="#16803c"/><rect x="386" y="502" width="498" height="24" fill="#d98b22"/><rect x="884" y="502" width="166" height="24" fill="#2563a6"/><rect x="1050" y="502" width="60" height="24" rx="6" fill="#737b87"/>
+  <text x="84" y="570" fill="#667085" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="17">Safe 5.00 GiB · Review 8.25 GiB · Keep 2.75 GiB · Unknown 1.00 GiB</text>
+</svg>

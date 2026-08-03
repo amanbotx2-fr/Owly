@@ -7,7 +7,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-08-02
+## [2.0.0] - 2026-08-03
 
 ### Added
 
@@ -133,8 +133,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Custom Rule additions and policy overlays, Rule Pack manifests and distribution, and every
   bundled rule-schema field and compatibility default.
 - A repository documentation index, expanded contribution workflow and rule review process,
-  subsystem architecture diagrams, README extension navigation, and future illustration
-  placeholders for third-party authoring workflows.
+  subsystem architecture diagrams, README extension navigation, and source-controlled diagrams for
+  third-party authoring workflows.
 - A deterministic release-readiness pipeline covering debug and release builds, tests, lint,
   formatting, public symbol graphs, Markdown links, JSON rule resources, duplicate identifiers and
   paths, benchmarks, whitespace, and implementation markers.

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title description">
+  <title id="title">Owly v2 report generation</title>
+  <desc id="description">A deterministic terminal composition showing Markdown, JSON, CSV, and HTML report commands.</desc>
+  <rect width="1200" height="675" rx="24" fill="#101419"/><rect x="48" y="48" width="1104" height="579" rx="16" fill="#181e25" stroke="#303844" stroke-width="2"/>
+  <circle cx="82" cy="82" r="7" fill="#ff5f57"/><circle cx="106" cy="82" r="7" fill="#febc2e"/><circle cx="130" cy="82" r="7" fill="#28c840"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19">
+    <text x="84" y="144" fill="#a9b2bf">$ owly report --markdown --output storage-report.md</text>
+    <text x="84" y="198" fill="#78b7ff" font-size="27" font-weight="700">Owly Report</text>
+    <text x="84" y="235" fill="#58d083">✓ Report written to storage-report.md</text>
+    <text x="84" y="306" fill="#edf2f7" font-weight="700">Available artifacts</text>
+    <text x="84" y="350" fill="#a9b2bf">Markdown</text><text x="280" y="350" fill="#edf2f7">GitHub-compatible human report</text>
+    <text x="84" y="392" fill="#a9b2bf">JSON</text><text x="280" y="392" fill="#edf2f7">Versioned automation contract</text>
+    <text x="84" y="434" fill="#a9b2bf">CSV</text><text x="280" y="434" fill="#edf2f7">RFC 4180 spreadsheet rows</text>
+    <text x="84" y="476" fill="#a9b2bf">HTML</text><text x="280" y="476" fill="#edf2f7">Standalone offline interactive report</text>
+    <text x="84" y="552" fill="#a9b2bf">No rescan · No rule reevaluation · No network</text>
+  </g>
+</svg>

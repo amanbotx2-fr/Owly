@@ -2,8 +2,8 @@
 
 # Owly CLI Capabilities
 
-> Version: CLI v1
-> Status: Stable v1.0.0 release
+> Version: CLI v2
+> Status: Stable v2.0.0 release
 
 ---
 

@@ -2,9 +2,9 @@
 
 # Owly CLI Development Roadmap
 
-Status: Planning
+Status: Historical baseline (completed)
 
-Version: 1.0
+Roadmap version: 1.0
 
 ---
 

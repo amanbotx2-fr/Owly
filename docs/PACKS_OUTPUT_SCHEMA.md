@@ -11,7 +11,7 @@ doctor, explain, search, clean, report, or rule-validation JSON schemas.
   "schemaVersion": 1,
   "command": "packs",
   "packsDirectory": "/Users/example/.local/share/owly/packs",
-  "currentOwlyVersion": "1.0.0",
+  "currentOwlyVersion": "2.0.0",
   "installedPacks": 1,
   "compatiblePacks": 1,
   "packRules": 2,

@@ -1,7 +1,7 @@
 # Screenshot Sources
 
 The SVG files in this directory are deterministic, privacy-safe terminal compositions for the
-Owly README. They use the exact v1 terminal vocabulary and sanitized sample paths.
+Owly README. They use the current terminal vocabulary and sanitized sample paths.
 
 PNG files are generated at 1440×900 for consistent GitHub rendering:
 
@@ -13,22 +13,23 @@ magick clean-report.svg clean-report.png
 
 Both source SVGs and rendered PNGs are intentionally versioned release documentation.
 
-## Owly v2 release slots
+## Owly v2 release assets
 
-The v2 release uses explicit placeholders until the final candidate is captured. This keeps README
-navigation stable without presenting a development machine's paths as release evidence.
+The v2 gallery uses deterministic SVG compositions derived from the sanitized fixture under
+[`examples/`](../../examples/README.md). SVG keeps text accessible, scales cleanly on GitHub, and
+allows exact source review.
 
-| View | Placeholder | Final capture command |
+| View | Asset | Reproduction command |
 | --- | --- | --- |
-| Scan | [v2-scan-placeholder.svg](v2-scan-placeholder.svg) | `owly scan ~/Library` |
-| Applications | [v2-applications-placeholder.svg](v2-applications-placeholder.svg) | `owly applications` |
-| Explain | [v2-explain-placeholder.svg](v2-explain-placeholder.svg) | `owly explain ~/Library/Developer/Xcode/DerivedData` |
-| Report | [v2-report-placeholder.svg](v2-report-placeholder.svg) | `owly report --markdown --output report.md` |
-| HTML report | [v2-html-report-placeholder.svg](v2-html-report-placeholder.svg) | `owly report --html report.html --theme auto` |
+| Scan | [v2-scan.svg](v2-scan.svg) | `owly scan ~/Library` |
+| Applications | [v2-applications.svg](v2-applications.svg) | `owly applications` |
+| Explain | [v2-explain.svg](v2-explain.svg) | `owly explain ~/Library/Developer/Xcode/DerivedData` |
+| Report | [v2-report.svg](v2-report.svg) | `owly report --markdown --output report.md` |
+| HTML report | [v2-html-report.svg](v2-html-report.svg) | `owly report --html report.html --theme auto` |
 
-## Final capture requirements
+## Asset requirements
 
-Before replacing a placeholder:
+When updating a release composition:
 
 1. use the deterministic fixture values in [`examples/`](../../examples/README.md);
 2. capture at 1200×675 or another consistent 16:9 high-resolution size;
@@ -38,5 +39,5 @@ Before replacing a placeholder:
 6. preserve an SVG or other editable source when practical; and
 7. update the README alt text if the composition changes materially.
 
-Placeholders are documentation assets, not proof that manual platform QA passed. Record manual
-Apple Silicon and Intel results separately in the release checklist.
+Documentation assets are not proof that manual platform QA passed. Record manual Apple Silicon and
+Intel results separately in the release checklist.

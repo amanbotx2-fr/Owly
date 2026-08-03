@@ -25,7 +25,7 @@ Never publish from a working tree containing unreviewed changes.
 | Artifact validator | `Scripts/validate-release.sh` |
 | Release notes | `docs/releases/v2.0.0.md` |
 | Formula | `Formula/owly.rb` |
-| Publication | Pending maintainer-controlled tag, draft, and native installation QA |
+| Publication | Ready for maintainer-controlled tag, release, and native installation QA |
 
 The table describes repository readiness, not proof that an unpublished GitHub asset or Homebrew
 installation already exists.
@@ -95,8 +95,8 @@ native architecture matrix documented in [CI](CI.md).
   included.
 - Confirm JSON output documents still describe the unchanged schemas.
 
-Placeholder screenshots establish layout and navigation. Replace them only with sanitized final
-captures; do not treat replacement as an automated quality gate.
+Release screenshots use the deterministic example fixture and contain no personal information.
+Treat screenshot review as documentation QA rather than an automated platform gate.
 
 ## 4. Build release assets
 
@@ -147,7 +147,7 @@ asset and tap commit are reachable:
 
 ```bash
 brew tap amanbotx2-fr/owly https://github.com/amanbotx2-fr/Owly.git
-brew audit --strict --formula amanbotx2-fr/owly/owly
+brew audit --strict --tap amanbotx2-fr/owly
 brew install amanbotx2-fr/owly/owly
 brew test amanbotx2-fr/owly/owly
 owly --version
@@ -208,7 +208,7 @@ On both native architectures after the release asset is reachable:
 ```bash
 brew tap amanbotx2-fr/owly https://github.com/amanbotx2-fr/Owly.git
 brew trust --formula amanbotx2-fr/owly/owly
-brew audit --strict --formula amanbotx2-fr/owly/owly
+brew audit --strict --tap amanbotx2-fr/owly
 brew install amanbotx2-fr/owly/owly
 brew test amanbotx2-fr/owly/owly
 owly --version
@@ -250,7 +250,7 @@ The release commit must contain the final formula checksum and release notes. Cr
 tag that points to that exact commit:
 
 ```bash
-git tag -a v2.0.0 -m "Owly 2.0.0"
+git tag -a v2.0.0 -m "Owly v2.0.0"
 git show --no-patch --decorate v2.0.0
 git push origin main
 git push origin v2.0.0
