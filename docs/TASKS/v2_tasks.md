@@ -1,6 +1,6 @@
 # Owly v2 — Roadmap & Tasks
 
-> **Status:** Planning
+> **Status:** Historical roadmap (completed for v2.0.0)
 >
 > Owly v1.0.0 established a stable, production-quality foundation with deterministic storage analysis, reporting, cleanup planning, Homebrew distribution, and comprehensive documentation.
 >

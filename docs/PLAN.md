@@ -1,6 +1,6 @@
 # PLAN.md
 
-> Status: Planning
+> Status: Historical architecture plan; Owly CLI v2.0.0 complete
 > Platform: macOS
 > Primary Language: Swift
 > UI: SwiftUI

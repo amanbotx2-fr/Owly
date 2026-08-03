@@ -68,7 +68,7 @@ check_version_alignment() {
     formula_sha=$(sed -n 's/^[[:space:]]*sha256 "\([[:xdigit:]]*\)"/\1/p' Formula/owly.rb)
     [[ "${formula_sha}" =~ ^[0-9a-f]{64}$ ]]
     [[ "${formula_sha}" != "0000000000000000000000000000000000000000000000000000000000000000" ]]
-    if rg -n -i 'release candidate|screenshot placeholder|temporary release notes|draft wording' \
+    if rg -n -i 'release[ -]candidate|screenshot placeholder|temporary release notes|draft wording' \
         README.md SECURITY.md docs/INSTALLATION.md docs/screenshots docs/releases/v2.0.0.md; then
         return 1
     fi

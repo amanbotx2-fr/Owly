@@ -6,8 +6,8 @@ as security issues.
 
 ## Supported versions
 
-Security updates are provided for the latest stable major release. During the v2 release-candidate
-period, fixes are applied to `main` and included in the next candidate or stable release.
+Security updates are provided for the latest stable major release. Fixes are developed on `main`
+and shipped through coordinated patch releases.
 
 | Version | Supported |
 | --- | --- |

@@ -96,7 +96,7 @@ create_archive() {
     (
         cd "${tree_parent}"
         find "${tree_name}" -print | LC_ALL=C sort >"${file_list}"
-        COPYFILE_DISABLE=1 tar --no-xattrs -cf - -T "${file_list}"
+        COPYFILE_DISABLE=1 tar --no-recursion --no-xattrs -cf - -T "${file_list}"
     ) | gzip -n -9 >"${archive_path}"
 }
 

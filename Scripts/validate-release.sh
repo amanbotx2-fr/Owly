@@ -19,10 +19,50 @@ cleanup() {
 }
 trap cleanup EXIT HUP INT TERM
 
+validate_archive_entries() {
+    local archive_path=$1
+    local archive_name
+    local entries_path
+    local duplicates_path
+
+    archive_name=$(basename -- "${archive_path}")
+    entries_path="${validation_root}/${archive_name}.entries"
+    duplicates_path="${validation_root}/${archive_name}.duplicates"
+
+    tar -tzf "${archive_path}" >"${entries_path}"
+    LC_ALL=C sort "${entries_path}" | uniq -d >"${duplicates_path}"
+
+    if [[ -s "${duplicates_path}" ]]; then
+        echo "Archive contains duplicate entries: ${archive_name}" >&2
+        cat "${duplicates_path}" >&2
+        exit 1
+    fi
+
+    while IFS= read -r archive_entry; do
+        case "${archive_entry}" in
+            /*)
+                echo "Archive contains an absolute path: ${archive_entry}" >&2
+                exit 1
+                ;;
+        esac
+
+        case "/${archive_entry}/" in
+            *"/../"*)
+                echo "Archive contains a parent-directory component: ${archive_entry}" >&2
+                exit 1
+                ;;
+        esac
+    done <"${entries_path}"
+}
+
 (
     cd "${artifact_root}"
     shasum -a 256 -c SHA256SUMS
 )
+
+for archive_path in "${artifact_root}"/*.tar.gz; do
+    validate_archive_entries "${archive_path}"
+done
 
 for architecture in arm64 x86_64 universal; do
     destination="${validation_root}/${architecture}"
