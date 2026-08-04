@@ -1,0 +1,95 @@
+{
+  "analyses": [
+    {
+      "application": "Example App",
+      "category": "cache",
+      "confidence": 0.95,
+      "deletionSafety": "safe-to-delete",
+      "ownership": "Example Inc.",
+      "path": "/workspace/cache",
+      "recommendations": [
+        "safe-to-clean"
+      ],
+      "recoverableBytes": 4096,
+      "risk": "safe"
+    }
+  ],
+  "cleanup": {
+    "estimatedRecoverableBytes": 4096,
+    "isDryRun": true,
+    "itemCount": 1
+  },
+  "command": "report",
+  "health": {
+    "score": {
+      "base": 100,
+      "penalties": {
+        "criticalRisk": 0,
+        "diskFullness": 0,
+        "lowConfidence": 0,
+        "recoverableStorage": 5,
+        "reviewRequired": 0,
+        "unknownOwnership": 5
+      },
+      "value": 90
+    },
+    "status": "healthy",
+    "warnings": []
+  },
+  "metadata": {
+    "generatedAt": "2031-06-23T16:53:20Z",
+    "scannedPath": "/workspace",
+    "title": "Owly Storage Report"
+  },
+  "recommendations": {
+    "keep": 0,
+    "requiresReview": 0,
+    "safeToClean": 1,
+    "systemManaged": 0,
+    "total": 1
+  },
+  "risks": {
+    "critical": 0,
+    "review": 0,
+    "safe": 1,
+    "total": 1
+  },
+  "schemaVersion": 1,
+  "sections": [
+    "metadata",
+    "storage-summary",
+    "health-summary",
+    "recommendation-summary",
+    "risk-summary",
+    "cleanup-summary",
+    "analysis-statistics",
+    "analyzed-nodes"
+  ],
+  "statistics": {
+    "analyzedNodes": 1,
+    "confidence": {
+      "high": 1,
+      "low": 0,
+      "lowPercent": 0,
+      "medium": 0,
+      "total": 1
+    },
+    "totalNodes": 2,
+    "unknownNodes": 1
+  },
+  "storage": {
+    "analyzedNodes": 1,
+    "fileCount": 1,
+    "folderCount": 1,
+    "logicalBytes": 8192,
+    "recoverableBytes": 4096,
+    "recoverablePercent": 50,
+    "unknownNodes": 1,
+    "unknownPercent": 50,
+    "volumeCapacityBytes": 1000000,
+    "volumeFreeBytes": 250000,
+    "volumeUsedBytes": 750000,
+    "volumeUsedPercent": 75
+  }
+}
+

@@ -1,0 +1,38 @@
+{
+  "classification": {
+    "application": "Xcode",
+    "category": "build-artifact",
+    "deletionSafety": "safe-to-delete",
+    "ownership": "Apple"
+  },
+  "command": "explain",
+  "confidence": {
+    "level": "high",
+    "value": 0.95
+  },
+  "explanation": {
+    "cleanupStrategy": "Remove it when Xcode is not building.",
+    "purpose": "Stores reproducible Xcode build products.",
+    "source": "rule-metadata",
+    "summary": "Xcode generated this derived build data."
+  },
+  "matchedRule": {
+    "identifier": "xcode-derived-data",
+    "source": "declarative-rule"
+  },
+  "path": "/Users/test/Library/Developer/Xcode/DerivedData",
+  "recommendations": [
+    {
+      "kind": "safe-to-clean",
+      "title": "Safe to clean"
+    }
+  ],
+  "recoverableStorage": {
+    "availability": "available",
+    "bytes": 4096
+  },
+  "risk": "safe",
+  "schemaVersion": 1,
+  "status": "classified"
+}
+

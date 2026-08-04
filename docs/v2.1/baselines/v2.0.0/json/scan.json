@@ -1,0 +1,33 @@
+{
+  "command": "scan",
+  "durations": {
+    "analysisSeconds": 1.25,
+    "scanSeconds": 0.75
+  },
+  "highestRisk": "safe",
+  "nodes": {
+    "analyzed": 1,
+    "files": 2,
+    "folders": 2,
+    "total": 4,
+    "unexplained": 3
+  },
+  "path": "/example",
+  "recommendations": {
+    "keep": 0,
+    "requiresManualVerification": 0,
+    "review": 0,
+    "safeToClean": 1,
+    "systemManaged": 0,
+    "total": 1
+  },
+  "schemaVersion": 1,
+  "storage": {
+    "logicalBytes": 150,
+    "recoverableBytes": 100,
+    "volumeCapacityBytes": 1000,
+    "volumeFreeBytes": 250,
+    "volumeUsedBytes": 750
+  }
+}
+

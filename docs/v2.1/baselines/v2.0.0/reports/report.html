@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Owly Storage Report — Deterministic Example</title>
+  <style>
+    :root { color-scheme: light dark; --bg:#f5f7fa; --panel:#fff; --text:#17202a; --muted:#667085; --line:#dfe4ea; --safe:#16803c; --review:#a15c00; --keep:#2563a6; --unknown:#737b87; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#101419; --panel:#181e25; --text:#edf2f7; --muted:#a9b2bf; --line:#303844; --safe:#58d083; --review:#f2b84b; --keep:#78b7ff; --unknown:#aab2bd; } }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    main { width:min(1120px,calc(100% - 32px)); margin:40px auto 72px; }
+    header,section { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; margin:16px 0; }
+    h1,h2,h3,p { margin-top:0; } h1 { font-size:2rem; } h2 { font-size:1.25rem; }
+    .eyebrow,.meta { color:var(--muted); } .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+    .card { border:1px solid var(--line); border-radius:12px; padding:16px; } .value { font-size:1.5rem; font-weight:700; }
+    .safe { color:var(--safe); } .review { color:var(--review); } .keep { color:var(--keep); } .unknown { color:var(--unknown); }
+    table { width:100%; border-collapse:collapse; } th,td { border-bottom:1px solid var(--line); padding:10px 8px; text-align:left; } td:last-child,th:last-child { text-align:right; }
+    .bar { display:flex; min-height:22px; overflow:hidden; border-radius:7px; margin-top:12px; } .bar span { display:block; }
+    @media (max-width:600px) { main { width:min(100% - 20px,1120px); margin-top:16px; } header,section { padding:18px; } table { font-size:.875rem; } }
+    @media print { :root { color-scheme:light; --bg:#fff; --panel:#fff; --text:#000; --line:#bbb; } main { width:100%; margin:0; } header,section { break-inside:avoid; box-shadow:none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">OWLY 2.0.0 · DETERMINISTIC EXAMPLE</p>
+      <h1>Storage Report</h1>
+      <p class="meta">/Users/developer/Library · 2026-01-01T00:00:00Z</p>
+    </header>
+    <section aria-labelledby="overview">
+      <h2 id="overview">Overview</h2>
+      <div class="grid">
+        <div class="card"><div class="meta">Analyzed</div><div class="value">17.00 GiB</div></div>
+        <div class="card"><div class="meta">Recoverable</div><div class="value safe">5.00 GiB</div></div>
+        <div class="card"><div class="meta">Coverage</div><div class="value">96.00%</div></div>
+        <div class="card"><div class="meta">Applications</div><div class="value">3</div></div>
+      </div>
+    </section>
+    <section aria-labelledby="distribution">
+      <h2 id="distribution">Storage distribution</h2>
+      <div class="bar" role="img" aria-label="Safe 5 GiB, Review 8.25 GiB, Keep 2.75 GiB, Unknown 1 GiB">
+        <span style="width:29.4118%;background:var(--safe)"></span>
+        <span style="width:48.5294%;background:var(--review)"></span>
+        <span style="width:16.1765%;background:var(--keep)"></span>
+        <span style="width:5.8823%;background:var(--unknown)"></span>
+      </div>
+      <p class="meta">Safe 5.00 GiB · Review 8.25 GiB · Keep 2.75 GiB · Unknown 1.00 GiB</p>
+    </section>
+    <section aria-labelledby="applications">
+      <h2 id="applications">Applications</h2>
+      <table>
+        <thead><tr><th>Application</th><th>Total</th><th>Recoverable</th></tr></thead>
+        <tbody>
+          <tr><td>Xcode</td><td>8.00 GiB</td><td>3.00 GiB</td></tr>
+          <tr><td>Docker Desktop</td><td>5.00 GiB</td><td>768.00 MiB</td></tr>
+          <tr><td>Google Chrome</td><td>3.00 GiB</td><td>1.25 GiB</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section aria-labelledby="warnings">
+      <h2 id="warnings">Warnings</h2>
+      <p>40 nodes totaling 1.00 GiB did not match a validated rule. Unknown data is not a cleanup candidate.</p>
+    </section>
+  </main>
+</body>
+</html>

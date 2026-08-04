@@ -1,0 +1,63 @@
+{
+  "command": "doctor",
+  "confidence": {
+    "high": 1,
+    "low": 1,
+    "lowPercent": 50,
+    "medium": 0,
+    "total": 2
+  },
+  "durations": {
+    "analysisSeconds": 1.25,
+    "scanSeconds": 0.75
+  },
+  "healthScore": {
+    "base": 100,
+    "penalties": {
+      "criticalRisk": 0,
+      "diskFullness": 0,
+      "lowConfidence": 10,
+      "recoverableStorage": 10,
+      "reviewRequired": 3,
+      "unknownOwnership": 10
+    },
+    "value": 67
+  },
+  "overallHealth": "needs-attention",
+  "path": "/developer",
+  "recommendations": {
+    "keep": 0,
+    "requiresReview": 1,
+    "safeToClean": 1,
+    "systemManaged": 0,
+    "total": 2
+  },
+  "risks": {
+    "critical": 0,
+    "review": 1,
+    "safe": 1,
+    "total": 2
+  },
+  "schemaVersion": 1,
+  "storage": {
+    "analyzedNodes": 2,
+    "fileCount": 3,
+    "folderCount": 1,
+    "logicalBytes": 1000,
+    "recoverableBytes": 400,
+    "recoverablePercent": 40,
+    "unknownNodes": 2,
+    "unknownPercent": 50,
+    "volumeCapacityBytes": 1000,
+    "volumeFreeBytes": 250,
+    "volumeUsedBytes": 750,
+    "volumeUsedPercent": 75
+  },
+  "warnings": [
+    {
+      "code": "unknown-ownership",
+      "message": "2 nodes have unknown ownership."
+    }
+  ]
+}
+

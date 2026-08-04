@@ -1,0 +1,31 @@
+{
+  "command": "packs",
+  "compatiblePacks": 1,
+  "currentOwlyVersion": "2.0.0",
+  "diagnostics": [],
+  "installedPacks": 1,
+  "packRules": 2,
+  "packs": [
+    {
+      "author": "Owly contributors",
+      "description": "Rules for local AI tooling.",
+      "diagnostics": [],
+      "directory": "ai",
+      "homepage": "https://example.com/owly-rules-ai",
+      "id": "owly-rules-ai",
+      "license": "MIT",
+      "loadedFiles": [
+        "lmstudio.yaml",
+        "ollama.yaml"
+      ],
+      "minimumOwlyVersion": "1.0.0",
+      "name": "AI & Machine Learning",
+      "rules": 2,
+      "status": "compatible",
+      "version": "1.0.0"
+    }
+  ],
+  "packsDirectory": "/Users/example/.local/share/owly/packs",
+  "schemaVersion": 1
+}
+

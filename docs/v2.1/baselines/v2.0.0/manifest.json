@@ -1,0 +1,96 @@
+{
+  "artifacts": [
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/bundled-rules.tsv",
+      "sha256": "11a0a7d91e9b85aab41671d6a0a6d6fd6e54efb6ea852e671f341fc71370e5a7"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/command-help.txt",
+      "sha256": "f8e84dca490ee9be805c545cbdfaa69154201895cd04739736a108e7002f1f0d"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/json/applications.json",
+      "sha256": "b51230e1e2a337c53575a0c962bfce0e8320a7094eb2eac6ba79c70248a17bd1"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/json/clean.json",
+      "sha256": "dde629884e6dcb771b384d436049674cd8cdbb01b5eabaa593ee964c9cff7d4b"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/json/doctor.json",
+      "sha256": "7fbb87da821887ebd1f02bfc8dd6ef5ccf84957255abb1525eec14f1b81c5173"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/json/explain.json",
+      "sha256": "0375645a084292ae102c753277d54332e34df6115b4ee45db5f919a6d7ac6f6b"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/json/packs.json",
+      "sha256": "2ecc77c78db428e814d769d4c397fd6f9f24bb14ff01b50ce80a982775aad422"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/json/report.json",
+      "sha256": "c5cba53cf657d3dd6cb4996af5e9c8891f749c20fa88b0dbe2bc1b28b9c1465b"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/json/scan.json",
+      "sha256": "f9037a7c2e2eda0b647c0da4a2b52f7662826a167c78c90125040c12f1310f8e"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/json/search.json",
+      "sha256": "40b3cac2280ab03cac6668fc277fa14966f97b7198ad2806f17f94fef2670cac"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/json/validate-rules.json",
+      "sha256": "6f54076c8c59b76bfc51d00115d8ef527ff992d29d58c12ca03a1885d04ba687"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/performance.json",
+      "sha256": "7bc4e01fb7a2bd9b0e1cd752d688d3a7d71d41940aa58a75905ab34ca32545bf"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/public-api.txt",
+      "sha256": "0dc55347516b1c7f1fb7720052470148832105d68f6ca606d9c47c777476be7d"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/version.txt",
+      "sha256": "d3df45d53ecf0a39859ca88d227ae0ef554096874e2f650e6ce80c651c5b9a31"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/reports/report.csv",
+      "sha256": "d70383891d97b10011a3d31d9fd83edc415f5c92d4c66a158cfb87cfb8d481b6"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/reports/report.html",
+      "sha256": "b8ce494cd8c4f02f9ee3d35e38f07f888fef7a877369c8c0bfa8f74e20ab52cd"
+    },
+    {
+      "path": "docs/v2.1/baselines/v2.0.0/reports/report.md",
+      "sha256": "7734d317a606e69ae3355fd694401d476d90a896f4189fc47dfc756a6bcc92be"
+    }
+  ],
+  "baselineVersion": "2.0.0",
+  "jsonSchemaVersions": {
+    "applications": 1,
+    "clean": 1,
+    "doctor": 1,
+    "explain": 1,
+    "packs": 1,
+    "report": 1,
+    "scan": 1,
+    "search": 1,
+    "validate-rules": 1
+  },
+  "publicAPI": {
+    "module": "StorageCore",
+    "sha256": "0a63a41a35193f5fec2856a94c390a6c8dfc5b725e00ca52aa42512952dd707a",
+    "symbols": 1031
+  },
+  "ruleRegistry": {
+    "files": 159,
+    "identifiers": 159,
+    "pathPatterns": 348,
+    "supportedSchemaVersions": [1, 2]
+  },
+  "supportedArchitectures": ["arm64", "x86_64"]
+}

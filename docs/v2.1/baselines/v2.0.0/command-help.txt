@@ -1,0 +1,588 @@
+===== owly --help =====
+OVERVIEW: Owly explains storage usage and identifies safe recovery
+opportunities.
+
+DESCRIPTION:
+  Analyze macOS storage through deterministic, read-only intelligence. Cleanup
+remains a dry run unless '--apply' is supplied explicitly. Set OWLY_LOG_LEVEL
+to error, warning, info, debug, or trace for diagnostics.
+
+EXAMPLES:
+  owly scan ~
+  owly doctor ~/Library
+  owly search xcode --risk review
+  owly clean --dry-run
+  owly report --markdown
+
+OUTPUT:
+  Human-readable terminal output by default. Commands that support '--json'
+emit stable versioned JSON.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly <subcommand> [options]
+
+OPTIONS:
+  --version               Show the version.
+  -h, --help              Show help information.
+
+SUBCOMMANDS:
+  scan                    Analyze storage usage, classifications, risks, and
+                          recovery opportunities.
+  doctor                  Summarize storage health using an existing Owly
+                          analysis.
+  explain                 Explain why Owly classified one requested path.
+  search                  Search paths and classifications in one completed
+                          storage analysis.
+  applications            Group analyzed storage by its rule-authored
+                          application.
+  rules                   Inspect built-in and user-defined storage rules.
+  packs                   Inspect installed, versioned Rule Packs.
+  validate-rules          Validate custom rule files without scanning storage.
+  clean                   Plan safe cleanup or apply it after mandatory
+                          revalidation.
+  report                  Render an immutable storage analysis as Markdown,
+                          JSON, CSV, or HTML.
+  config                  Inspect and manage Owly's persistent configuration.
+  version                 Display the installed Owly CLI version.
+
+  See 'owly help <subcommand>' for detailed help.
+
+===== owly scan --help =====
+OVERVIEW: Analyze storage usage, classifications, risks, and recovery
+opportunities.
+
+DESCRIPTION:
+  Runs Owly's complete deterministic analysis for a file or directory. The
+current directory is used when no path is supplied.
+
+EXAMPLES:
+  owly scan ~
+  owly scan ~/Downloads
+  owly scan --json
+  owly scan ~/Library --verbose --no-color
+
+OUTPUT:
+  Prints storage totals, analyzed nodes, recovery opportunities, recommendation
+counts, highest risk, and elapsed time.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly scan [<path>] [options]
+       owly scan --path <path> [options]
+
+ARGUMENTS:
+  <path>                  The file or directory to analyze. Defaults to the
+                          current directory.
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --path <path>           Select the analysis path. Retained for compatibility
+                          with earlier releases.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly doctor --help =====
+OVERVIEW: Summarize storage health using an existing Owly analysis.
+
+DESCRIPTION:
+  Interprets a complete storage analysis as a deterministic health report. The
+current directory is used when no path is supplied.
+
+EXAMPLES:
+  owly doctor
+  owly doctor ~
+  owly doctor ~/Library --verbose
+  owly doctor --json --pretty
+
+OUTPUT:
+  Prints health status and score, storage and risk summaries, recommendation
+totals, and actionable warnings.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly doctor [<path>] [options]
+
+ARGUMENTS:
+  <path>                  The file or directory to diagnose. Defaults to the
+                          current directory.
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly explain --help =====
+OVERVIEW: Explain why Owly classified one requested path.
+
+DESCRIPTION:
+  Analyzes the requested path and presents only its existing classification,
+ownership, safety, risk, recommendation, and rule provenance.
+
+EXAMPLES:
+  owly explain ~/Library/Caches
+  owly explain ~/Library/Developer/Xcode --verbose
+  owly explain ~/Downloads --json --pretty
+
+OUTPUT:
+  Prints a concise classification explanation. Unknown paths are explained
+without inventing ownership or cleanup guidance.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly explain <path> [options]
+
+ARGUMENTS:
+  <path>                  The file or directory classification to explain.
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly search --help =====
+OVERVIEW: Search paths and classifications in one completed storage analysis.
+
+DESCRIPTION:
+  Searches analyzed paths, names, applications, and categories without
+performing a second filesystem search.
+
+EXAMPLES:
+  owly search xcode
+  owly search cache --risk review
+  owly search docker --recommendation safe-to-clean
+  owly search downloads --json --pretty
+
+OUTPUT:
+  Prints deterministically ranked matches with ownership, recommendation, risk,
+and recoverable storage.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly search <query> [options]
+
+ARGUMENTS:
+  <query>                 The case-insensitive path, name, application, or
+                          category query.
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --risk <risk>           Filter by safe, review, or critical risk. (values:
+                          safe, review, critical)
+  --recommendation <recommendation>
+                          Filter by a structured recommendation. (values: keep,
+                          safe-to-clean, requires-review, system-managed)
+  --owner <owner>         Filter by a case-insensitive owner substring.
+  --category <category>   Filter by a storage category. (values: cache,
+                          build-artifact, application-data, developer-tool,
+                          downloads, media, logs, system, user-data, other)
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly applications --help =====
+OVERVIEW: Group analyzed storage by its rule-authored application.
+
+DESCRIPTION:
+  Builds a read-only application breakdown from one completed analysis. Supply
+an application name to inspect its categories and matched rules.
+
+EXAMPLES:
+  owly applications
+  owly applications chrome
+  owly applications docker --verbose
+  owly applications --json --pretty
+
+OUTPUT:
+  Prints application totals, recoverable storage, recommendation buckets,
+coverage, categories, and rule-backed explanations.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly applications [<application>] [options]
+
+ARGUMENTS:
+  <application>           Optional case-insensitive application name or
+                          identifier.
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly rules --help =====
+OVERVIEW: Inspect built-in and user-defined storage rules.
+
+DESCRIPTION:
+  Shows the active rule sources initialized at startup, including custom rules,
+overrides, disabled built-ins, loaded files, and validation warnings.
+
+EXAMPLES:
+  owly rules
+  owly rules --no-color
+  owly rules --json --pretty
+
+OUTPUT:
+  Prints deterministic registry statistics. Invalid custom files are reported
+without preventing valid rules from loading.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly rules [options]
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly packs --help =====
+OVERVIEW: Inspect installed, versioned Rule Packs.
+
+DESCRIPTION:
+  Shows curated Rule Packs discovered at startup, their versions, active rule
+counts, compatibility, and isolated validation diagnostics.
+
+EXAMPLES:
+  owly packs
+  owly packs --verbose
+  owly packs --json --pretty
+
+OUTPUT:
+  Prints installed pack metadata without scanning storage. JSON output uses the
+stable packs schema version 1.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly packs [options]
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly validate-rules --help =====
+OVERVIEW: Validate custom rule files without scanning storage.
+
+DESCRIPTION:
+  Validates one custom-rule file or the direct supported files in a directory
+through the same deterministic pipeline used during Owly startup.
+
+EXAMPLES:
+  owly validate-rules
+  owly validate-rules ./rules
+  owly validate-rules ./company.yaml --verbose
+  owly validate-rules ./rules --json --pretty
+
+OUTPUT:
+  Prints per-file results and ordered diagnostics. JSON output uses schema
+version 1 for CI, editor, and pre-commit integrations.
+
+EXIT CODES:
+  0  Command completed successfully.
+  2  One or more custom-rule validation errors were found.
+  77  macOS denied access to the requested path.
+  1  Rule validation could not complete because of an internal failure.
+
+USAGE: owly validate-rules [path] [options]
+
+ARGUMENTS:
+  <path>                  Rule file or directory; defaults to
+                          ~/.config/owly/rules.
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly clean --help =====
+OVERVIEW: Plan safe cleanup or apply it after mandatory revalidation.
+
+DESCRIPTION:
+  Builds a cleanup plan containing only 'Safe to clean' recommendations.
+Dry-run is the default. '--apply' reanalyzes every item before deletion.
+
+EXAMPLES:
+  owly clean
+  owly clean --dry-run
+  owly clean --json --pretty
+  owly clean --apply --verbose
+
+OUTPUT:
+  Dry-run prints planned items and estimated recovery. Apply mode reports
+deleted, skipped, and failed items individually.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly clean [--dry-run | --apply] [options]
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --dry-run               Plan cleanup without removing anything.
+  --apply                 Revalidate and remove qualifying planned items.
+  --recommendation <recommendation>
+                          Select the safe cleanup recommendation policy.
+                          (values: safe; default: safe)
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly report --help =====
+OVERVIEW: Render an immutable storage analysis as Markdown, JSON, CSV, or HTML.
+
+DESCRIPTION:
+  Builds one read-only report from the current directory's analysis. Markdown
+is selected when no format flag is supplied.
+
+EXAMPLES:
+  owly report
+  owly report --markdown --output owly-report.md
+  owly report --json --pretty
+  owly report --csv --output owly-report.csv
+  owly report --html owly-report.html --theme auto
+  owly report --html owly-report.html --open
+
+OUTPUT:
+  Writes Markdown, JSON, or CSV to standard output unless '--output' is
+supplied. HTML is always saved as one standalone UTF-8 document.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly report [--markdown | --json | --csv | --html <file>] [--output <file>] [options]
+
+OPTIONS:
+  --markdown              Render GitHub-compatible Markdown.
+  --json                  Render versioned deterministic JSON.
+  --csv                   Render RFC 4180 CSV.
+  --html <html>           Write a standalone HTML report to this file.
+  --output <output>       Write the report to this file instead of stdout.
+  --pretty                Indent JSON output.
+  --verbose               Include analyzed-node details where supported.
+  --no-color              Disable ANSI colors in confirmation output.
+  --open/--no-open        Open the written HTML report with the default app.
+  --theme <theme>         HTML theme: auto, light, or dark.
+  --version               Show the version.
+  -h, --help              Show help information.
+
+===== owly config --help =====
+OVERVIEW: Inspect and manage Owly's persistent configuration.
+
+DESCRIPTION:
+  Manages the optional XDG-compatible configuration file. Changes take effect
+the next time Owly starts.
+
+EXAMPLES:
+  owly config show
+  owly config set theme dark
+  owly config get report.html.theme
+  owly config validate
+  owly config reset
+
+OUTPUT:
+  Prints deterministic configuration values, diagnostics, or mutation results.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  65  Storage analysis data or bundled rules were invalid.
+  66  The requested path does not exist or cannot be resolved.
+  69  The requested command is unavailable.
+  70  Owly could not encode, render, or complete the request.
+  77  macOS denied access to the requested path.
+
+USAGE: owly config <subcommand> [options]
+
+OPTIONS:
+  --version               Show the version.
+  -h, --help              Show help information.
+
+SUBCOMMANDS:
+  show (default)          Show the immutable effective startup configuration.
+  path                    Print the persistent configuration file path.
+  edit                    Open the configuration file in the default macOS
+                          editor.
+  validate                Validate configuration without running storage
+                          analysis.
+  reset                   Remove the configuration file and restore built-in
+                          defaults.
+  get                     Print one effective configuration value.
+  set                     Set one persistent configuration value.
+  unset                   Remove one file value so lower-precedence defaults
+                          can apply.
+
+  See 'owly help config <subcommand>' for detailed help.
+
+===== owly version --help =====
+OVERVIEW: Display the installed Owly CLI version.
+
+DESCRIPTION:
+  Prints the semantic version of the current Owly executable without performing
+storage analysis.
+
+EXAMPLES:
+  owly version
+  owly version --json
+  owly --version
+
+OUTPUT:
+  Prints the installed semantic version in terminal or deterministic JSON form.
+
+EXIT CODES:
+  0  Command completed successfully.
+  64  Arguments or presentation options were invalid.
+  70  Owly could not encode, render, or complete the request.
+
+USAGE: owly version [options]
+
+OPTIONS:
+  --output <output>       Select 'terminal' or 'json' output. (values:
+                          terminal, json)
+  --json                  Emit versioned JSON without terminal styling or logs.
+  --pretty                Indent JSON output for human readability.
+  --color <color>         Select 'automatic', 'always', or 'never' terminal
+                          colors. (values: automatic, always, never)
+  --no-color              Disable ANSI colors.
+  --verbose               Include diagnostics and enable debug logging.
+  --quiet                 Print only the compact command summary.
+  --version               Show the version.
+  -h, --help              Show help information.
+

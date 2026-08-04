@@ -1,0 +1,12 @@
+path,application,category,ownership,recommendation,risk,confidence,recoverableBytes,safeToDelete
+"/Users/developer/Library/Developer/Xcode/DerivedData","Xcode","build-artifact","Apple","safe-to-clean","safe","0.99","3221225472","true"
+"/Users/developer/Library/Developer/Xcode/Archives","Xcode","build-artifact","Apple","requires-review","review","0.99","0","false"
+"/Users/developer/Library/Developer/Xcode/UserData","Xcode","user-data","Apple","keep","critical","0.98","0","false"
+"/Users/developer/Library/Containers/com.docker.docker/Data/build-cache","Docker Desktop","cache","Docker","safe-to-clean","safe","0.97","805306368","true"
+"/Users/developer/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw","Docker Desktop","application-data","Docker","requires-review","review","0.99","0","false"
+"/Users/developer/Library/Group Containers/group.com.docker/settings.json","Docker Desktop","user-data","Docker","keep","critical","0.98","0","false"
+"/Users/developer/Library/Caches/Google/Chrome","Google Chrome","cache","Google","safe-to-clean","safe","0.99","1073741824","true"
+"/Users/developer/Library/Application Support/Google/Chrome/Default/GPUCache","Google Chrome","cache","Google","safe-to-clean","safe","0.98","268435456","true"
+"/Users/developer/Library/Application Support/Google/Chrome/Default/Sessions","Google Chrome","application-data","Google","requires-review","review","0.96","0","false"
+"/Users/developer/Library/Application Support/Google/Chrome/Default","Google Chrome","application-data","Google","keep","critical","0.99","0","false"
+"/Users/developer/Library/Unclassified","","other","unknown","unknown","unknown","0.00","0","false"

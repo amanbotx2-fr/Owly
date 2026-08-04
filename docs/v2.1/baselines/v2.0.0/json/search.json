@@ -1,0 +1,31 @@
+{
+  "command": "search",
+  "filters": {
+    "category": "cache",
+    "risk": "safe"
+  },
+  "query": "docker",
+  "results": [
+    {
+      "application": "Docker Desktop",
+      "category": "cache",
+      "confidence": 0.95,
+      "deletionSafety": "safe-to-delete",
+      "explanation": "Docker generated this reproducible cache data.",
+      "name": "Docker",
+      "nodeKind": "folder",
+      "ownership": "Docker Inc.",
+      "path": "/Users/test/Library/Caches/Docker",
+      "recommendations": [
+        "safe-to-clean"
+      ],
+      "recoverableBytes": 4096,
+      "relevance": "exact-name",
+      "risk": "safe"
+    }
+  ],
+  "rootPath": "/Users/test",
+  "schemaVersion": 1,
+  "totalResults": 1
+}
+

@@ -1,0 +1,7 @@
+baselineVersion=2.0.0
+module=StorageCore
+canonicalization=kind-tab-pathComponents-tab-declarationFragments-sorted-newline
+symbolCount=1031
+sha256=0a63a41a35193f5fec2856a94c390a6c8dfc5b725e00ca52aa42512952dd707a
+toolchain=Apple Swift 6.3.3
+

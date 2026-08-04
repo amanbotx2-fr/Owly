@@ -1,0 +1,28 @@
+{
+  "command": "validate-rules",
+  "errors": [
+    {
+      "code": "malformed-document",
+      "file": "broken.json",
+      "message": "The file is not a valid custom-rule JSON document.",
+      "severity": "error"
+    }
+  ],
+  "fileResults": [
+    {
+      "file": "broken.json",
+      "inheritanceChain": [],
+      "overriddenFields": [],
+      "rules": 0,
+      "valid": false
+    }
+  ],
+  "files": 1,
+  "information": [],
+  "rules": 0,
+  "schemaVersion": 1,
+  "success": false,
+  "target": "<ROOT>/.config/owly/rules/broken.json",
+  "warnings": []
+}
+

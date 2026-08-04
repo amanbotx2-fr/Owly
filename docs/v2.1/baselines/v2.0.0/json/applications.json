@@ -1,0 +1,47 @@
+{
+  "applications": [
+    {
+      "coveragePercentage": 99.25,
+      "id": "Google Chrome",
+      "keepBytes": 3661451264,
+      "matchedNodes": 287,
+      "matchedRules": [
+        "chrome-cache",
+        "chrome-gpu-cache",
+        "chrome-profile-data"
+      ],
+      "name": "Google Chrome",
+      "recoverableBytes": 1513975972,
+      "reviewBytes": 0,
+      "safeBytes": 1513975972,
+      "storageCategories": [
+        {
+          "category": "application-data",
+          "id": "application-data",
+          "logicalBytes": 3661451264,
+          "matchedNodes": 91,
+          "name": "Application Data"
+        },
+        {
+          "category": "cache",
+          "id": "cache",
+          "logicalBytes": 1513975972,
+          "matchedNodes": 196,
+          "name": "Cache"
+        }
+      ],
+      "totalBytes": 5175427236,
+      "unknownBytes": 0,
+      "unknownNodes": 2
+    }
+  ],
+  "command": "applications",
+  "detectedApplications": 1,
+  "query": null,
+  "rootPath": "/Users/example",
+  "schemaVersion": 1,
+  "totalBytes": 5175427236,
+  "unattributedBytes": 0,
+  "unattributedNodes": 0
+}
+

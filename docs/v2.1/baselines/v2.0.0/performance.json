@@ -1,0 +1,52 @@
+{
+  "baselineVersion": "2.0.0",
+  "customRuleValidation": {
+    "averageMilliseconds": 284.774,
+    "files": 500,
+    "filesPerSecond": 1756
+  },
+  "debugMillisecondsPerIteration": {
+    "cleanDryRun": [5.745, 6.729, 17.754, 130.029, 1404.975],
+    "cleanupPlanning": [0.054, 0.273, 2.082, 14.373, 164.053],
+    "doctorCommand": [5.522, 6.480, 16.638, 120.006, 1282.128],
+    "explainCommand": [5.322, 6.344, 16.018, 114.766, 1217.027],
+    "intelligenceGeneration": [0.055, 0.533, 5.337, 55.108, 593.748],
+    "reportGeneration": [0.744, 4.582, 43.081, 427.907, 4273.601],
+    "ruleCompilation": [0.114, 0.952, 7.799, 74.320, 759.838],
+    "ruleResolution": [0.019, 0.157, 1.523, 15.435, 160.537],
+    "scanCommand": [5.637, 6.603, 17.190, 124.385, 1309.153],
+    "scanner": [0.282, 1.182, 10.087, 53.092, 415.542],
+    "searchCommand": [6.799, 8.011, 23.494, 178.593, 1762.016],
+    "storageEngineAnalysis": [0.142, 1.146, 10.953, 112.483, 1244.901],
+    "treeConstruction": [0.058, 0.458, 3.665, 29.226, 394.575]
+  },
+  "environment": {
+    "architecture": "arm64",
+    "buildConfiguration": "debug unless otherwise identified",
+    "macOS": "26.5.2",
+    "swift": "Apple Swift 6.3.3"
+  },
+  "fixtureSizes": [10, 100, 1000, 10000, 100000],
+  "htmlDebug": [
+    {"averageMilliseconds": 1.052, "nodes": 10, "peakRSSMegabytes": 24.5},
+    {"averageMilliseconds": 1.467, "nodes": 100, "peakRSSMegabytes": 25.3},
+    {"averageMilliseconds": 6.333, "nodes": 1000, "peakRSSMegabytes": 29.9},
+    {"averageMilliseconds": 57.056, "nodes": 10000, "peakRSSMegabytes": 64.3},
+    {"averageMilliseconds": 631.840, "nodes": 100000, "peakRSSMegabytes": 444.0}
+  ],
+  "iterations": [25, 10, 3, 2, 1],
+  "releaseRuleRegistry": {
+    "load": [
+      {"averageMilliseconds": 4.564, "files": 100, "rulesPerSecond": 21911},
+      {"averageMilliseconds": 22.725, "files": 500, "rulesPerSecond": 22003}
+    ],
+    "productionLoadAverageMilliseconds": 11.381,
+    "productionPathPatterns": 348,
+    "productionRules": 159,
+    "resolutionAverageMilliseconds": 1896.534,
+    "resolutionNodes": 100000,
+    "resolutionNodesPerSecond": 52728
+  },
+  "timingPolicy": "Diagnostic only; compare equivalent environments and deterministic checksums."
+}
+

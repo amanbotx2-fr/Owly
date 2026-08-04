@@ -37,6 +37,9 @@ release.
 | --- | --- |
 | [Architecture](ARCHITECTURE.md) | Layer responsibilities, dependency rules, immutable data flow, and subsystem diagrams |
 | [Performance](PERFORMANCE.md) | Deterministic benchmark methodology, baselines, interpretation, and limitations |
+| [v2.1 Compatibility Baseline](v2.1/BASELINE.md) | Frozen v2.0 CLI, schema, rule, API, report, platform, and validation contracts |
+| [v2.1 Compatibility Checklist](v2.1/COMPATIBILITY_CHECKLIST.md) | Required regression review for every v2.1 milestone |
+| [v2.1 Roadmap](../V2_1_ROADMAP.md) | Priorities, milestones, risks, non-goals, and implementation order |
 | [Project Plan](PLAN.md) | Original phased architecture plan and design intent |
 | [Contributing](../CONTRIBUTING.md) | Repository workflow, formatting, lint, tests, rule review, performance, and commits |
 | [Security](../SECURITY.md) | Supported versions and responsible disclosure |

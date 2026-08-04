@@ -1,0 +1,16 @@
+===== owly --version =====
+2.0.0
+
+===== owly version --no-color =====
+Owly 2.0.0
+
+===== owly version --json --pretty =====
+{
+  "fields" : {
+    "command" : "version",
+    "version" : "2.0.0"
+  },
+  "message" : "Owly 2.0.0",
+  "status" : "success"
+}
+

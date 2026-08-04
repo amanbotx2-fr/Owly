@@ -1,0 +1,20 @@
+{
+  "command": "clean",
+  "mode": "dry-run",
+  "path": "/Users/test",
+  "plan": {
+    "estimatedRecoverableBytes": 4096,
+    "itemCount": 1,
+    "items": [
+      {
+        "estimatedRecoverableBytes": 4096,
+        "path": "/Users/test/Library/Caches/Example",
+        "reason": "Example generated this reproducible cache.",
+        "risk": "safe"
+      }
+    ]
+  },
+  "recommendation": "safe",
+  "schemaVersion": 1
+}
+
