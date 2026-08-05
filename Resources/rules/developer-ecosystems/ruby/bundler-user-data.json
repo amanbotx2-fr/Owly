@@ -1,0 +1,27 @@
+{
+  "id": "bundler-user-data",
+  "schemaVersion": 2,
+  "displayName": "Bundler Configuration and Plugins",
+  "application": "Bundler",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "RubyGems",
+  "category": "developer-tool",
+  "description": "Bundler user configuration, credentials-related settings, and installed plugins.",
+  "purpose": "Configures Bundler behavior and preserves user-installed extensions.",
+  "explanation": "Bundler's user home contains persistent configuration and plugins in addition to its narrower cache directory.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep the Bundler user home; only the narrower cache identified by Owly is a cleanup candidate.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.bundle/"
+  ],
+  "references": [
+    "https://bundler.io/man/bundle-config.1.html"
+  ]
+}

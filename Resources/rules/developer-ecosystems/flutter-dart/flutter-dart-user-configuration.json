@@ -1,0 +1,32 @@
+{
+  "id": "flutter-dart-user-configuration",
+  "schemaVersion": 2,
+  "displayName": "Flutter and Dart User Configuration",
+  "application": "Flutter and Dart",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Flutter and Dart projects",
+  "category": "developer-tool",
+  "description": "User-level Flutter and Dart settings, DevTools state, and persistent tooling configuration.",
+  "purpose": "Preserves developer preferences and local state used by Flutter, Dart, and Dart DevTools.",
+  "explanation": "These user-level locations contain tooling configuration rather than project build output.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these locations unless intentionally resetting Flutter or Dart tooling configuration.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.dart-tool/",
+    "~/.dart/",
+    "~/.dartServer/",
+    "~/.flutter-devtools/",
+    "~/.flutter/",
+    "~/.flutter_settings"
+  ],
+  "references": [
+    "https://docs.flutter.dev/install/uninstall"
+  ]
+}

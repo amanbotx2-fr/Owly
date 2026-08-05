@@ -1,0 +1,28 @@
+{
+  "id": "go-module-cache",
+  "schemaVersion": 2,
+  "displayName": "Go Module Cache",
+  "application": "Go",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Go project",
+  "category": "cache",
+  "description": "Downloaded Go module source code and metadata in the default module cache.",
+  "purpose": "Reuses verified module downloads across Go workspaces and builds.",
+  "explanation": "Go stores downloaded modules under GOPATH/pkg/mod and can populate them again from configured module sources.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove the module cache or use go clean -modcache; dependencies are downloaded again when required.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/go/pkg/mod/"
+  ],
+  "references": [
+    "https://go.dev/ref/mod#module-cache",
+    "https://go.dev/wiki/GOPATH"
+  ]
+}

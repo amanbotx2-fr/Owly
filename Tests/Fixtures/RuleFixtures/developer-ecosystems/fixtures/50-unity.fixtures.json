@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [
+    {
+      "name": "Unity Package Manager cache is safe",
+      "path": "~/Library/Unity/cache/packages/packages.unity.com/com.unity.example/1.0.0",
+      "expect": {
+        "matches": true,
+        "winningRule": "unity-package-manager-cache",
+        "patternKind": "directory-prefix",
+        "category": "cache",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.97,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Downloaded package metadata and package content stored by Unity Package Manager.",
+          "rationale": "Quit Unity before removing these caches; Package Manager downloads required packages again when projects resolve dependencies.",
+          "purpose": "Reuses Unity packages across projects without downloading them for every restore."
+        }
+      },
+      "notes": "The package-cache rule must win over the broader protected Unity root."
+    },
+    {
+      "name": "Unity Hub logs are safe",
+      "path": "~/Library/Application Support/UnityHub/logs/info-log.json",
+      "expect": {
+        "matches": true,
+        "winningRule": "unity-editor-logs",
+        "patternKind": "directory-prefix",
+        "category": "logs",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.97,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Diagnostic logs written by Unity Editor, Package Manager, Licensing Client, and Unity Hub.",
+          "rationale": "Quit Unity applications before removing old logs; new diagnostic logs are created as needed.",
+          "purpose": "Records editor, package, licensing, and Hub diagnostics for troubleshooting."
+        }
+      },
+      "notes": "The log rule must win over the broader protected Unity Hub root."
+    },
+    {
+      "name": "Unity Asset Store downloads require review",
+      "path": "~/Library/Unity/Asset Store-5.x/Publisher/Package.unitypackage",
+      "expect": {
+        "matches": true,
+        "winningRule": "unity-asset-store-downloads",
+        "patternKind": "directory-prefix",
+        "category": "downloads",
+        "recommendation": "review",
+        "risk": "review",
+        "confidence": 0.98,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Asset packages downloaded from the Unity Asset Store for reuse across projects.",
+          "rationale": "Review package availability and backups before removal; never delete Asset Store downloads automatically.",
+          "purpose": "Keeps purchased or acquired Asset Store packages available for import without another download."
+        }
+      },
+      "notes": "The download rule must win over the broader protected Unity root."
+    },
+    {
+      "name": "Unity licensing data is protected",
+      "path": "~/Library/Unity/licenses/Unity_lic.ulf",
+      "expect": {
+        "matches": true,
+        "winningRule": "unity-user-data",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.96,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Unity Hub configuration, licensing data, preferences, and durable user-level Unity state.",
+          "rationale": "Keep this data; use Unity Hub and Unity licensing workflows to change installations, settings, or activation.",
+          "purpose": "Preserves Unity installation settings, activation state, preferences, and other persistent tool data."
+        }
+      }
+    },
+    {
+      "name": "Unity package-cache boundary falls back to protected data",
+      "path": "~/Library/Unity/cache-backup/packages/example",
+      "expect": {
+        "matches": true,
+        "winningRule": "unity-user-data",
+        "recommendation": "keep",
+        "risk": "critical"
+      }
+    },
+    {
+      "name": "Unity Hub log boundary falls back to protected data",
+      "path": "~/Library/Application Support/UnityHub/logs-backup/info-log.json",
+      "expect": {
+        "matches": true,
+        "winningRule": "unity-user-data",
+        "recommendation": "keep",
+        "risk": "critical"
+      }
+    },
+    {
+      "name": "Unity Asset Store boundary falls back to protected data",
+      "path": "~/Library/Unity/Asset Store-5.x-backup/Package.unitypackage",
+      "expect": {
+        "matches": true,
+        "winningRule": "unity-user-data",
+        "recommendation": "keep",
+        "risk": "critical"
+      }
+    },
+    {
+      "name": "Unity root boundary remains unknown",
+      "path": "~/Library/UnityBackup/licenses/Unity_lic.ulf",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Unity project assets remain unknown",
+      "path": "~/Projects/Game/Assets/Characters/Hero.prefab",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Unity project settings remain unknown",
+      "path": "~/Projects/Game/ProjectSettings/ProjectSettings.asset",
+      "expect": {
+        "matches": false
+      }
+    }
+  ]
+}

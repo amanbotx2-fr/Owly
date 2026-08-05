@@ -1,0 +1,29 @@
+{
+  "id": "go-tool-installations-and-workspaces",
+  "schemaVersion": 2,
+  "displayName": "Go Tools and GOPATH Workspaces",
+  "application": "Go",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Go project",
+  "category": "developer-tool",
+  "description": "Installed Go command-line tools and source workspaces under the default GOPATH.",
+  "purpose": "Preserves installed executables and developer-authored source stored in conventional GOPATH locations.",
+  "explanation": "GOPATH/bin contains installed tools and GOPATH/src may contain source code, so neither location is a cleanup cache.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep installed tools and workspaces; remove them only through an intentional tool or project-management workflow.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/go/bin/",
+    "~/go/src/"
+  ],
+  "references": [
+    "https://go.dev/wiki/GOPATH",
+    "https://go.dev/doc/manage-install"
+  ]
+}

@@ -12,6 +12,7 @@ Authoring documentation:
 | [Rule Schema](../../docs/RULE_SCHEMA.md) | Canonical schema v1/v2 fields, validation, defaults, and compatibility |
 | [Custom Rules](../../docs/CUSTOM_RULES.md) | Per-user additions, inheritance, overrides, disables, and troubleshooting |
 | [Rule Packs](../../docs/RULE_PACKS.md) | Pack manifests, compatibility, publishing, installation, and distribution |
+| [Rule Fixtures](../../docs/v2.1/RULE_FIXTURES.md) | Production-backed synthetic match and safety validation |
 | [Documentation Index](../../docs/README.md) | All user, contributor, schema, and architecture documentation |
 
 ## Directory Structure
@@ -21,6 +22,7 @@ Resources/
 └── rules/
     ├── README.md
     ├── browsers/
+    ├── developer-ecosystems/
     ├── developer-tools/
     ├── package-managers/
     ├── media/
@@ -404,6 +406,45 @@ Project paths remain outside this knowledge pack. Owly does not match arbitrary 
 `vendor`, `Pods`, `.build`, `target`, `dist`, `build`, `.venv`, project `.yarn`, or project
 `.cargo` directories. Exact and directory-prefix patterns cannot safely prove ownership for those
 names at arbitrary locations, so they remain unknown and cannot enter cleanup planning.
+
+## Developer Ecosystem Expansion
+
+The v2.1 Developer Ecosystem expansion contains 23 schema-version-two rules covering:
+
+- Flutter and Dart
+- Go
+- Ruby, Bundler, and RubyGems
+- CocoaPods and Carthage
+- Unity, Unreal Engine, and Godot
+
+The rules classify only stable, globally namespaced paths:
+
+| Ecosystem | Recognized storage | Risk | Recommendation |
+| --- | --- | --- | --- |
+| Dart Pub | Hosted, Git, and temporary package-cache children | `safe` | Safe to clean |
+| Dart Pub | Other shared data, including globally activated tools | `review` | Review |
+| Go | macOS build cache and default GOPATH module cache | `safe` | Safe to clean |
+| Bundler | Default user cache | `safe` | Safe to clean |
+| CocoaPods and Carthage | Download and shared dependency caches | `safe` | Safe to clean |
+| CocoaPods | Local public or private specification repositories | `review` | Review |
+| Unity | Package Manager cache and diagnostic logs | `safe` | Safe to clean |
+| Unity | Asset Store downloads | `review` | Review |
+| Unreal Engine | Global Derived Data Cache | `safe` | Safe to clean |
+| Godot | macOS editor cache | `safe` | Safe to clean |
+
+Configuration, credentials, installed Go and Ruby tools, user-installed gems, Unity licensing,
+Godot export templates, and durable editor state resolve to Keep. Narrow cache and review rules
+win over broad protected roots using the unchanged component-depth precedence policy.
+
+Project-local `.dart_tool`, `.bundle`, `vendor/bundle`, `Pods`, `Carthage`, `.godot`, Unity
+`Assets`, and Unreal `Content` paths remain unknown. The registry also avoids user-selected
+Flutter SDKs, game projects, custom Derived Data Caches, and nondefault language workspaces.
+Cargo already has bundled rules for its stable global cache, registry index, credentials,
+configuration, and installed tools; no duplicate Cargo paths were introduced.
+
+All 23 rules have production-pipeline fixtures. See the
+[Developer Ecosystem Expansion](../../docs/v2.1/DEVELOPER_ECOSYSTEMS.md) for the rule matrix,
+safety rationale, exclusions, and fixture command.
 
 ## Containers & Virtualization Rule Pack
 

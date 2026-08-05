@@ -16,7 +16,7 @@ final class CustomRulesCLITests: XCTestCase {
         XCTAssertEqual(execution.exitCode, .success)
         XCTAssertTrue(execution.output.hasPrefix("Owly Rules"))
         XCTAssertTrue(execution.output.contains("Built-in rules"))
-        XCTAssertTrue(execution.output.contains("159"))
+        XCTAssertTrue(execution.output.contains("182"))
         XCTAssertTrue(execution.output.contains("No custom rules installed."))
     }
 

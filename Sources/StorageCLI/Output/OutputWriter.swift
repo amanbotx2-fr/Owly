@@ -82,6 +82,9 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
     /// The versioned output of `owly validate-rules`.
     case ruleValidation(RuleValidationCommandOutput)
 
+    /// The independent versioned output of `owly validate-rules --run-tests`.
+    case ruleFixtures(RuleFixtureCommandOutput)
+
     /// The versioned output of `owly packs`.
     case packs(PackCommandOutput)
 
@@ -109,6 +112,8 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
             self = .clean(try CleanCommandOutput(from: decoder))
         case "validate-rules":
             self = .ruleValidation(try RuleValidationCommandOutput(from: decoder))
+        case "validate-rules-tests":
+            self = .ruleFixtures(try RuleFixtureCommandOutput(from: decoder))
         case "packs":
             self = .packs(try PackCommandOutput(from: decoder))
         case "applications":
@@ -136,6 +141,8 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
         case .clean(let output):
             try output.encode(to: encoder)
         case .ruleValidation(let output):
+            try output.encode(to: encoder)
+        case .ruleFixtures(let output):
             try output.encode(to: encoder)
         case .packs(let output):
             try output.encode(to: encoder)

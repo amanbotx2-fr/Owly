@@ -28,6 +28,9 @@ struct ValidateRulesCommand: ContextualCommand {
     @Argument(help: "Rule file or directory; defaults to ~/.config/owly/rules.")
     var path: String?
 
+    @Flag(name: .customLong("run-tests"), help: .hidden)
+    var runTests = false
+
     @OptionGroup
     var globalOptions: GlobalOptions
 
@@ -37,6 +40,10 @@ struct ValidateRulesCommand: ContextualCommand {
 
     func execute(in context: CLIContext) async throws -> OutputDocument {
         let target = resolvedTarget(in: context)
+        if runTests {
+            return try executeFixtures(at: target, in: context)
+        }
+
         let report: CustomRuleCollectionValidationReport
         do {
             report = try CustomRuleCollectionValidator().validate(
@@ -62,10 +69,41 @@ struct ValidateRulesCommand: ContextualCommand {
     }
 
     func exitCode(for document: OutputDocument) -> CLIExitCode {
-        guard case .ruleValidation(let output) = document.payload else {
+        switch document.payload {
+        case .ruleValidation(let output):
+            return output.success ? .success : .validationFailed
+        case .ruleFixtures(let output):
+            return output.success ? .success : .validationFailed
+        default:
             return .generalFailure
         }
-        return output.success ? .success : .validationFailed
+    }
+
+    private func executeFixtures(
+        at target: URL,
+        in context: CLIContext
+    ) throws -> OutputDocument {
+        let startedAt = context.currentDate()
+        let report: RuleFixtureRunReport
+        do {
+            report = try RuleFixtureRunner().run(
+                at: target,
+                currentOwlyVersion: OwlyCore.version
+            )
+        } catch let error as CustomRuleValidationInputError {
+            throw CLIError.ruleValidationInput(error)
+        } catch {
+            throw CLIError.ruleValidationInternalFailure
+        }
+
+        let output = RuleFixtureCommandOutput(report: report)
+        let elapsed = max(0, context.currentDate().timeIntervalSince(startedAt))
+        return OutputDocument(
+            status: output.success ? .success : .failure,
+            message: RuleFixtureFormatter().format(output, elapsed: elapsed),
+            fields: ["command": "validate-rules-tests"],
+            payload: .ruleFixtures(output)
+        )
     }
 
     private func resolvedTarget(in context: CLIContext) -> URL {

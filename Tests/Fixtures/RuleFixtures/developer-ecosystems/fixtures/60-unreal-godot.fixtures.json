@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [
+    {
+      "name": "Unreal Engine Derived Data Cache is safe",
+      "path": "~/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCache/Compressed/0/asset",
+      "expect": {
+        "matches": true,
+        "winningRule": "unreal-derived-data-cache",
+        "patternKind": "directory-prefix",
+        "category": "build-artifact",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.94,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Locally generated Unreal Engine asset formats, shader data, and other derived editor artifacts.",
+          "rationale": "Quit Unreal Editor before removing the local cache; expect shaders and other asset data to be regenerated later.",
+          "purpose": "Accelerates Unreal Editor by reusing derived representations of source assets."
+        }
+      },
+      "notes": "The derived-data rule must win over the broader protected Unreal Engine root."
+    },
+    {
+      "name": "Unreal Engine configuration is protected",
+      "path": "~/Library/Application Support/Epic/UnrealEngine/5.6/Saved/Config/EditorSettings.ini",
+      "expect": {
+        "matches": true,
+        "winningRule": "unreal-user-data",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.94,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Persistent Unreal Engine configuration and user-level editor data outside project directories.",
+          "rationale": "Keep this root; only a narrower Derived Data Cache rule identifies regenerable content.",
+          "purpose": "Preserves editor configuration and durable Unreal Engine state shared across projects."
+        }
+      }
+    },
+    {
+      "name": "Godot editor cache is safe",
+      "path": "~/Library/Caches/Godot/editor/cache.bin",
+      "expect": {
+        "matches": true,
+        "winningRule": "godot-editor-cache",
+        "patternKind": "directory-prefix",
+        "category": "cache",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.98,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Shared Godot editor cache stored in the macOS user cache directory.",
+          "rationale": "Quit Godot before removing this cache; the editor recreates required cache content as needed.",
+          "purpose": "Keeps reusable editor cache data outside individual Godot projects."
+        }
+      }
+    },
+    {
+      "name": "Godot export templates are protected",
+      "path": "~/Library/Application Support/Godot/export_templates/4.4.stable/macos.zip",
+      "expect": {
+        "matches": true,
+        "winningRule": "godot-user-data",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.98,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Godot editor settings, export templates, feature profiles, and project-specific user data.",
+          "rationale": "Keep this directory; manage export templates and editor settings through Godot after reviewing their contents.",
+          "purpose": "Preserves editor configuration, installed export components, and application data created by Godot projects."
+        }
+      }
+    },
+    {
+      "name": "Unreal cache boundary falls back to protected data",
+      "path": "~/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCacheBackup/asset",
+      "expect": {
+        "matches": true,
+        "winningRule": "unreal-user-data",
+        "recommendation": "keep",
+        "risk": "critical"
+      }
+    },
+    {
+      "name": "Unreal user-data boundary remains unknown",
+      "path": "~/Library/Application Support/Epic/UnrealEngineBackup/Config/Editor.ini",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Godot cache boundary remains unknown",
+      "path": "~/Library/Caches/GodotBackup/editor/cache.bin",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Godot user-data boundary remains unknown",
+      "path": "~/Library/Application Support/GodotBackup/editor_settings-4.tres",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Unreal project content remains unknown",
+      "path": "~/Projects/Game/Content/Characters/Hero.uasset",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Godot project data remains unknown",
+      "path": "~/Projects/Game/.godot/editor/project_metadata.cfg",
+      "expect": {
+        "matches": false
+      }
+    }
+  ]
+}

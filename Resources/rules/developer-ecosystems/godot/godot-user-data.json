@@ -1,0 +1,27 @@
+{
+  "id": "godot-user-data",
+  "schemaVersion": 2,
+  "displayName": "Godot Editor and Project User Data",
+  "application": "Godot",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Godot Engine",
+  "category": "developer-tool",
+  "description": "Godot editor settings, export templates, feature profiles, and project-specific user data.",
+  "purpose": "Preserves editor configuration, installed export components, and application data created by Godot projects.",
+  "explanation": "Godot's application-support directory contains durable settings and user data rather than only cache files.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory; manage export templates and editor settings through Godot after reviewing their contents.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Godot/"
+  ],
+  "references": [
+    "https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html"
+  ]
+}

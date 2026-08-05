@@ -1,0 +1,28 @@
+{
+  "id": "cocoapods-cache",
+  "schemaVersion": 2,
+  "displayName": "CocoaPods Download Cache",
+  "application": "CocoaPods",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "CocoaPods",
+  "category": "cache",
+  "description": "Reusable pod downloads cached by CocoaPods outside project directories.",
+  "purpose": "Avoids downloading the same pod source repeatedly across installations.",
+  "explanation": "CocoaPods maintains a user-level cache that can be cleaned with the pod cache command.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove entries through pod cache clean or delete this cache; required pods are downloaded again during installation.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/CocoaPods/"
+  ],
+  "references": [
+    "https://guides.cocoapods.org/using/faq.html",
+    "https://guides.cocoapods.org/terminal/commands.html#pod_cache_clean"
+  ]
+}

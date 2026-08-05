@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "id": "reference-cache",
+  "match": {
+    "path": "/fixtures/Owly/Cache"
+  },
+  "recommendation": "safe",
+  "confidence": 0.95,
+  "displayName": "Reference Cache",
+  "application": "Owly Fixture Example",
+  "owner": "Owly contributors",
+  "category": "cache",
+  "purpose": "Demonstrates an exact-path cache fixture.",
+  "explanation": "This synthetic cache is safe to regenerate.",
+  "risk": "safe",
+  "cleanupStrategy": "Remove the synthetic cache; it is recreated by the example.",
+  "safeToDelete": true,
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "description": "Synthetic cache storage used by the reference fixture suite.",
+  "priority": 0
+}

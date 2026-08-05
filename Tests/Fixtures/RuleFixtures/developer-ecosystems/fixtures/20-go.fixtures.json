@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [
+    {
+      "name": "Go build cache is safe",
+      "path": "~/Library/Caches/go-build/ab/abcdef",
+      "expect": {
+        "matches": true,
+        "winningRule": "go-build-cache",
+        "patternKind": "directory-prefix",
+        "category": "build-artifact",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.99,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Compiled Go build outputs cached outside project workspaces.",
+          "rationale": "Remove the build cache or use go clean -cache; Go recreates required artifacts during later builds.",
+          "purpose": "Accelerates repeated Go builds by reusing compiled package and test artifacts."
+        }
+      }
+    },
+    {
+      "name": "Go module cache is safe",
+      "path": "~/go/pkg/mod/cache/download/example.com/module/@v/v1.0.0.zip",
+      "expect": {
+        "matches": true,
+        "winningRule": "go-module-cache",
+        "patternKind": "directory-prefix",
+        "category": "cache",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.98,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Downloaded Go module source code and metadata in the default module cache.",
+          "rationale": "Remove the module cache or use go clean -modcache; dependencies are downloaded again when required.",
+          "purpose": "Reuses verified module downloads across Go workspaces and builds."
+        }
+      }
+    },
+    {
+      "name": "Installed Go tools are protected",
+      "path": "~/go/bin/gopls",
+      "expect": {
+        "matches": true,
+        "winningRule": "go-tool-installations-and-workspaces",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.98,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Installed Go command-line tools and source workspaces under the default GOPATH.",
+          "rationale": "Keep installed tools and workspaces; remove them only through an intentional tool or project-management workflow.",
+          "purpose": "Preserves installed executables and developer-authored source stored in conventional GOPATH locations."
+        }
+      }
+    },
+    {
+      "name": "Go user configuration is protected",
+      "path": "~/Library/Application Support/go/telemetry/mode",
+      "expect": {
+        "matches": true,
+        "winningRule": "go-user-configuration",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.95,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Persistent user-level configuration managed by the Go command.",
+          "rationale": "Keep this configuration unless intentionally resetting Go's user-level settings.",
+          "purpose": "Stores Go environment and telemetry configuration outside project workspaces."
+        }
+      }
+    },
+    {
+      "name": "Go build cache boundary remains unknown",
+      "path": "~/Library/Caches/go-build-backup/ab/abcdef",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Go module cache boundary remains unknown",
+      "path": "~/go/pkg/modules/example.com/module",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Go tools boundary remains unknown",
+      "path": "~/go/binary/gopls",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Go configuration boundary remains unknown",
+      "path": "~/Library/Application Support/go-backup/env",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Arbitrary Go project remains unknown",
+      "path": "~/Projects/service/go.mod",
+      "expect": {
+        "matches": false
+      }
+    }
+  ]
+}

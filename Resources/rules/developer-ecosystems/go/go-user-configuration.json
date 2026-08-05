@@ -1,0 +1,28 @@
+{
+  "id": "go-user-configuration",
+  "schemaVersion": 2,
+  "displayName": "Go User Configuration",
+  "application": "Go",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Go project",
+  "category": "developer-tool",
+  "description": "Persistent user-level configuration managed by the Go command.",
+  "purpose": "Stores Go environment and telemetry configuration outside project workspaces.",
+  "explanation": "The Go command uses the macOS user configuration directory for persistent settings that should not be treated as cache data.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this configuration unless intentionally resetting Go's user-level settings.",
+  "confidence": 0.95,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/go/"
+  ],
+  "references": [
+    "https://go.dev/doc/manage-install",
+    "https://pkg.go.dev/os#UserConfigDir"
+  ]
+}

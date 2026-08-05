@@ -1,0 +1,28 @@
+{
+  "id": "dart-pub-shared-data",
+  "schemaVersion": 2,
+  "displayName": "Dart Pub Shared Data",
+  "application": "Dart",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Dart project",
+  "category": "application-data",
+  "description": "Pub-managed data not covered by a narrower package-cache rule, including globally activated command metadata.",
+  "purpose": "Supports shared Dart packages and command-line tools installed through Pub.",
+  "explanation": "The Pub cache root can contain globally activated executables and metadata as well as reproducible downloads.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review this data with Dart's pub cache commands; globally activated tools may need to be activated again after removal.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.pub-cache/"
+  ],
+  "references": [
+    "https://dart.dev/tools/pub/environment-variables",
+    "https://dart.dev/tools/pub/cmd/pub-cache"
+  ]
+}

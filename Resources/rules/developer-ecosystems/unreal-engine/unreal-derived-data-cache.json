@@ -1,0 +1,28 @@
+{
+  "id": "unreal-derived-data-cache",
+  "schemaVersion": 2,
+  "displayName": "Unreal Engine Derived Data Cache",
+  "application": "Unreal Engine",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Epic Games",
+  "category": "build-artifact",
+  "description": "Locally generated Unreal Engine asset formats, shader data, and other derived editor artifacts.",
+  "purpose": "Accelerates Unreal Editor by reusing derived representations of source assets.",
+  "explanation": "Unreal Engine's Derived Data Cache contains disposable artifacts that the engine can regenerate from source assets.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Unreal Editor before removing the local cache; expect shaders and other asset data to be regenerated later.",
+  "confidence": 0.94,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Epic/UnrealEngine/Common/DerivedDataCache/"
+  ],
+  "references": [
+    "https://dev.epicgames.com/documentation/en-us/unreal-engine/using-derived-data-cache-in-unreal-engine",
+    "https://dev.epicgames.com/documentation/en-us/unreal-engine/derived-data-cache"
+  ]
+}

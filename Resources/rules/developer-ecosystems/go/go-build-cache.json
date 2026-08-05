@@ -1,0 +1,28 @@
+{
+  "id": "go-build-cache",
+  "schemaVersion": 2,
+  "displayName": "Go Build Cache",
+  "application": "Go",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Go project",
+  "category": "build-artifact",
+  "description": "Compiled Go build outputs cached outside project workspaces.",
+  "purpose": "Accelerates repeated Go builds by reusing compiled package and test artifacts.",
+  "explanation": "The Go command stores reproducible build artifacts in the macOS user cache directory.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove the build cache or use go clean -cache; Go recreates required artifacts during later builds.",
+  "confidence": 0.99,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/go-build/"
+  ],
+  "references": [
+    "https://go.dev/doc/manage-install",
+    "https://pkg.go.dev/cmd/go#hdr-Build_and_test_caching"
+  ]
+}

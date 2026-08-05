@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [
+    {
+      "name": "CocoaPods download cache is safe",
+      "path": "~/Library/Caches/CocoaPods/Pods/Release/Example/1.0.0",
+      "expect": {
+        "matches": true,
+        "winningRule": "cocoapods-cache",
+        "patternKind": "directory-prefix",
+        "category": "cache",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.99,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Reusable pod downloads cached by CocoaPods outside project directories.",
+          "rationale": "Remove entries through pod cache clean or delete this cache; required pods are downloaded again during installation.",
+          "purpose": "Avoids downloading the same pod source repeatedly across installations."
+        }
+      }
+    },
+    {
+      "name": "CocoaPods private repositories require review",
+      "path": "~/.cocoapods/repos/company-specs/.git/config",
+      "expect": {
+        "matches": true,
+        "winningRule": "cocoapods-repositories",
+        "patternKind": "directory-prefix",
+        "category": "application-data",
+        "recommendation": "review",
+        "risk": "review",
+        "confidence": 0.98,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Local CocoaPods specification repositories, including private source repositories configured by the user.",
+          "rationale": "Review configured sources before removal and use CocoaPods repository commands to restore any required repositories.",
+          "purpose": "Supplies pod metadata used to resolve public and private dependencies."
+        }
+      },
+      "notes": "The repository rule must win over the broader protected CocoaPods root."
+    },
+    {
+      "name": "CocoaPods configuration is protected",
+      "path": "~/.cocoapods/config.yaml",
+      "expect": {
+        "matches": true,
+        "winningRule": "cocoapods-user-data",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.97,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "CocoaPods user configuration and persistent state not covered by a narrower repository rule.",
+          "rationale": "Keep this directory; only manage individual sources through CocoaPods after reviewing their origin.",
+          "purpose": "Stores CocoaPods setup and user-level dependency source state."
+        }
+      }
+    },
+    {
+      "name": "Carthage shared cache is safe",
+      "path": "~/Library/Caches/org.carthage.CarthageKit/dependencies/Example",
+      "expect": {
+        "matches": true,
+        "winningRule": "carthage-shared-cache",
+        "patternKind": "directory-prefix",
+        "category": "cache",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.98,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Shared bare repositories and downloaded binary artifacts cached by Carthage.",
+          "rationale": "Remove this shared cache only; Carthage fetches or rebuilds required dependencies on a later update or bootstrap.",
+          "purpose": "Reuses dependency sources and prebuilt artifacts across Carthage projects."
+        }
+      }
+    },
+    {
+      "name": "CocoaPods repository boundary falls back to protected data",
+      "path": "~/.cocoapods/repos-backup/company-specs",
+      "expect": {
+        "matches": true,
+        "winningRule": "cocoapods-user-data",
+        "recommendation": "keep",
+        "risk": "critical"
+      }
+    },
+    {
+      "name": "CocoaPods root boundary remains unknown",
+      "path": "~/.cocoapods-backup/config.yaml",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Carthage cache boundary remains unknown",
+      "path": "~/Library/Caches/org.carthage.CarthageKit-backup/dependencies/Example",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Project Pods directory remains unknown",
+      "path": "~/Projects/App/Pods/Example/Sources/File.swift",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Podfile lock remains unknown",
+      "path": "~/Projects/App/Podfile.lock",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Project Carthage build remains unknown",
+      "path": "~/Projects/App/Carthage/Build/Example.framework/Example",
+      "expect": {
+        "matches": false
+      }
+    }
+  ]
+}

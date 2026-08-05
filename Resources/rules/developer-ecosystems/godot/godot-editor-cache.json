@@ -1,0 +1,27 @@
+{
+  "id": "godot-editor-cache",
+  "schemaVersion": 2,
+  "displayName": "Godot Editor Cache",
+  "application": "Godot",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Godot Engine",
+  "category": "cache",
+  "description": "Shared Godot editor cache stored in the macOS user cache directory.",
+  "purpose": "Keeps reusable editor cache data outside individual Godot projects.",
+  "explanation": "Godot uses the standard macOS cache location for regenerable editor cache content.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Godot before removing this cache; the editor recreates required cache content as needed.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/Godot/"
+  ],
+  "references": [
+    "https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [
+    {
+      "name": "directory prefix matches a descendant",
+      "path": "/fixtures/Owly/Build/output",
+      "metadata": {
+        "kind": "folder",
+        "logicalSizeBytes": 2048,
+        "fileCount": 2,
+        "folderCount": 0
+      },
+      "expect": {
+        "matches": true,
+        "winningRule": "reference-scope",
+        "patternKind": "directory-prefix",
+        "category": "build-artifact",
+        "recommendation": "review",
+        "risk": "review",
+        "confidence": 0.9,
+        "provenance": {
+          "source": "custom"
+        },
+        "explanation": {
+          "reason": "Synthetic review storage used by the reference fixture suite.",
+          "rationale": "Review the synthetic storage before removal.",
+          "purpose": "Demonstrates a boundary-aware directory-prefix fixture."
+        }
+      },
+      "notes": "The candidate remains a string; no directory is created."
+    },
+    {
+      "name": "directory prefix respects component boundaries",
+      "path": "/fixtures/OwlyBeta",
+      "expect": {
+        "matches": false
+      }
+    }
+  ]
+}

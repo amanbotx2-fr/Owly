@@ -1,0 +1,28 @@
+{
+  "id": "unity-package-manager-cache",
+  "schemaVersion": 2,
+  "displayName": "Unity Package Manager Cache",
+  "application": "Unity",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Unity Technologies",
+  "category": "cache",
+  "description": "Downloaded package metadata and package content stored by Unity Package Manager.",
+  "purpose": "Reuses Unity packages across projects without downloading them for every restore.",
+  "explanation": "Unity Package Manager stores regenerable global package data in these documented cache locations.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Unity before removing these caches; Package Manager downloads required packages again when projects resolve dependencies.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/Unity/upm/",
+    "~/Library/Unity/cache/"
+  ],
+  "references": [
+    "https://docs.unity3d.com/Manual/upm-cache.html"
+  ]
+}

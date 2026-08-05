@@ -1,0 +1,28 @@
+{
+  "id": "unreal-user-data",
+  "schemaVersion": 2,
+  "displayName": "Unreal Engine User Data",
+  "application": "Unreal Engine",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Epic Games",
+  "category": "developer-tool",
+  "description": "Persistent Unreal Engine configuration and user-level editor data outside project directories.",
+  "purpose": "Preserves editor configuration and durable Unreal Engine state shared across projects.",
+  "explanation": "The Unreal Engine user-data root can contain configuration that is not reproducible cache content.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this root; only a narrower Derived Data Cache rule identifies regenerable content.",
+  "confidence": 0.94,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/Epic/UnrealEngine/"
+  ],
+  "references": [
+    "https://dev.epicgames.com/documentation/en-us/unreal-engine/configuration-files-in-unreal-engine",
+    "https://dev.epicgames.com/documentation/en-us/unreal-engine/using-derived-data-cache-in-unreal-engine"
+  ]
+}

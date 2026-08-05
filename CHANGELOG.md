@@ -7,6 +7,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A 23-rule Developer Ecosystem expansion covering Flutter and Dart, Go, Ruby, Bundler,
+  RubyGems, CocoaPods, Carthage, Unity, Unreal Engine, and Godot through 36 stable macOS path
+  patterns.
+- Conservative classifications for reproducible language and package caches, private or shared
+  repositories, downloaded game-engine components, configuration, credentials, licensing,
+  installed toolchains, and user data.
+- A checked-in 58-case Rule Fixture Harness suite validating every new rule through production
+  registry compilation, matching, conflict resolution, recommendation, provenance, and
+  explainability behavior.
+- Focused registry regression tests for schema-v2 metadata, safety policy, indexing, stable order,
+  duplicate detection, and schema-v1 compatibility.
+
+### Changed
+
+- The bundled registry now contains 182 rules and 384 unique path patterns. Matching algorithms,
+  precedence, command semantics, exit codes, and versioned output schemas are unchanged.
+
 ## [2.0.0] - 2026-08-03
 
 ### Added

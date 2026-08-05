@@ -280,6 +280,7 @@ New bundled rules use schema version 2 and require focused safety review. Start 
 - [Rule Schema](docs/RULE_SCHEMA.md)
 - [Custom Rules](docs/CUSTOM_RULES.md)
 - [Rule Pack Author Guide](docs/RULE_PACKS.md)
+- [Rule Fixture Harness](docs/v2.1/RULE_FIXTURES.md)
 
 Every rule pull request should provide:
 
@@ -313,6 +314,8 @@ For user or pack documents, validate with the production pipeline:
 ```bash
 owly validate-rules ./rules --verbose
 owly validate-rules ./rules --json --pretty
+owly validate-rules ./rules --run-tests
+owly validate-rules ./rules --run-tests --json
 ```
 
 ## Documentation contributions

@@ -1,0 +1,30 @@
+{
+  "id": "dart-pub-package-cache",
+  "schemaVersion": 2,
+  "displayName": "Dart Pub Package Cache",
+  "application": "Dart",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Dart project",
+  "category": "cache",
+  "description": "Downloaded and extracted Dart and Flutter packages stored in Pub's shared system cache.",
+  "purpose": "Avoids downloading package sources again for each Dart or Flutter project.",
+  "explanation": "Pub stores reproducible hosted and Git package content in these cache directories.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove these package-cache directories only; Pub downloads required packages again during dependency resolution.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.pub-cache/_temp/",
+    "~/.pub-cache/git/",
+    "~/.pub-cache/hosted/"
+  ],
+  "references": [
+    "https://dart.dev/tools/pub/environment-variables",
+    "https://dart.dev/tools/pub/cmd/pub-cache"
+  ]
+}

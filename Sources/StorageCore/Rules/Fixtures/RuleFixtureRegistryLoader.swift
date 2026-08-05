@@ -1,0 +1,154 @@
+import Foundation
+
+/// Package-scoped rule-loading result used by the rule fixture harness.
+package struct RuleFixtureRegistryLoadResult: Sendable {
+    /// The immutable, compiled production registry when validation succeeded.
+    package let registry: RuleRegistry?
+
+    /// Number of rule files supplied by the validation target.
+    package let ruleFileCount: Int
+
+    /// Production validation and merge diagnostics in deterministic order.
+    package let diagnostics: [CustomRuleDiagnostic]
+
+    /// Whether the supplied rule collection produced a runnable registry.
+    package var isValid: Bool {
+        registry != nil && !diagnostics.contains { $0.severity == .error }
+    }
+}
+
+/// Loads one fixture target through Owly's production parser, validator, merger, and compiler.
+///
+/// The loader performs rule-resource reads only. It never scans candidate paths and compiles the
+/// resulting runtime registry exactly once.
+package struct RuleFixtureRegistryLoader: Sendable {
+    /// Creates the package-scoped fixture registry loader.
+    package init() {}
+
+    /// Loads a custom-rule file, custom-rule directory, or Rule Pack directory.
+    package func load(
+        at target: URL,
+        currentOwlyVersion: String
+    ) throws -> RuleFixtureRegistryLoadResult {
+        let target = target.standardizedFileURL
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: target.path, isDirectory: &isDirectory) else {
+            throw CustomRuleValidationInputError.notFound(path: target.path)
+        }
+
+        let builtInRules = try RuleLoader().loadBundledRules()
+        if isDirectory.boolValue, isRulePack(target) {
+            return try loadRulePack(
+                at: target,
+                builtInRules: builtInRules,
+                currentOwlyVersion: currentOwlyVersion
+            )
+        }
+
+        return try loadCustomRules(
+            at: target,
+            isDirectory: isDirectory.boolValue,
+            builtInRules: builtInRules
+        )
+    }
+
+    private func loadCustomRules(
+        at target: URL,
+        isDirectory: Bool,
+        builtInRules: [Rule]
+    ) throws -> RuleFixtureRegistryLoadResult {
+        let files: [URL]
+        if isDirectory {
+            do {
+                files = try CustomRuleDiscovery().discover(in: target)
+            } catch {
+                throw CustomRuleValidationInputError.unreadable(path: target.path)
+            }
+        } else {
+            guard FileManager.default.isReadableFile(atPath: target.path) else {
+                throw CustomRuleValidationInputError.unreadable(path: target.path)
+            }
+            guard ["json", "yaml", "yml"].contains(target.pathExtension.lowercased()) else {
+                let diagnostic = CustomRuleDiagnostic(
+                    code: .unsupportedFile,
+                    file: target.path,
+                    reason: "Only .json, .yaml, and .yml custom-rule files are supported."
+                )
+                return RuleFixtureRegistryLoadResult(
+                    registry: nil,
+                    ruleFileCount: 1,
+                    diagnostics: sortedDiagnostics([diagnostic], target: target)
+                )
+            }
+            files = [target]
+        }
+
+        let documents = CustomRuleLoader().loadDocuments(files)
+        let evaluation = CustomRuleMerger().evaluate(
+            builtInRules: builtInRules,
+            documents: documents.validDocuments,
+            diagnostics: documents.diagnostics
+        )
+        let diagnostics = sortedDiagnostics(evaluation.diagnostics, target: target)
+        guard !diagnostics.contains(where: { $0.severity == .error }) else {
+            return RuleFixtureRegistryLoadResult(
+                registry: nil,
+                ruleFileCount: files.count,
+                diagnostics: diagnostics
+            )
+        }
+
+        return RuleFixtureRegistryLoadResult(
+            registry: try RuleRegistry(rules: evaluation.rules),
+            ruleFileCount: files.count,
+            diagnostics: diagnostics
+        )
+    }
+
+    private func loadRulePack(
+        at target: URL,
+        builtInRules: [Rule],
+        currentOwlyVersion: String
+    ) throws -> RuleFixtureRegistryLoadResult {
+        let loaded = PackDirectoryLoader().load(
+            at: target,
+            baseRules: builtInRules,
+            currentOwlyVersion: currentOwlyVersion,
+            existingPackIdentifiers: []
+        )
+        let diagnostics = sortedDiagnostics(loaded.pack.diagnostics, target: target)
+        guard
+            loaded.pack.status == .compatible,
+            !diagnostics.contains(where: { $0.severity == .error })
+        else {
+            return RuleFixtureRegistryLoadResult(
+                registry: nil,
+                ruleFileCount: loaded.pack.loadedFiles.count,
+                diagnostics: diagnostics
+            )
+        }
+
+        return RuleFixtureRegistryLoadResult(
+            registry: try RuleRegistry(rules: loaded.rules),
+            ruleFileCount: loaded.pack.loadedFiles.count,
+            diagnostics: diagnostics
+        )
+    }
+
+    private func isRulePack(_ directory: URL) -> Bool {
+        FileManager.default.fileExists(
+            atPath: directory.appendingPathComponent("manifest.json").path
+        )
+    }
+
+    private func sortedDiagnostics(
+        _ diagnostics: [CustomRuleDiagnostic],
+        target: URL
+    ) -> [CustomRuleDiagnostic] {
+        CustomRuleCollectionValidationReport(
+            target: target.path,
+            files: [],
+            diagnostics: diagnostics
+        ).diagnostics
+    }
+}

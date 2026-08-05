@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [
+    {
+      "name": "Bundler cache is safe",
+      "path": "~/.bundle/cache/compact_index/rubygems.org.443.29f",
+      "expect": {
+        "matches": true,
+        "winningRule": "bundler-cache",
+        "patternKind": "directory-prefix",
+        "category": "cache",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.97,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Downloaded package data stored in Bundler's default user cache.",
+          "rationale": "Remove this cache only; Bundler downloads required packages again during a later install.",
+          "purpose": "Allows Bundler to reuse dependency downloads across installations."
+        }
+      },
+      "notes": "The cache rule must win over the broader protected Bundler root."
+    },
+    {
+      "name": "Bundler configuration is protected",
+      "path": "~/.bundle/config",
+      "expect": {
+        "matches": true,
+        "winningRule": "bundler-user-data",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.97,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Bundler user configuration, credentials-related settings, and installed plugins.",
+          "rationale": "Keep the Bundler user home; only the narrower cache identified by Owly is a cleanup candidate.",
+          "purpose": "Configures Bundler behavior and preserves user-installed extensions."
+        }
+      }
+    },
+    {
+      "name": "Ruby version manager toolchains are protected",
+      "path": "~/.rbenv/versions/3.4.1/bin/ruby",
+      "expect": {
+        "matches": true,
+        "winningRule": "ruby-installed-toolchains",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.96,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Ruby interpreters, shims, gems, and configuration managed by common user-level version managers.",
+          "rationale": "Keep these roots; uninstall individual Ruby versions with the corresponding version manager.",
+          "purpose": "Provides installed Ruby toolchains and version-selection state used by developer workflows."
+        }
+      }
+    },
+    {
+      "name": "RubyGems credentials are protected",
+      "path": "~/.gem/credentials",
+      "expect": {
+        "matches": true,
+        "winningRule": "rubygems-user-data",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.98,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "User-installed gems, gem specifications, credentials, and RubyGems state under the default user directory.",
+          "rationale": "Keep this directory; manage installed gems with RubyGems and protect the credentials file it contains.",
+          "purpose": "Preserves installed Ruby packages and authentication used for publishing and package access."
+        }
+      }
+    },
+    {
+      "name": "Bundler cache component boundary falls back to protected data",
+      "path": "~/.bundle/cache-backup/index",
+      "expect": {
+        "matches": true,
+        "winningRule": "bundler-user-data",
+        "recommendation": "keep",
+        "risk": "critical"
+      }
+    },
+    {
+      "name": "Bundler root boundary remains unknown",
+      "path": "~/.bundle-backup/config",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "RubyGems root boundary remains unknown",
+      "path": "~/.gems/credentials",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Ruby toolchain root boundary remains unknown",
+      "path": "~/.rbenv-backup/versions/3.4.1",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Project-local Bundler configuration remains unknown",
+      "path": "~/Projects/web/.bundle/config",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Project vendor bundle remains unknown",
+      "path": "~/Projects/web/vendor/bundle/ruby/3.4.0/gems/example",
+      "expect": {
+        "matches": false
+      }
+    }
+  ]
+}

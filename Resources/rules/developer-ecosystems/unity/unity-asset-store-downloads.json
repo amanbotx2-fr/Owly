@@ -1,0 +1,27 @@
+{
+  "id": "unity-asset-store-downloads",
+  "schemaVersion": 2,
+  "displayName": "Unity Asset Store Downloads",
+  "application": "Unity",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Unity Technologies",
+  "category": "downloads",
+  "description": "Asset packages downloaded from the Unity Asset Store for reuse across projects.",
+  "purpose": "Keeps purchased or acquired Asset Store packages available for import without another download.",
+  "explanation": "Asset Store downloads are recoverable in many cases, but availability, local modifications, and network access require review.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review package availability and backups before removal; never delete Asset Store downloads automatically.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Unity/Asset Store-5.x/"
+  ],
+  "references": [
+    "https://docs.unity3d.com/Manual/AssetStorePackages.html"
+  ]
+}

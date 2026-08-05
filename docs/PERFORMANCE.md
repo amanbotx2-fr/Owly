@@ -250,6 +250,26 @@ increase accompanies 10.1% more compiled path patterns. This intentionally match
 provides an upper-bound regression signal; adding the knowledge pack does not add a scan pass,
 JSON parse, compilation step, or filesystem access during resolution.
 
+### v2.1 Developer Ecosystem dataset
+
+Milestone 2 grows the current bundled dataset from the frozen v2.0 baseline of 159 rules and 348
+patterns to 182 rules and 384 patterns. The 23 additions are ordinary schema-v2 JSON resources;
+they use the same one-time discovery, validation, pattern compilation, and immutable registry
+indexes. No scan pass, runtime parser, path lookup, matcher branch, or concurrency mechanism was
+added.
+
+The existing production knowledge-base benchmarks now assert the 182-rule, 384-pattern dataset
+and continue to measure registry construction plus 100,000-node resolution. The synthetic dataset
+sizes, benchmark harness, regression thresholds, and v2.0 baseline artifacts remain unchanged so
+results stay comparable across the additive knowledge-base change.
+
+An August 5, 2026 release-mode same-process comparison resolved the identical 100,000-node tree
+against the frozen 159-rule subset in 5,237 ms and the 182-rule registry in 6,109 ms. The measured
+16.6% duration increase is broadly proportional to the 14.5% increase in rule count and confirms
+that the expansion adds linear comparison work rather than a new pass or algorithmic regression.
+Absolute durations are machine- and toolchain-specific; the same-process ratio and stable output
+checksum are the useful signals.
+
 ## Regression Protection
 
 Performance tests provide four safeguards:

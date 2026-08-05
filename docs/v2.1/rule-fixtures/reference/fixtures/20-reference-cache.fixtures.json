@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [
+    {
+      "name": "exact cache wins over the broader scope",
+      "path": "/fixtures/Owly/Cache",
+      "metadata": {
+        "kind": "folder",
+        "logicalSizeBytes": 4096
+      },
+      "expect": {
+        "matches": true,
+        "winningRule": "reference-cache",
+        "patternKind": "exact",
+        "category": "cache",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.95,
+        "provenance": {
+          "source": "custom"
+        },
+        "explanation": {
+          "reason": "Synthetic cache storage used by the reference fixture suite.",
+          "rationale": "Remove the synthetic cache; it is recreated by the example.",
+          "purpose": "Demonstrates an exact-path cache fixture."
+        }
+      }
+    },
+    {
+      "name": "exact cache rejects a similar path",
+      "path": "/fixtures/Owly/Cache2",
+      "expect": {
+        "matches": true,
+        "winningRule": "reference-scope",
+        "patternKind": "directory-prefix"
+      }
+    }
+  ]
+}

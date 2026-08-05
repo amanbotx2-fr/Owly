@@ -1,0 +1,28 @@
+{
+  "id": "cocoapods-user-data",
+  "schemaVersion": 2,
+  "displayName": "CocoaPods User Data",
+  "application": "CocoaPods",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "CocoaPods",
+  "category": "developer-tool",
+  "description": "CocoaPods user configuration and persistent state not covered by a narrower repository rule.",
+  "purpose": "Stores CocoaPods setup and user-level dependency source state.",
+  "explanation": "The CocoaPods user directory is persistent tool data and can include private repository configuration.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory; only manage individual sources through CocoaPods after reviewing their origin.",
+  "confidence": 0.97,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cocoapods/"
+  ],
+  "references": [
+    "https://guides.cocoapods.org/using/faq.html",
+    "https://guides.cocoapods.org/terminal/commands.html#pod_repo"
+  ]
+}

@@ -27,7 +27,7 @@ struct ExplanationBuilder: Sendable {
         analysis.intelligenceResult.analyses.map(build)
     }
 
-    private func build(
+    func build(
         from analysis: IntelligenceAnalysis
     ) -> RecommendationExplanation {
         let recommendation = analysis.recommendations.first

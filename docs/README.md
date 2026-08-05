@@ -17,6 +17,9 @@ release.
 | [Rule Pack Author Guide](RULE_PACKS.md) | External pack maintainers | Manifest, layout, compatibility, validation, installation, publishing, and distribution |
 | [Bundled Rule Resources](../Resources/rules/README.md) | Knowledge-pack contributors | Current built-in coverage and resource organization |
 | [Rule Validation JSON Schema](RULE_VALIDATION_SCHEMA.md) | CI and editor integration authors | Stable `validate-rules --json` contract and exit behavior |
+| [Rule Fixture Harness](v2.1/RULE_FIXTURES.md) | Rule and pack authors | Synthetic positive, negative, precedence, metadata, and explanation checks using production behavior |
+| [Rule Fixture JSON Schema](v2.1/RULE_FIXTURE_OUTPUT_SCHEMA.md) | CI and editor integration authors | Stable `validate-rules --run-tests --json` result contract |
+| [v2.1 Developer Ecosystems](v2.1/DEVELOPER_ECOSYSTEMS.md) | Rule contributors and reviewers | Flutter, Go, Ruby, Apple dependency, and game-engine coverage, safety boundaries, and fixtures |
 | [Rule Packs JSON Schema](PACKS_OUTPUT_SCHEMA.md) | Pack inventory consumers | Stable `packs --json` contract, ordering, and status values |
 
 ## User guides
@@ -62,6 +65,7 @@ document's `schemaVersion` and should not parse terminal output.
 | `owly applications --json` | [Applications Output Schema](APPLICATIONS_OUTPUT_SCHEMA.md) |
 | `owly packs --json` | [Rule Packs Output Schema](PACKS_OUTPUT_SCHEMA.md) |
 | `owly validate-rules --json` | [Rule Validation Output Schema](RULE_VALIDATION_SCHEMA.md) |
+| `owly validate-rules --run-tests --json` | [Rule Fixture Output Schema](v2.1/RULE_FIXTURE_OUTPUT_SCHEMA.md) |
 | Standalone HTML report | [HTML Report](HTML_REPORT.md) |
 
 ## Release and maintenance

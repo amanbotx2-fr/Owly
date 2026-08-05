@@ -1,0 +1,30 @@
+{
+  "id": "unity-user-data",
+  "schemaVersion": 2,
+  "displayName": "Unity Configuration and Licensing Data",
+  "application": "Unity",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Unity Technologies",
+  "category": "developer-tool",
+  "description": "Unity Hub configuration, licensing data, preferences, and durable user-level Unity state.",
+  "purpose": "Preserves Unity installation settings, activation state, preferences, and other persistent tool data.",
+  "explanation": "These Unity roots contain durable configuration or licensing information in addition to narrower caches and downloads.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this data; use Unity Hub and Unity licensing workflows to change installations, settings, or activation.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/UnityHub/",
+    "~/Library/Preferences/com.unity3d.UnityEditor5.x.plist",
+    "~/Library/Unity/"
+  ],
+  "references": [
+    "https://docs.unity3d.com/Manual/ActivationFAQ.html",
+    "https://docs.unity3d.com/Manual/Preferences.html"
+  ]
+}

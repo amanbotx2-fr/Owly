@@ -589,6 +589,17 @@ directories remain unknown. Adding this pack therefore changes only the registry
 resource data and indexes: it adds no filesystem traversal, pattern kind, reparsing, or precedence
 semantics.
 
+The v2.1 Developer Ecosystem expansion is another additive immutable registry input. It covers
+stable global roots for Flutter and Dart, Go, Ruby, Bundler, RubyGems, CocoaPods, Carthage, Unity,
+Unreal Engine, and Godot. Homogeneous caches are Safe, mixed repositories and downloaded assets
+are Review, and configuration, credentials, toolchains, licensing, and durable user data are
+Keep. Protected fallbacks and narrower children use the same frozen precedence implementation.
+Project-local dependency, source, asset, workspace, and user-selected SDK paths remain unknown.
+The checked-in fixture target compiles the bundled registry once and sends synthetic paths through
+the production resolver, recommendation engine, and explainability projection without a scan or
+parallel policy implementation. See
+[Developer Ecosystem Expansion](v2.1/DEVELOPER_ECOSYSTEMS.md).
+
 The bundled Containers & Virtualization pack applies the same immutable-data model to Docker
 Desktop, Docker Engine, Podman, Colima, Lima, Rancher Desktop, OrbStack, Multipass, UTM, VMware
 Fusion, and Parallels Desktop. Dedicated vendor cache and log roots are safe, but combined

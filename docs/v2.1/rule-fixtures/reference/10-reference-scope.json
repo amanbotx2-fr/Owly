@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "id": "reference-scope",
+  "match": {
+    "path": "/fixtures/Owly/"
+  },
+  "recommendation": "review",
+  "confidence": 0.9,
+  "displayName": "Reference Scope",
+  "application": "Owly Fixture Example",
+  "owner": "Owly contributors",
+  "category": "build-artifact",
+  "purpose": "Demonstrates a boundary-aware directory-prefix fixture.",
+  "explanation": "This synthetic path represents reviewable fixture storage.",
+  "risk": "review",
+  "cleanupStrategy": "Review the synthetic storage before removal.",
+  "safeToDelete": false,
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "description": "Synthetic review storage used by the reference fixture suite.",
+  "priority": 0
+}

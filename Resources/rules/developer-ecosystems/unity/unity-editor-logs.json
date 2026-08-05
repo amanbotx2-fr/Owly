@@ -1,0 +1,28 @@
+{
+  "id": "unity-editor-logs",
+  "schemaVersion": 2,
+  "displayName": "Unity Editor and Hub Logs",
+  "application": "Unity",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Unity Technologies",
+  "category": "logs",
+  "description": "Diagnostic logs written by Unity Editor, Package Manager, Licensing Client, and Unity Hub.",
+  "purpose": "Records editor, package, licensing, and Hub diagnostics for troubleshooting.",
+  "explanation": "Unity writes diagnostic logs to stable macOS user-library locations that are separate from projects and assets.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Quit Unity applications before removing old logs; new diagnostic logs are created as needed.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Application Support/UnityHub/logs/",
+    "~/Library/Logs/Unity/"
+  ],
+  "references": [
+    "https://docs.unity3d.com/Manual/log-files.html"
+  ]
+}

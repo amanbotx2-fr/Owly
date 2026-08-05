@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [
+    {
+      "name": "Dart hosted package cache is safe",
+      "path": "~/.pub-cache/hosted/pub.dev/example-1.0.0/lib/example.dart",
+      "metadata": {
+        "kind": "file",
+        "logicalSizeBytes": 4096
+      },
+      "expect": {
+        "matches": true,
+        "winningRule": "dart-pub-package-cache",
+        "patternKind": "directory-prefix",
+        "category": "cache",
+        "recommendation": "safe-to-clean",
+        "risk": "safe",
+        "confidence": 0.97,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Downloaded and extracted Dart and Flutter packages stored in Pub's shared system cache.",
+          "rationale": "Remove these package-cache directories only; Pub downloads required packages again during dependency resolution.",
+          "purpose": "Avoids downloading package sources again for each Dart or Flutter project."
+        }
+      },
+      "notes": "The specific package cache must win over the broader Pub shared-data rule."
+    },
+    {
+      "name": "Pub global executable data requires review",
+      "path": "~/.pub-cache/bin/dartdoc",
+      "expect": {
+        "matches": true,
+        "winningRule": "dart-pub-shared-data",
+        "patternKind": "directory-prefix",
+        "category": "application-data",
+        "recommendation": "review",
+        "risk": "review",
+        "confidence": 0.97,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "Pub-managed data not covered by a narrower package-cache rule, including globally activated command metadata.",
+          "rationale": "Review this data with Dart's pub cache commands; globally activated tools may need to be activated again after removal.",
+          "purpose": "Supports shared Dart packages and command-line tools installed through Pub."
+        }
+      }
+    },
+    {
+      "name": "Flutter settings are protected",
+      "path": "~/.flutter/settings",
+      "expect": {
+        "matches": true,
+        "winningRule": "flutter-dart-user-configuration",
+        "patternKind": "directory-prefix",
+        "category": "developer-tool",
+        "recommendation": "keep",
+        "risk": "critical",
+        "confidence": 0.96,
+        "provenance": {
+          "source": "built-in"
+        },
+        "explanation": {
+          "reason": "User-level Flutter and Dart settings, DevTools state, and persistent tooling configuration.",
+          "rationale": "Keep these locations unless intentionally resetting Flutter or Dart tooling configuration.",
+          "purpose": "Preserves developer preferences and local state used by Flutter, Dart, and Dart DevTools."
+        }
+      }
+    },
+    {
+      "name": "Dart settings are protected",
+      "path": "~/.dart/dartdev.json",
+      "expect": {
+        "matches": true,
+        "winningRule": "flutter-dart-user-configuration",
+        "recommendation": "keep",
+        "risk": "critical",
+        "provenance": {
+          "source": "built-in"
+        }
+      }
+    },
+    {
+      "name": "Pub cache component boundary falls back to review",
+      "path": "~/.pub-cache/hosted-backup/example",
+      "expect": {
+        "matches": true,
+        "winningRule": "dart-pub-shared-data",
+        "recommendation": "review",
+        "risk": "review"
+      }
+    },
+    {
+      "name": "Pub cache neighbor remains unknown",
+      "path": "~/.pub-cache-backup/hosted/example",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Flutter settings exact-path boundary remains unknown",
+      "path": "~/.flutter_settings.backup",
+      "expect": {
+        "matches": false
+      }
+    },
+    {
+      "name": "Project Dart tool data remains unknown",
+      "path": "~/Projects/example/.dart_tool/package_config.json",
+      "expect": {
+        "matches": false
+      },
+      "notes": "Project-local generated data is intentionally outside the namespaced user-level rules."
+    },
+    {
+      "name": "User-selected Flutter SDK remains unknown",
+      "path": "~/development/flutter/bin/cache/dart-sdk/bin/dart",
+      "expect": {
+        "matches": false
+      },
+      "notes": "Owly does not guess where a user installed the Flutter SDK."
+    }
+  ]
+}

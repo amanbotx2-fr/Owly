@@ -941,6 +941,7 @@ For the full design, invariants, and data flow, read
 │       ├── Validation/
 │       └── Performance/
 ├── Tests/
+│   ├── Fixtures/
 │   ├── StorageCoreTests/
 │   ├── StorageCLITests/
 │   └── Performance/
@@ -1191,6 +1192,21 @@ recoverable Local History beside cache and index data. Eclipse workspaces and al
 other project roots are user-selected; Owly does not guess their locations.
 Project-local `.vscode`, `.idea`, `.windsurf`, `.metadata`, source, and workspace
 paths therefore remain unknown and cannot become cleanup candidates.
+
+The v2.1 Developer Ecosystem expansion adds stable global storage for Flutter and Dart, Go,
+Ruby, Bundler, RubyGems, CocoaPods, Carthage, Unity, Unreal Engine, and Godot:
+
+| Developer ecosystem storage | Owly classification |
+| --- | --- |
+| Dart Pub, Go build/module, Bundler, CocoaPods, Carthage, Unity, Unreal DDC, and Godot caches | Safe to clean |
+| Pub mixed shared data, CocoaPods repositories, and Unity Asset Store downloads | Review |
+| Configuration, credentials, installed tools and runtimes, licenses, and export templates | Keep |
+| Project dependencies, source, assets, workspaces, and user-selected SDK or project roots | Unknown |
+
+The expansion adds no wildcard inference. A project-local `Pods`, `.dart_tool`, `.bundle`,
+`vendor/bundle`, `.godot`, Unity `Assets`, or Unreal `Content` directory remains unknown. Every
+new rule is exercised by the production-backed fixture suite documented in the
+[Developer Ecosystem Expansion](docs/v2.1/DEVELOPER_ECOSYSTEMS.md).
 
 The bundled Package Managers pack recognizes stable storage owned by Homebrew,
 npm, pnpm, Yarn, Bun, pip, uv, Poetry, Conda, Cargo, Maven, and Gradle:

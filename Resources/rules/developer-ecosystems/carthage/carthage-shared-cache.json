@@ -1,0 +1,27 @@
+{
+  "id": "carthage-shared-cache",
+  "schemaVersion": 2,
+  "displayName": "Carthage Shared Dependency Cache",
+  "application": "Carthage",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Carthage",
+  "category": "cache",
+  "description": "Shared bare repositories and downloaded binary artifacts cached by Carthage.",
+  "purpose": "Reuses dependency sources and prebuilt artifacts across Carthage projects.",
+  "explanation": "Carthage stores reproducible shared dependency artifacts in its macOS cache directory.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove this shared cache only; Carthage fetches or rebuilds required dependencies on a later update or bootstrap.",
+  "confidence": 0.98,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/Library/Caches/org.carthage.CarthageKit/"
+  ],
+  "references": [
+    "https://github.com/Carthage/Carthage/blob/master/Documentation/Artifacts.md"
+  ]
+}

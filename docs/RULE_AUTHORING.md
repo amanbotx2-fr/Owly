@@ -475,6 +475,21 @@ swift format lint --recursive --strict Sources Tests Package.swift
 `rules/` directory of an installable pack, not as a replacement for bundled `RuleFile` loader
 tests.
 
+Run the [Rule Fixture Harness](v2.1/RULE_FIXTURES.md) to validate synthetic candidate paths
+through the production matcher, precedence resolver, recommendation engine, and explainability
+projection without scanning:
+
+```bash
+owly validate-rules ./rules --run-tests
+owly validate-rules ./rules --run-tests --json
+```
+
+Bundled rules can use a fixture-only target: place `*.fixtures.json` files in a direct `fixtures/`
+child while leaving the target root free of Custom Rule documents. The harness then compiles the
+complete bundled registry and tests the synthetic candidates against it. The v2.1
+[Developer Ecosystem suite](../Tests/Fixtures/RuleFixtures/developer-ecosystems) is the canonical
+example.
+
 ### Behavioral coverage
 
 For every new classification, test:
@@ -535,5 +550,6 @@ fixture no longer represents the collection. Do not optimize based on one local 
 - [Custom Rules](CUSTOM_RULES.md)
 - [Rule Packs](RULE_PACKS.md)
 - [Rule Validation JSON Schema](RULE_VALIDATION_SCHEMA.md)
+- [Rule Fixture Harness](v2.1/RULE_FIXTURES.md)
 - [Architecture](ARCHITECTURE.md)
 - [Contributing](../CONTRIBUTING.md)

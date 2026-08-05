@@ -1,0 +1,28 @@
+{
+  "id": "rubygems-user-data",
+  "schemaVersion": 2,
+  "displayName": "RubyGems User Data",
+  "application": "RubyGems",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "RubyGems",
+  "category": "developer-tool",
+  "description": "User-installed gems, gem specifications, credentials, and RubyGems state under the default user directory.",
+  "purpose": "Preserves installed Ruby packages and authentication used for publishing and package access.",
+  "explanation": "RubyGems' user directory can contain installed packages and private credentials, so it is not a cleanup cache.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep this directory; manage installed gems with RubyGems and protect the credentials file it contains.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.gem/"
+  ],
+  "references": [
+    "https://guides.rubygems.org/faqs/#i-installed-gems-with---user-install-and-their-commands-are-not-available",
+    "https://guides.rubygems.org/publishing/#credentials"
+  ]
+}

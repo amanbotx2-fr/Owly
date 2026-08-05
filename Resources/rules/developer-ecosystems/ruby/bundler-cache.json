@@ -1,0 +1,27 @@
+{
+  "id": "bundler-cache",
+  "schemaVersion": 2,
+  "displayName": "Bundler User Cache",
+  "application": "Bundler",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "RubyGems",
+  "category": "cache",
+  "description": "Downloaded package data stored in Bundler's default user cache.",
+  "purpose": "Allows Bundler to reuse dependency downloads across installations.",
+  "explanation": "Bundler keeps reusable package downloads under its user cache directory.",
+  "riskLevel": "safe",
+  "cleanupStrategy": "Remove this cache only; Bundler downloads required packages again during a later install.",
+  "confidence": 0.97,
+  "safeToDelete": true,
+  "priority": 400,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.bundle/cache/"
+  ],
+  "references": [
+    "https://bundler.io/man/bundle-config.1.html"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ruby-installed-toolchains",
+  "schemaVersion": 2,
+  "displayName": "Ruby Version Manager Toolchains",
+  "application": "Ruby",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "Ruby developer tools",
+  "category": "developer-tool",
+  "description": "Ruby interpreters, shims, gems, and configuration managed by common user-level version managers.",
+  "purpose": "Provides installed Ruby toolchains and version-selection state used by developer workflows.",
+  "explanation": "These version-manager roots contain installed runtimes and configuration, not disposable build caches.",
+  "riskLevel": "critical",
+  "cleanupStrategy": "Keep these roots; uninstall individual Ruby versions with the corresponding version manager.",
+  "confidence": 0.96,
+  "safeToDelete": false,
+  "priority": 100,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.rbenv/",
+    "~/.rvm/"
+  ],
+  "references": [
+    "https://github.com/rbenv/rbenv#how-it-works",
+    "https://rvm.io/rubies/installing"
+  ]
+}

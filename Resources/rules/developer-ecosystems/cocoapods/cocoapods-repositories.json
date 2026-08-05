@@ -1,0 +1,28 @@
+{
+  "id": "cocoapods-repositories",
+  "schemaVersion": 2,
+  "displayName": "CocoaPods Specification Repositories",
+  "application": "CocoaPods",
+  "version": "1.0.0",
+  "author": "Owly contributors",
+  "owner": "CocoaPods",
+  "category": "application-data",
+  "description": "Local CocoaPods specification repositories, including private source repositories configured by the user.",
+  "purpose": "Supplies pod metadata used to resolve public and private dependencies.",
+  "explanation": "CocoaPods repositories may be recoverable, but private or offline sources require user verification before removal.",
+  "riskLevel": "review",
+  "cleanupStrategy": "Review configured sources before removal and use CocoaPods repository commands to restore any required repositories.",
+  "confidence": 0.98,
+  "safeToDelete": false,
+  "priority": 300,
+  "supportedMacOSVersions": {
+    "minimum": "13.0"
+  },
+  "pathPatterns": [
+    "~/.cocoapods/repos/"
+  ],
+  "references": [
+    "https://guides.cocoapods.org/using/faq.html",
+    "https://guides.cocoapods.org/terminal/commands.html#pod_repo"
+  ]
+}
