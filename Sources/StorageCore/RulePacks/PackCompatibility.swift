@@ -58,16 +58,17 @@ private struct SemanticVersion: Comparable {
         else {
             return nil
         }
+        if releaseParts.count == 2, releaseParts[1].isEmpty {
+            return nil
+        }
         let prerelease =
             releaseParts.count == 2
             ? releaseParts[1].split(separator: ".", omittingEmptySubsequences: false).map(
                 String.init)
             : []
         let hasValidBuild = buildParts.dropFirst().allSatisfy { part in
-            !part.isEmpty
-                && part.split(separator: ".").allSatisfy { identifier in
-                    Self.isValidIdentifier(identifier)
-                }
+            let identifiers = part.split(separator: ".", omittingEmptySubsequences: false)
+            return !part.isEmpty && identifiers.allSatisfy(Self.isValidIdentifier)
         }
         guard prerelease.allSatisfy(Self.isValidIdentifier), hasValidBuild else {
             return nil

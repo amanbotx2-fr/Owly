@@ -20,6 +20,7 @@ release.
 | [Rule Fixture Harness](v2.1/RULE_FIXTURES.md) | Rule and pack authors | Synthetic positive, negative, precedence, metadata, and explanation checks using production behavior |
 | [Rule Fixture JSON Schema](v2.1/RULE_FIXTURE_OUTPUT_SCHEMA.md) | CI and editor integration authors | Stable `validate-rules --run-tests --json` result contract |
 | [v2.1 Developer Ecosystems](v2.1/DEVELOPER_ECOSYSTEMS.md) | Rule contributors and reviewers | Flutter, Go, Ruby, Apple dependency, and game-engine coverage, safety boundaries, and fixtures |
+| [v2.1 Rule Pack Foundation](v2.1/RULE_PACKS.md) | Pack authors and maintainers | Frozen manifest contract, validation, atomic merge, identity, provenance, multi-pack fixtures, and troubleshooting |
 | [Rule Packs JSON Schema](PACKS_OUTPUT_SCHEMA.md) | Pack inventory consumers | Stable `packs --json` contract, ordering, and status values |
 
 ## User guides

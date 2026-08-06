@@ -256,6 +256,9 @@ Earlier compatible packs become part of the base registry for later packs. Dupli
 or patterns in a later pack reject that later pack. Once all packs load, Custom Rules may override
 or disable built-in and pack rules.
 
+The first decoded manifest in deterministic directory order reserves its pack identifier, even if
+that pack is invalid or incompatible. A later manifest cannot silently reuse that identity.
+
 Rule-source order does not replace match precedence. All active patterns still resolve by path
 specificity, exact/prefix kind, stable registry order, and stable pattern order.
 
@@ -275,14 +278,28 @@ This validates rule syntax, inheritance, fields, patterns, duplicates, and merge
 the bundled registry. It does not validate `manifest.json` or the pack's atomic installation
 status.
 
-### 2. Stage the complete pack
+### 2. Run production Rule Pack fixtures
+
+Keep synthetic fixtures in the pack's direct `fixtures/` directory and validate the complete pack:
+
+```bash
+owly validate-rules ./example-pack --run-tests
+owly validate-rules ./example-pack --run-tests --json
+```
+
+This validates the manifest and atomic pack, compiles the bundled and pack rules once, and runs
+every candidate through production precedence, recommendation, risk, confidence, explanation,
+and provenance behavior. See the [Rule Fixture Harness](v2.1/RULE_FIXTURES.md) and
+[v2.1 Rule Pack Foundation](v2.1/RULE_PACKS.md).
+
+### 3. Stage the complete pack
 
 ```bash
 mkdir -p ~/.local/share/owly/packs
 cp -R ./example-pack ~/.local/share/owly/packs/example-pack
 ```
 
-### 3. Validate manifest and atomic loading
+### 4. Validate installed inventory
 
 ```bash
 owly packs --verbose
@@ -292,7 +309,7 @@ owly packs --json --pretty
 Confirm that the staged pack is `Compatible`, every expected file loaded, the rule count is
 correct, and no error diagnostics exist.
 
-### 4. Validate behavior
+### 5. Validate behavior
 
 Use sanitized fixture paths where practical:
 
@@ -409,6 +426,7 @@ effective metadata now reflects local policy.
 - [ ] Rule identifiers and patterns are unique across the intended base registry.
 - [ ] Every rule follows the Rule Authoring review checklist.
 - [ ] `owly validate-rules <pack>/rules` succeeds.
+- [ ] `owly validate-rules <pack> --run-tests` succeeds in terminal and JSON modes.
 - [ ] A staged `owly packs --verbose` reports `Compatible`.
 - [ ] Explainability shows the correct pack provenance.
 - [ ] Installation, upgrade, and uninstall instructions were tested.
@@ -422,5 +440,7 @@ effective metadata now reflects local policy.
 - [Rule Schema](RULE_SCHEMA.md)
 - [Rule Validation Output Schema](RULE_VALIDATION_SCHEMA.md)
 - [Rule Packs Output Schema](PACKS_OUTPUT_SCHEMA.md)
+- [Rule Fixture Harness](v2.1/RULE_FIXTURES.md)
+- [v2.1 Rule Pack Foundation](v2.1/RULE_PACKS.md)
 - [Architecture](ARCHITECTURE.md)
 - [Persistent Configuration](CONFIGURATION.md)

@@ -126,6 +126,65 @@ final class PackLoaderTests: XCTestCase {
         XCTAssertEqual(result.report.packs[2].diagnostics.last?.code, .duplicateIdentifier)
     }
 
+    func testIncompatiblePackIdentifierIsReservedForDeterministicConflictReporting() throws {
+        let directory = try PackTestDirectory()
+        try directory.createPack(
+            directory: "10-incompatible",
+            id: "owly-rules-shared",
+            minimumOwlyVersion: "3.0.0",
+            rules: [("future.yaml", packRule(id: "future", path: "/future"))]
+        )
+        try directory.createPack(
+            directory: "20-compatible",
+            id: "owly-rules-shared",
+            rules: [("current.yaml", packRule(id: "current", path: "/current"))]
+        )
+
+        let result = PackLoader().load(
+            baseRules: [],
+            from: directory.url,
+            currentOwlyVersion: "2.1.0"
+        )
+
+        XCTAssertEqual(result.report.packs.map(\.status), [.incompatible, .invalid])
+        XCTAssertTrue(result.rules.isEmpty)
+        XCTAssertEqual(
+            result.report.packs[1].diagnostics.last?.code,
+            .duplicatePackIdentifier
+        )
+    }
+
+    func testDuplicatePathRejectsOnlyConflictingPackAndLaterPackStillLoads() throws {
+        let directory = try PackTestDirectory()
+        try directory.createPack(
+            directory: "10-first",
+            id: "owly-rules-first",
+            rules: [("first.yaml", packRule(id: "first", path: "/shared/cache"))]
+        )
+        try directory.createPack(
+            directory: "20-conflict",
+            id: "owly-rules-conflict",
+            rules: [("conflict.yaml", packRule(id: "conflict", path: "/shared/cache"))]
+        )
+        try directory.createPack(
+            directory: "30-independent",
+            id: "owly-rules-independent",
+            rules: [("independent.yaml", packRule(id: "independent", path: "/independent"))]
+        )
+
+        let result = PackLoader().load(
+            baseRules: [],
+            from: directory.url,
+            currentOwlyVersion: "2.1.0"
+        )
+
+        XCTAssertEqual(result.report.packs.map(\.status), [.compatible, .invalid, .compatible])
+        XCTAssertEqual(result.rules.map(\.id), ["first", "independent"])
+        XCTAssertTrue(
+            result.report.packs[1].diagnostics.contains { $0.code == .duplicatePattern }
+        )
+    }
+
     func testEmptyAndMultiplePacksPreserveDirectoryAndRuleFileOrder() throws {
         let directory = try PackTestDirectory()
         try directory.createPack(directory: "20-empty", id: "owly-rules-empty")

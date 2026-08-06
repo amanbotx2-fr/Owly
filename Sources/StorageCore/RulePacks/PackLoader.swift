@@ -50,8 +50,10 @@ public struct PackLoader: Sendable {
                 existingPackIdentifiers: packIdentifiers
             )
             packs.append(loaded.pack)
-            if loaded.pack.status == .compatible, let identifier = loaded.pack.manifest?.id {
+            if let identifier = loaded.pack.manifest?.id {
                 packIdentifiers.insert(identifier)
+            }
+            if loaded.pack.status == .compatible {
                 rules = loaded.rules
             }
         }

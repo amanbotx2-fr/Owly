@@ -20,11 +20,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   explainability behavior.
 - Focused registry regression tests for schema-v2 metadata, safety policy, indexing, stable order,
   duplicate detection, and schema-v1 compatibility.
+- A v2.1 Rule Pack foundation guide covering the frozen manifest contract, atomic multi-pack
+  merging, compatibility, provenance, deterministic diagnostics, authoring, and troubleshooting.
+- Multi-pack fixture-suite support in the opt-in Rule Fixture Harness, executing bundled and
+  external rules together through the production loader and immutable registry.
+- Rule Pack foundation regression tests for valid and malformed manifests, schema and version
+  incompatibility, duplicate pack/rule/path conflicts, deterministic ordering, precedence,
+  provenance, and repeatable terminal and JSON results.
 
 ### Changed
 
 - The bundled registry now contains 182 rules and 384 unique path patterns. Matching algorithms,
   precedence, command semantics, exit codes, and versioned output schemas are unchanged.
+- Rule Pack identity conflicts now remain deterministic when an earlier decoded manifest is
+  invalid or incompatible, and malformed Semantic Versions with empty identifiers are rejected.
 
 ## [2.0.0] - 2026-08-03
 

@@ -35,6 +35,17 @@ final class PackCompatibilityTests: XCTestCase {
         )
     }
 
+    func testMalformedSemanticVersionIdentifiersAreRejected() {
+        let compatibility = PackCompatibility()
+
+        for version in ["1.0.0-", "1.0.0-alpha.", "1.0.0-.alpha", "1.0.0+build."] {
+            XCTAssertFalse(
+                compatibility.isValidSemanticVersion(version),
+                "Expected malformed semantic version to be rejected: \(version)"
+            )
+        }
+    }
+
     func testManifestRoundTripDoesNotPersistUnknownFields() throws {
         let data = Data(
             """

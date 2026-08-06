@@ -50,17 +50,39 @@ swift run owly validate-rules \
 
 ## Supported Targets
 
-The command accepts the same explicit targets as rule validation, plus a Rule Pack root:
+The command accepts the same explicit targets as rule validation, plus a Rule Pack root and a
+multi-pack fixture suite:
 
 | Target | Rules loaded | Fixtures discovered |
 | --- | --- | --- |
 | Custom-rule directory | Direct `.json`, `.yaml`, and `.yml` children | Direct `fixtures/*.fixtures.json` children |
 | One custom-rule file | The selected file | `fixtures/<rule-basename>.fixtures.json` |
 | Rule Pack directory | `manifest.json` and direct supported files under `rules/` | Direct `fixtures/*.fixtures.json` children |
+| Multi-pack fixture suite | Bundled rules plus ordered packs under direct `packs/` | Direct `fixtures/*.fixtures.json` children |
 
 Fixture discovery is nonrecursive. Hidden files, symbolic links, unrelated JSON files, and files
 without the `.fixtures.json` suffix are ignored. Files are ordered by literal filename; cases
 retain their declaration order within each file.
+
+A multi-pack fixture suite uses this layout:
+
+```text
+pack-suite/
+├── packs/
+│   ├── 10-first/
+│   │   ├── manifest.json
+│   │   └── rules/
+│   └── 20-second/
+│       ├── manifest.json
+│       └── rules/
+└── fixtures/
+    └── collection.fixtures.json
+```
+
+The suite loads the complete collection through the production `PackLoader`. If any manifest or
+pack fails validation, no partial fixture registry is published and otherwise valid cases are
+skipped behind the ordered production diagnostics. See the
+[v2.1 Rule Pack Foundation](RULE_PACKS.md) for merge and identity guarantees.
 
 ## Fixture Schema Version 1
 

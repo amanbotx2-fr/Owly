@@ -25,7 +25,7 @@ package struct RuleFixtureRegistryLoader: Sendable {
     /// Creates the package-scoped fixture registry loader.
     package init() {}
 
-    /// Loads a custom-rule file, custom-rule directory, or Rule Pack directory.
+    /// Loads a custom-rule file, custom-rule directory, Rule Pack, or pack fixture suite.
     package func load(
         at target: URL,
         currentOwlyVersion: String
@@ -37,12 +37,22 @@ package struct RuleFixtureRegistryLoader: Sendable {
         }
 
         let builtInRules = try RuleLoader().loadBundledRules()
-        if isDirectory.boolValue, isRulePack(target) {
-            return try loadRulePack(
-                at: target,
-                builtInRules: builtInRules,
-                currentOwlyVersion: currentOwlyVersion
-            )
+        if isDirectory.boolValue {
+            if isRulePack(target) {
+                return try loadRulePack(
+                    at: target,
+                    builtInRules: builtInRules,
+                    currentOwlyVersion: currentOwlyVersion
+                )
+            }
+            if let packsDirectory = rulePackCollectionDirectory(in: target) {
+                return try loadRulePackCollection(
+                    at: packsDirectory,
+                    target: target,
+                    builtInRules: builtInRules,
+                    currentOwlyVersion: currentOwlyVersion
+                )
+            }
         }
 
         return try loadCustomRules(
@@ -135,10 +145,59 @@ package struct RuleFixtureRegistryLoader: Sendable {
         )
     }
 
+    private func loadRulePackCollection(
+        at packsDirectory: URL,
+        target: URL,
+        builtInRules: [Rule],
+        currentOwlyVersion: String
+    ) throws -> RuleFixtureRegistryLoadResult {
+        let loaded = PackLoader().load(
+            baseRules: builtInRules,
+            from: packsDirectory,
+            currentOwlyVersion: currentOwlyVersion
+        )
+        let packDiagnostics = loaded.report.packs.flatMap(\.diagnostics)
+        let diagnostics = sortedDiagnostics(
+            loaded.report.diagnostics + packDiagnostics,
+            target: target
+        )
+        let ruleFileCount = loaded.report.packs.reduce(into: 0) { count, pack in
+            count += pack.loadedFiles.count
+        }
+        guard !diagnostics.contains(where: { $0.severity == .error }) else {
+            return RuleFixtureRegistryLoadResult(
+                registry: nil,
+                ruleFileCount: ruleFileCount,
+                diagnostics: diagnostics
+            )
+        }
+
+        return RuleFixtureRegistryLoadResult(
+            registry: try RuleRegistry(rules: loaded.rules),
+            ruleFileCount: ruleFileCount,
+            diagnostics: diagnostics
+        )
+    }
+
     private func isRulePack(_ directory: URL) -> Bool {
         FileManager.default.fileExists(
             atPath: directory.appendingPathComponent("manifest.json").path
         )
+    }
+
+    private func rulePackCollectionDirectory(in directory: URL) -> URL? {
+        let packsDirectory = directory.appendingPathComponent("packs", isDirectory: true)
+        var isDirectory: ObjCBool = false
+        guard
+            FileManager.default.fileExists(
+                atPath: packsDirectory.path,
+                isDirectory: &isDirectory
+            ),
+            isDirectory.boolValue
+        else {
+            return nil
+        }
+        return packsDirectory
     }
 
     private func sortedDiagnostics(
