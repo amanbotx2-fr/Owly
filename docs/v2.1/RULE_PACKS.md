@@ -462,6 +462,18 @@ installed root.
 
 ## Validation Checklist
 
+The Rule Authoring Toolkit provides the recommended pack-specific workflow:
+
+```bash
+owly author create-pack ./example-pack --dry-run
+owly author validate-pack ./example-pack --dry-run
+owly author explain-rule ./example-pack '/synthetic/candidate'
+```
+
+It reuses this foundation and the production fixture harness; it does not introduce a second
+validator or matcher. See the [Rule Authoring Toolkit](RULE_AUTHORING_TOOLKIT.md) for templates,
+diagnostic severities, conflict previews, JSON output, and troubleshooting.
+
 - [ ] `manifest.json` uses schema version 1 and all required fields.
 - [ ] Pack identity is stable and globally unique.
 - [ ] Versions are valid Semantic Versions without empty identifiers.
@@ -505,6 +517,7 @@ decoded manifest is invalid or incompatible.
 
 - [Rule Pack Author Guide](../RULE_PACKS.md)
 - [Rule Fixture Harness](RULE_FIXTURES.md)
+- [Rule Authoring Toolkit](RULE_AUTHORING_TOOLKIT.md)
 - [Rule Fixture Output Schema](RULE_FIXTURE_OUTPUT_SCHEMA.md)
 - [Rule Authoring Guide](../RULE_AUTHORING.md)
 - [Rule Schema](../RULE_SCHEMA.md)

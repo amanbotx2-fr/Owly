@@ -11,6 +11,12 @@ package struct RuleFixtureRegistryLoadResult: Sendable {
     /// Production validation and merge diagnostics in deterministic order.
     package let diagnostics: [CustomRuleDiagnostic]
 
+    /// Number of bundled rules present before the validation target was merged.
+    package let baseRuleCount: Int
+
+    /// Single-pack metadata when the target is one Rule Pack directory.
+    package let pack: InstalledRulePack?
+
     /// Whether the supplied rule collection produced a runnable registry.
     package var isValid: Bool {
         registry != nil && !diagnostics.contains { $0.severity == .error }
@@ -87,7 +93,9 @@ package struct RuleFixtureRegistryLoader: Sendable {
                 return RuleFixtureRegistryLoadResult(
                     registry: nil,
                     ruleFileCount: 1,
-                    diagnostics: sortedDiagnostics([diagnostic], target: target)
+                    diagnostics: sortedDiagnostics([diagnostic], target: target),
+                    baseRuleCount: builtInRules.count,
+                    pack: nil
                 )
             }
             files = [target]
@@ -104,14 +112,18 @@ package struct RuleFixtureRegistryLoader: Sendable {
             return RuleFixtureRegistryLoadResult(
                 registry: nil,
                 ruleFileCount: files.count,
-                diagnostics: diagnostics
+                diagnostics: diagnostics,
+                baseRuleCount: builtInRules.count,
+                pack: nil
             )
         }
 
         return RuleFixtureRegistryLoadResult(
             registry: try RuleRegistry(rules: evaluation.rules),
             ruleFileCount: files.count,
-            diagnostics: diagnostics
+            diagnostics: diagnostics,
+            baseRuleCount: builtInRules.count,
+            pack: nil
         )
     }
 
@@ -134,14 +146,18 @@ package struct RuleFixtureRegistryLoader: Sendable {
             return RuleFixtureRegistryLoadResult(
                 registry: nil,
                 ruleFileCount: loaded.pack.loadedFiles.count,
-                diagnostics: diagnostics
+                diagnostics: diagnostics,
+                baseRuleCount: builtInRules.count,
+                pack: loaded.pack
             )
         }
 
         return RuleFixtureRegistryLoadResult(
             registry: try RuleRegistry(rules: loaded.rules),
             ruleFileCount: loaded.pack.loadedFiles.count,
-            diagnostics: diagnostics
+            diagnostics: diagnostics,
+            baseRuleCount: builtInRules.count,
+            pack: loaded.pack
         )
     }
 
@@ -168,14 +184,18 @@ package struct RuleFixtureRegistryLoader: Sendable {
             return RuleFixtureRegistryLoadResult(
                 registry: nil,
                 ruleFileCount: ruleFileCount,
-                diagnostics: diagnostics
+                diagnostics: diagnostics,
+                baseRuleCount: builtInRules.count,
+                pack: nil
             )
         }
 
         return RuleFixtureRegistryLoadResult(
             registry: try RuleRegistry(rules: loaded.rules),
             ruleFileCount: ruleFileCount,
-            diagnostics: diagnostics
+            diagnostics: diagnostics,
+            baseRuleCount: builtInRules.count,
+            pack: nil
         )
     }
 

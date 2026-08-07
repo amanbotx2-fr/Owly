@@ -126,6 +126,7 @@ architecture document, JSON schema, performance reference, and release procedure
 | Add bundled storage knowledge | [Rule Authoring Guide](docs/RULE_AUTHORING.md) |
 | Add local organization policy | [Custom Rules](docs/CUSTOM_RULES.md) |
 | Publish an installable rules collection | [Rule Pack Author Guide](docs/RULE_PACKS.md) |
+| Create and debug a Rule Pack | [Rule Authoring Toolkit](docs/v2.1/RULE_AUTHORING_TOOLKIT.md) |
 | Integrate JSON output | [Command output schemas](docs/README.md#command-output-schemas) |
 | Contribute code or documentation | [Contributing](CONTRIBUTING.md) |
 | Review deterministic sample artifacts | [Examples](examples/README.md) |

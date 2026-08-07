@@ -123,6 +123,8 @@ extension CLIError {
                 ],
                 exitCode: exitCode
             )
+        case .ruleAuthoringFile(let error):
+            authoringFilePresentation(error)
         case .persistentConfiguration(let error):
             configurationPresentation(error)
         case .internalFailure:
@@ -137,6 +139,34 @@ extension CLIError {
                 exitCode: exitCode
             )
         }
+    }
+
+    private func authoringFilePresentation(
+        _ error: RuleAuthoringFileError
+    ) -> CLIErrorPresentation {
+        let title: String
+        let resource: String
+        switch error {
+        case .destinationExists(let path):
+            title = "Authoring destination already exists"
+            resource = path
+        case .invalidDestination(let path):
+            title = "Invalid authoring destination"
+            resource = path
+        case .writeFailed(let path):
+            title = "Authoring artifact could not be written"
+            resource = path
+        }
+        return CLIErrorPresentation(
+            title: title,
+            explanation: "Owly did not replace or partially publish the requested template.",
+            resource: resource,
+            suggestions: [
+                "Choose a new writable destination.",
+                "Use '--dry-run' to inspect a Rule Pack template without writing files.",
+            ],
+            exitCode: exitCode
+        )
     }
 
     private func configurationPresentation(

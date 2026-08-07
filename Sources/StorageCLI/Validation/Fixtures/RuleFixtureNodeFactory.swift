@@ -15,6 +15,21 @@ struct RuleFixtureNodeFactory: Sendable {
         )
     }
 
+    func makeFolderNode(path: String, logicalSizeBytes: UInt64 = 0) -> ScanNode {
+        let name = NSString(string: path).lastPathComponent
+        return ScanNode(
+            path: path,
+            name: name.isEmpty ? path : name,
+            content: .folder(
+                FolderMetadata(
+                    sizeInBytes: logicalSizeBytes,
+                    fileCount: 0,
+                    folderCount: 0
+                )
+            )
+        )
+    }
+
     private func content(
         metadata: RuleFixtureMetadata?,
         size: UInt64

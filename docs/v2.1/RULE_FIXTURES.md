@@ -339,6 +339,18 @@ Skipped cases do not fail the command, but they do not satisfy safety-review req
 
 ## Contributor Workflow
 
+For a new external pack, start with the deterministic templates and pack summary supplied by the
+[Rule Authoring Toolkit](RULE_AUTHORING_TOOLKIT.md):
+
+```bash
+owly author create-pack ./example-pack
+owly author validate-pack ./example-pack --dry-run
+```
+
+The toolkit calls this fixture harness with the already-loaded production registry, so rule files
+are parsed and compiled once per validation command. The standalone `validate-rules --run-tests`
+command remains the canonical minimal fixture gate.
+
 1. Add or update a rule without changing an existing stable identifier.
 2. Add a positive fixture for every path pattern.
 3. Add boundary and similar-looking negative fixtures.

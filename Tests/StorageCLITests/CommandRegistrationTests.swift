@@ -2,6 +2,7 @@ import XCTest
 
 @testable import StorageCLI
 
+// swiftlint:disable:next type_body_length
 final class CommandRegistrationTests: XCTestCase {
     func testRegistersEveryPhaseSevenCommandInStableOrder() {
         XCTAssertEqual(
@@ -21,6 +22,7 @@ final class CommandRegistrationTests: XCTestCase {
                 "report",
                 "config",
                 "version",
+                "author",
             ]
         )
     }
@@ -258,9 +260,11 @@ final class CommandRegistrationTests: XCTestCase {
         )
         XCTAssertTrue(help.contains("USAGE: owly <subcommand>"))
 
-        for command in OwlyCommand.configuration.subcommands.compactMap({
-            $0.configuration.commandName
-        }) {
+        for command in OwlyCommand.configuration.subcommands
+        where command.configuration.shouldDisplay {
+            guard let command = command.configuration.commandName else {
+                continue
+            }
             XCTAssertTrue(help.contains(command))
         }
     }

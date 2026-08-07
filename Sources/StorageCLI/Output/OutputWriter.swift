@@ -91,6 +91,9 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
     /// The versioned output of `owly applications`.
     case applications(ApplicationsCommandOutput)
 
+    /// The independently versioned output of the opt-in Rule Authoring Toolkit.
+    case ruleAuthoring(RuleAuthoringCommandOutput)
+
     private enum CodingKeys: String, CodingKey {
         case command
     }
@@ -98,26 +101,38 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
     /// Decodes a typed command payload using its stable command discriminator.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        let command = try container.decode(String.self, forKey: .command)
+        if command == "rule-authoring" {
+            self = .ruleAuthoring(try RuleAuthoringCommandOutput(from: decoder))
+            return
+        }
+        self = try Self.existingPayload(command: command, decoder: decoder, container: container)
+    }
 
-        switch try container.decode(String.self, forKey: .command) {
+    private static func existingPayload(
+        command: String,
+        decoder: any Decoder,
+        container: KeyedDecodingContainer<CodingKeys>
+    ) throws -> Self {
+        switch command {
         case "scan":
-            self = .scan(try ScanCommandOutput(from: decoder))
+            return .scan(try ScanCommandOutput(from: decoder))
         case "doctor":
-            self = .doctor(try DoctorCommandOutput(from: decoder))
+            return .doctor(try DoctorCommandOutput(from: decoder))
         case "explain":
-            self = .explain(try ExplainCommandOutput(from: decoder))
+            return .explain(try ExplainCommandOutput(from: decoder))
         case "search":
-            self = .search(try SearchCommandOutput(from: decoder))
+            return .search(try SearchCommandOutput(from: decoder))
         case "clean":
-            self = .clean(try CleanCommandOutput(from: decoder))
+            return .clean(try CleanCommandOutput(from: decoder))
         case "validate-rules":
-            self = .ruleValidation(try RuleValidationCommandOutput(from: decoder))
+            return .ruleValidation(try RuleValidationCommandOutput(from: decoder))
         case "validate-rules-tests":
-            self = .ruleFixtures(try RuleFixtureCommandOutput(from: decoder))
+            return .ruleFixtures(try RuleFixtureCommandOutput(from: decoder))
         case "packs":
-            self = .packs(try PackCommandOutput(from: decoder))
+            return .packs(try PackCommandOutput(from: decoder))
         case "applications":
-            self = .applications(try ApplicationsCommandOutput(from: decoder))
+            return .applications(try ApplicationsCommandOutput(from: decoder))
         default:
             throw DecodingError.dataCorruptedError(
                 forKey: .command,
@@ -147,6 +162,8 @@ public enum OutputPayload: Codable, Equatable, Hashable, Sendable {
         case .packs(let output):
             try output.encode(to: encoder)
         case .applications(let output):
+            try output.encode(to: encoder)
+        case .ruleAuthoring(let output):
             try output.encode(to: encoder)
         }
     }

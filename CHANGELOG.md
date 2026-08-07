@@ -27,6 +27,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Rule Pack foundation regression tests for valid and malformed manifests, schema and version
   incompatibility, duplicate pack/rule/path conflicts, deterministic ordering, precedence,
   provenance, and repeatable terminal and JSON results.
+- An opt-in Rule Authoring Toolkit with deterministic Rule schema v2, manifest schema v1, pack
+  directory, README, and fixture templates; safe no-overwrite writes; read-only pack validation;
+  actionable diagnostics and statistics; and production conflict, precedence, recommendation,
+  provenance, and explanation previews.
+- Independently versioned Rule Authoring JSON output plus regression tests for generated packs,
+  malformed and empty inputs, duplicate identities and paths, compatibility, fixture references,
+  preview determinism, overwrite safety, and frozen CLI help compatibility.
 
 ### Changed
 

@@ -17,6 +17,20 @@ struct RuleFixtureRunner: Sendable {
             at: target,
             currentOwlyVersion: currentOwlyVersion
         )
+        return try run(
+            at: target,
+            fixtureLoad: fixtureLoad,
+            registryLoad: registryLoad
+        )
+    }
+
+    /// Executes already-loaded fixtures and rules so authoring validation parses each input once.
+    func run(
+        at target: URL,
+        fixtureLoad: RuleFixtureLoadResult,
+        registryLoad: RuleFixtureRegistryLoadResult
+    ) throws -> RuleFixtureRunReport {
+        let target = target.standardizedFileURL
         let results = try fixtureLoad.fixtures.map { indexedFixture in
             try evaluator.evaluate(
                 indexedFixture,

@@ -27,6 +27,9 @@ public enum CLIError: Error, Equatable, Sendable {
     /// Custom-rule validation could not complete because of an internal failure.
     case ruleValidationInternalFailure
 
+    /// An explicit Rule Authoring Toolkit file operation failed safely.
+    case ruleAuthoringFile(RuleAuthoringFileError)
+
     /// Persistent configuration could not be read, written, reset, or opened.
     case persistentConfiguration(ConfigurationStoreError)
 
@@ -46,6 +49,13 @@ public enum CLIError: Error, Equatable, Sendable {
             .noPermission
         case .ruleValidationInternalFailure:
             .generalFailure
+        case .ruleAuthoringFile(let error):
+            switch error {
+            case .destinationExists, .invalidDestination:
+                .usage
+            case .writeFailed:
+                .noPermission
+            }
         case .persistentConfiguration:
             .noPermission
         case .outputEncodingFailed, .report, .internalFailure:
@@ -91,6 +101,15 @@ extension CLIError: LocalizedError {
             }
         case .ruleValidationInternalFailure:
             "Owly could not complete rule validation."
+        case .ruleAuthoringFile(let error):
+            switch error {
+            case .destinationExists(let path):
+                "The authoring destination already exists: \(path)"
+            case .invalidDestination(let path):
+                "The authoring destination is invalid: \(path)"
+            case .writeFailed(let path):
+                "Owly could not write the authoring artifact: \(path)"
+            }
         case .persistentConfiguration(let error):
             switch error {
             case .readFailed(let path):

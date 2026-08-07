@@ -37,6 +37,7 @@ struct OwlyCommand: ParsableCommand {
             ReportCommand.self,
             ConfigCommand.self,
             VersionCommand.self,
+            AuthorCommand.self,
         ]
     )
 
@@ -54,6 +55,7 @@ struct OwlyCommand: ParsableCommand {
             "report": { helpMessage(for: ReportCommand.self) },
             "config": { helpMessage(for: ConfigCommand.self) },
             "version": { helpMessage(for: VersionCommand.self) },
+            "author": { helpMessage(for: AuthorCommand.self) },
         ]
         return builders[name]?()
     }
